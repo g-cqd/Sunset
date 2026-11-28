@@ -40,6 +40,7 @@ struct AppIconPickerRow: View {
                     }
                 }
                 .scrollIndicators(.hidden)
+                .bouncesOnlyWhenScrolling()
                 .transition(.opacity)
             }
         }

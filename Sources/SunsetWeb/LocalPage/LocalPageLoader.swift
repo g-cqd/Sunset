@@ -3,22 +3,23 @@ internal import SunsetRuntime
 package import WebKit
 
 /// What loads a page document into its web view (`LocalPageView`): first the file itself with the right to read its folder,
-/// then the editor's text over it each time it changes, the scroll kept; the rules that keep it off the network; the watch
-/// on its folder.
+/// then the editor's text over it each time it changes, the scroll kept; the rules that keep it off the network; a reload
+/// when its folder changed (the app watches it: `Wanted.folderChanges`).
 @MainActor package final class LocalPageLoader: NSObject, WKNavigationDelegate {
     /// What the view is to show.
     package struct Wanted: Equatable {
         var text: String
         var file: URL?
         var allowsNetwork: Bool
+        /// How many times its folder changed: one more reloads the page, its styles and scripts read anew.
+        var folderChanges = 0
     }
 
     weak var view: WKWebView?
     var onLink: @MainActor (URL) -> Void
     private var shown: Wanted?
-    /// The folder the page was given the right to read, and the watch on it.
+    /// The folder the page was given the right to read.
     private var folder: URL?
-    private var watch: (any DispatchSourceFileSystemObject)?
     /// Where it was scrolled to, put back once the text is drawn again.
     private var scroll: String?
     private static var offline: WKContentRuleList?
@@ -38,6 +39,12 @@ package import WebKit
     func show(_ wanted: Wanted) {
         guard wanted != shown, let view else { return }
         let before = shown
+        if let before, before.folderChanges != wanted.folderChanges, before.text == wanted.text, view.url != nil {
+            // A file of the folder was saved (a style, a script): the page drawn again, read anew.
+            shown = wanted
+            view.reloadFromOrigin()
+            return
+        }
         shown = wanted
         guard wanted.allowsNetwork || Self.offline != nil else {
             // The rules are compiled once, then the page is loaded under them.
@@ -63,7 +70,6 @@ package import WebKit
         guard folder == directory else {
             // First the file as it is on disk, which gives the page its folder; the text over it once it differs.
             folder = directory
-            watchFolder(directory)
             ownLoad = true
             view.loadFileURL(file, allowingReadAccessTo: directory)
             if (try? String(contentsOf: file, encoding: .utf8)) != wanted.text { pendingText = true }
@@ -89,32 +95,7 @@ package import WebKit
         }
     }
 
-    private func watchFolder(_ directory: URL) {
-        watch?.cancel()
-        let descriptor = unsafe open(directory.path, O_EVTONLY)
-        guard descriptor >= 0 else { return }
-        let source = DispatchSource.makeFileSystemObjectSource(
-            fileDescriptor: descriptor,
-            eventMask: [.write, .rename, .link],
-            queue: .main
-        )
-        source.setEventHandler { [weak self] in
-            MainActor.assumeIsolated { self?.folderChanged() }
-        }
-        source.setCancelHandler { close(descriptor) }
-        source.resume()
-        watch = source
-    }
-
-    /// A file of the folder was saved: the page drawn again, its styles and scripts read anew.
-    private func folderChanged() {
-        guard let view, view.url != nil else { return }
-        view.reloadFromOrigin()
-    }
-
     func stop() {
-        watch?.cancel()
-        watch = nil
         view?.stopLoading()
     }
 

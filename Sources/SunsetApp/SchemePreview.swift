@@ -11,9 +11,6 @@ struct SchemePreview: View {
     let light: Bool
     let layout: LayoutMetrics
 
-    /// Its height: a window in a few lines.
-    private static let height = 96.0
-
     var body: some View {
         let outer = RoundedRectangle(cornerRadius: Design.Radius.surface(layout), style: .continuous)
         ZStack {
@@ -24,16 +21,16 @@ struct SchemePreview: View {
             HStack(spacing: Design.Space.s) {
                 VStack(alignment: .leading, spacing: Design.Space.xs) {
                     ForEach(0 ..< 3, id: \.self) { _ in
-                        Capsule().fill(.secondary.opacity(0.3)).frame(height: Design.Space.xs)
+                        Capsule().fill(.secondary.opacity(Design.Fill.veil)).frame(height: Design.Space.xs)
                     }
                     Spacer()
                 }
-                .frame(width: Self.height * 0.6)
+                .frame(width: Design.Size.schemePreviewSidebar)
                 terminal
             }
             .padding(Design.Space.s)
         }
-        .frame(height: Self.height)
+        .frame(height: Design.Size.schemePreview)
         .environment(\.colorScheme, light ? .light : .dark)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(light ? "Preview in light" : "Preview in dark")
