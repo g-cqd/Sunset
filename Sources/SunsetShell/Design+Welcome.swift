@@ -18,6 +18,8 @@ extension Design {
         package static let column = 440.0
         /// The dimming behind the text (the HIG's 35% for bright content), fading out by `dimmingReach` of the height.
         package static let dimming = 0.35
+        /// On a bright sky (the day's, `SkyPreset.darkInk`): a light veil under dark text instead.
+        package static let brightening = 0.45
         package static let dimmingReach = 0.55
         /// Under the buttons, the sky out of focus instead of darkened: solid over the buttons' band, fading out above
         /// it.

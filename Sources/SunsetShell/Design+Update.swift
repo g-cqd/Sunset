@@ -20,6 +20,7 @@ extension Design {
         package static let bullet = 12.0
         /// The dimming over the band, under the text (as the welcome's).
         package static let dimming = Welcome.dimming
+        package static let brightening = Welcome.brightening
         /// How long the window's states take to change.
         package static let change = Animation.smooth(duration: 0.3)
     }

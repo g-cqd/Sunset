@@ -34,7 +34,8 @@ struct WelcomeOpeningTests {
         // The window phases in as the sun settles: what is left of its way is imperceptible (2026-11-21: "almost
         // imperceptible with the phasing in of the window"), and no pause between the two.
         let left = rest.y - at(WelcomeOpening.windowPhase.start).sun.y
-        #expect(left < frame.height * 0.004, "\(left) points still to go")
+        let way = rest.y - at(0).sun.y
+        #expect(left < way * 0.03, "\(left) of \(way) points still to go")
         #expect(WelcomeOpening.windowPhase.start < setting.start + setting.length, "they overlap")
         for time in times where time >= setting.start + setting.length {
             #expect(at(time).sun == rest, "at \(time)")

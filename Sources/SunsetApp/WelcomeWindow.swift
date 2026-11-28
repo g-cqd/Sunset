@@ -65,7 +65,7 @@ import SwiftUI
             return window.makeKeyAndOrderFront(nil)
         }
         let clock = WelcomeOpeningClock()
-        // Time-of-day sky preset (n143): Dawn, Sunset, Twilight or Dusk for both the opening sun and the window.
+        // The sky of the time of day (n143; nine since 2026-11-28), for both the opening's sun and the window.
         let preset = SkyPreset.at(Runtime.live.now())
         let made = SkyWindow.make(title: "Welcome to Sunset", size: Design.Welcome.size, showsClose: false) { made in
             WelcomeView(store: .shared, clock: clock, greeting: greeting, preset: preset) { [weak made] in

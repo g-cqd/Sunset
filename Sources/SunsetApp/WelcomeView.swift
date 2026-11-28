@@ -47,10 +47,11 @@ struct WelcomeView: View {
         .background {
             ZStack {
                 SunsetSkyView { _, size in SunsetSkyFrame.window(size, preset: preset) }
-                // Dimmed where the text sits, the upper sky; under the buttons the sky out of focus, not darkened.
+                // Dimmed where the text sits, the upper sky (brightened on the day's bright skies, under dark text); under
+                // the buttons the sky out of focus, not darkened.
                 LinearGradient(
                     stops: [
-                        .init(color: .black.opacity(Design.Welcome.dimming), location: 0),
+                        .init(color: veil, location: 0),
                         .init(color: .clear, location: Design.Welcome.dimmingReach)
                     ],
                     startPoint: .top,
@@ -62,13 +63,17 @@ struct WelcomeView: View {
                     .allowsHitTesting(false)
             }
         }
-        .environment(\.colorScheme, .dark)
+        .environment(\.colorScheme, preset.darkInk ? .light : .dark)
         .frame(width: Design.Welcome.size.width, height: Design.Welcome.size.height)
         .ignoresSafeArea()
         .focusable()
         .focusEffectDisabled()
         .onKeyPress(.leftArrow) { go(-1) }
         .onKeyPress(.rightArrow) { go(1) }
+    }
+
+    private var veil: Color {
+        preset.darkInk ? .white.opacity(Design.Welcome.brightening) : .black.opacity(Design.Welcome.dimming)
     }
 
     private var buttons: some View {

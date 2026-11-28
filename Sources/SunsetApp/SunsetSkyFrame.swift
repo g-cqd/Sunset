@@ -10,7 +10,7 @@ struct SunsetSkyFrame {
     var sunOpacity = 1.0
     var sunDefocus = 0.0
     var elevation: Double
-    var horizon = Double(WelcomeOpening.sunHeight)
+    var horizon = Double(WelcomeOpening.horizon)
     var sunAspect = WelcomeOpening.windowAspect
     var preset = SkyPreset.sunset
 
@@ -27,7 +27,7 @@ struct SunsetSkyFrame {
 
     /// The opening's sun alone `time` seconds in, for the window at `frame`, in `preset`.
     static func opening(at time: Double, frame: CGRect, preset: SkyPreset = .sunset) -> Self {
-        let now = WelcomeOpening.at(time, frame: frame)
+        let now = WelcomeOpening.at(time, frame: frame, rises: preset.rises)
         return Self(
             frame: frame,
             sun: now.sun,

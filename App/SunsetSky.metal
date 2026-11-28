@@ -102,6 +102,10 @@ struct SkyUniforms {
     float burn;          // Dusk
     float airy;          // Dawn
     float exposure;      // overall exposure (0.92 for Sunset)
+    float day;           // Sunrise to Afternoon: daylight (from Design/Icons/Sky.metal)
+    float gold;          // Sunrise and Afternoon: warmth low down
+    float night;         // Night: the moon and stars
+    float pad;           // to 8 bytes
 };
 
 struct SkyVertex { float4 position [[position]]; };
@@ -114,7 +118,7 @@ vertex SkyVertex sky_vertex(uint vid [[vertex_id]]) {
 }
 
 /// Where a point of the window's frame looks, and its height under the horizon.
-struct SkyRay { float3 dir; float dx; float dy; float y; };
+struct SkyRay { float3 dir; float dx; float dy; float y; float sx; };
 
 static SkyRay skyRay(float2 uv, float aspect, constant SkyUniforms &u) {
     float band = exp(-pow((uv.y - u.horizon) / 0.16f, 2.0f));
@@ -126,7 +130,9 @@ static SkyRay skyRay(float2 uv, float aspect, constant SkyUniforms &u) {
     ray.dy = uv.y - (u.horizon + ray.dx * ray.dx * 0.08f / max(aspect, 1.0f));
     ray.y = clamp(uv.y, 0.0f, 1.0f);
     float pitch = max(-ray.dy, 0.0f) * 0.78f;
-    float yaw = ray.dx * 1.04f;
+    // The sky turned toward where the sun is across the window.
+    ray.sx = ray.dx - ((u.sun.x - u.frameOrigin.x) / max(u.frameSize.x, 1.0f) - 0.5f) * aspect;
+    float yaw = ray.sx * 1.04f;
     ray.dir = normalize(float3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)));
     return ray;
 }
@@ -136,8 +142,8 @@ static float3 skyLayer(SkyRay ray, constant SkyUniforms &u) {
     const float mistSoft = 0.06f;
     float above = max(-ray.dy, 0.0f);
     float3 s = skyAtmosphere(ray.dir, u.elevation * (3.14159265f / 180.0f)) * 0.54f;
-    float3 hazeColor = mix(mix(float3(0.95f, 0.42f, 0.26f), float3(0.95f, 0.55f, 0.58f), u.pale),
-                           float3(0.80f, 0.22f, 0.08f), u.burn);
+    float3 hazeColor = mix(mix(mix(float3(0.95f, 0.42f, 0.26f), float3(0.95f, 0.55f, 0.58f), u.pale),
+                           float3(0.80f, 0.22f, 0.08f), u.burn), mix(float3(0.78f, 0.88f, 1.0f), float3(1.0f, 0.86f, 0.70f), u.gold), u.day);
     s += hazeColor * exp(-pow((ray.dy + mistSoft * 0.3f) / (mistSoft * 2.4f), 2.0f)) * 0.30f;
 
     // Twilight (pale) and Dusk (burn), matching Design/Icons/Sky.metal.
@@ -145,6 +151,15 @@ static float3 skyLayer(SkyRay ray, constant SkyUniforms &u) {
     float3 paleTint = mix(float3(1.06f, 0.80f, 0.88f), float3(0.62f, 0.86f, 1.18f), up);
     s = mix(s, s * paleTint + mix(float3(0.020f, 0.008f, 0.012f), float3(0.004f, 0.012f, 0.030f), up), u.pale);
     s = mix(s, s * float3(0.82f, 0.56f, 0.42f), u.burn);
+    float3 dayTint = mix(float3(1.04f, 1.0f, 0.97f), float3(0.74f, 0.95f, 1.26f), up);
+    s = mix(s, s * dayTint * 1.1f, u.day);
+    // Gold: the afternoon's (and the sunrise's) warmth, low down most.
+    s = mix(s, s * mix(float3(1.16f, 1.0f, 0.78f), float3(1.06f, 1.0f, 0.92f), up), u.gold * u.day);
+    float3 nightSky = mix(float3(0.030f, 0.045f, 0.095f), float3(0.006f, 0.010f, 0.032f), up);
+    float2 sp = float2(ray.dx, ray.y) * 46.0f;
+    float star = step(0.985f, skyHash(floor(sp))) * exp(-pow(length(fract(sp) - 0.5f) / 0.09f, 2.0f));
+    star *= smoothstep(0.10f, 0.45f, above) * (0.5f + 0.5f * skyHash(floor(sp) + 7.0f));
+    s = mix(s, s * float3(0.30f, 0.40f, 0.80f) + nightSky + float3(0.55f, 0.60f, 0.75f) * star, u.night);
 
     // Dawn (airy): halfway (dawnMix) between the pushed twilight and the white pastel sky.
     if (u.airy > 0.0f) {
@@ -162,7 +177,9 @@ static float3 skyLayer(SkyRay ray, constant SkyUniforms &u) {
     }
 
     float fall = smoothstep(-mistSoft * 0.5f, mistSoft * 7.0f, ray.dy);
-    s *= mix(1.0f, mix(0.22f, 0.42f, exp(-pow(ray.dx / 0.26f, 2.0f))), fall);
+    float under = exp(-pow(ray.sx / 0.26f, 2.0f));
+    s *= mix(1.0f, mix(mix(0.22f, 0.42f, under), mix(0.86f, 0.94f, under), u.day), fall);
+    s += mix(float3(0.42f, 0.48f, 0.58f), float3(0.52f, 0.42f, 0.30f), u.gold) * fall * u.day * 0.35f;
     return s;
 }
 
@@ -170,7 +187,7 @@ static float3 skyLayer(SkyRay ray, constant SkyUniforms &u) {
 /// for the extended range. Coloured by the preset (`pale`, `burn`), matching Design/Icons/Sky.metal.
 static float3 sunLayer(float2 p, constant SkyUniforms &u, thread float &heart) {
     float defocus = clamp(u.sunDefocus, 0.0f, 1.0f);
-    float R = 0.13f * u.frameSize.y * (1.0f + defocus * 2.2f);
+    float R = 0.13f * (1.0f - 0.35f * u.day) * u.frameSize.y * (1.0f + defocus * 2.2f);
     float2 d = (p - u.sun) * u.sunAspect;
     float r = length(d);
     float dim = 1.0f / (1.0f + defocus * 2.4f);
@@ -187,6 +204,12 @@ static float3 sunLayer(float2 p, constant SkyUniforms &u, thread float &heart) {
     float3 cCor = mix(mix(float3(1.8f, 0.60f, 0.18f), float3(1.55f, 0.62f, 0.62f), u.pale), float3(1.6f, 0.30f, 0.07f), u.burn);
     float3 cBloom = mix(mix(float3(0.9f, 0.25f, 0.16f), float3(0.85f, 0.34f, 0.44f), u.pale), float3(0.85f, 0.14f, 0.06f), u.burn);
     float3 cWash = mix(mix(float3(0.95f, 0.45f, 0.25f), float3(0.95f, 0.55f, 0.58f), u.pale), float3(0.80f, 0.22f, 0.08f), u.burn);
+    cCore = mix(cCore, mix(float3(2.6f, 2.5f, 2.3f), float3(2.9f, 2.4f, 1.6f), u.gold), u.day);
+    cCor = mix(cCor, mix(float3(1.05f, 0.98f, 0.86f), float3(1.30f, 0.95f, 0.55f), u.gold), u.day);
+    cBloom = mix(cBloom, mix(float3(0.40f, 0.46f, 0.56f), float3(0.62f, 0.50f, 0.40f), u.gold), u.day);
+    cWash = mix(cWash, mix(float3(0.80f, 0.88f, 1.0f), float3(1.0f, 0.85f, 0.65f), u.gold), u.day);
+    cCore = mix(cCore, float3(1.55f, 1.70f, 2.05f), u.night); cCor = mix(cCor, float3(0.42f, 0.52f, 0.78f), u.night);
+    cBloom = mix(cBloom, float3(0.12f, 0.18f, 0.36f), u.night); cWash = mix(cWash, float3(0.30f, 0.38f, 0.60f), u.night);
     return cCore * heart * mix(0.9f, 0.7f, u.pale) + cCor * corona * 0.6f * (0.45f + 0.55f * hide)
         + cBloom * bloom * 0.45f + cWash * wash;
 }
@@ -210,7 +233,7 @@ fragment float4 sky_fragment(SkyVertex in [[stage_in]], constant SkyUniforms &u 
 
     float3 color = toneMap(sky + sun * u.exposure);
     // The sun's heart past white, as bright as the display allows.
-    float3 hdrTint = mix(mix(float3(1.0f, 0.86f, 0.62f), float3(1.0f, 0.88f, 0.86f), u.pale), float3(1.0f, 0.58f, 0.30f), u.burn);
+    float3 hdrTint = mix(mix(mix(mix(float3(1.0f, 0.86f, 0.62f), float3(1.0f, 0.88f, 0.86f), u.pale), float3(1.0f, 0.58f, 0.30f), u.burn), float3(1.0f, 0.97f, 0.90f), u.day), float3(0.85f, 0.92f, 1.0f), u.night);
     color += hdrTint * pow(heart, 1.4f) * extra * 0.7f * u.sunOpacity;
     color += (skyHash(in.position.xy + fract(u.time) * 17.0f) - 0.5f) * 0.004f * u.skyOpacity;
     // Alone, the sun is its own light over what is behind it: as opaque as it is bright.

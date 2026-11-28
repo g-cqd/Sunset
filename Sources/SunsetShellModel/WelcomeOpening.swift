@@ -21,12 +21,17 @@ package struct WelcomeOpening: Equatable {
     /// moments: the window starts when 97% of the way is done, the rest too slow to see.
     package static let setPhase = (start: 1.4, length: 4.2)
     package static let windowPhase = (start: 5.0, length: 3.4)
-    /// Where the sun appears, from the window's top, as a share of its height, before it sets to `sunHeight`.
-    package static let riseHeight: CGFloat = 0.78
+    /// Where the sun appears, from the window's top, as a share of its height, before it moves to `sunHeight`: above for
+    /// the skies whose sun comes down to it, under the window for the morning's, which rise to it.
+    package static let riseHeight: CGFloat = 0.80
+    package static let riseFromBelow: CGFloat = 1.12
     /// The content's blur as the window starts to show.
     package static let startBlur: CGFloat = 28
-    /// Where the window's sky keeps the sun, from its top, as a share of its height.
-    package static let sunHeight: CGFloat = 0.9
+    /// Where the window's sky keeps the sun, from its top, as a share of its height: on the window's bottom edge, so that
+    /// the sky's gradient covers the whole window (the owner, 2026-11-28).
+    package static let sunHeight: CGFloat = 0.98
+    /// The sky's horizon, from its top: a little above the sun, which sits half under it.
+    package static let horizon: CGFloat = 0.9
     /// The window's sun: a little wider than tall, as a low sun looks through the air (distances scaled by this).
     package static let windowAspect = CGSize(width: 0.92, height: 1.08)
 
@@ -39,11 +44,12 @@ package struct WelcomeOpening: Equatable {
         )
     }
 
-    /// The opening `time` seconds in, for a window at `frame`.
-    package static func at(_ time: Double, frame: CGRect) -> Self {
+    /// The opening `time` seconds in, for a window at `frame`; its sun from under the window when it `rises`.
+    package static func at(_ time: Double, frame: CGRect, rises: Bool = false) -> Self {
         let rising = smooth(progress(time, sunPhase))
         let setting = smooth(progress(time, setPhase))
-        let height = riseHeight + (sunHeight - riseHeight) * CGFloat(setting)
+        let start = rises ? riseFromBelow : riseHeight
+        let height = start + (sunHeight - start) * CGFloat(setting)
         let showing = smooth(progress(time, windowPhase))
         return Self(
             sunOpacity: rising * (1 - showing),
@@ -76,7 +82,7 @@ package struct WelcomeOpening: Equatable {
     /// The sun's elevation in degrees `time` seconds in, rising toward `preset`'s own elevation (n143).
     package static func elevation(at time: Double, for preset: SkyPreset) -> Double {
         let rise = 3.4
-        return (preset.elevation - rise) + rise * (1 - pow(1 - clamp(time / duration), 3))
+        return (preset.windowElevation - rise) + rise * (1 - pow(1 - clamp(time / duration), 3))
     }
 
     static func clamp(_ value: Double) -> Double {
