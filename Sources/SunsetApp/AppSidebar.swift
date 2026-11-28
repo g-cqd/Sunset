@@ -1,3 +1,4 @@
+import SunsetAppCore
 import SunsetConfig
 import SunsetHelp
 import SunsetMetrics
@@ -59,6 +60,8 @@ struct AppSidebar: View {
                 if chosen == .settings { AppSettings.show(in: tabs) } else { tabs.sections.show(library: chosen) }
             }
         }
+        // Over a background that lets the desktop show through, the ink that reads on what is behind (t439).
+        .inkFromBackdrop(!configuration.windowOpaque)
     }
 
     private func tabList(_ settings: ShellSettings) -> some View {
