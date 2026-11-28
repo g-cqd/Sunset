@@ -3,61 +3,65 @@ import SunsetMetrics
 import SunsetShell
 import SwiftUI
 
-/// Above the look settings (design 0009): which scheme they show (the system's values, read only, or Sunset's in light or
-/// in dark), a preview of it, and copying or resetting a whole scheme.
+/// Above the look settings (design 0009): which scheme's look they edit, light or dark, the one on screen said; a preview
+/// of it; what that means in a sentence; copying one scheme's look to the other and going back to the defaults.
 struct SchemeSwitch: View {
     @Bindable var content: SettingsContent
     let config: any SettingsStore
     let editing: SchemeEditing
-    let light: Bool
     let layout: LayoutMetrics
-
-    private static let note =
-        "System shows macOS's values. A change in Light or Dark is that scheme's only; the other keeps the system's."
 
     var body: some View {
         VStack(alignment: .leading, spacing: Design.Space.s) {
             HStack {
-                Picker("Scheme", selection: selection) {
-                    ForEach(SchemeEditing.allCases) { Text($0.title).tag($0) }
+                Picker("Look", selection: selection) {
+                    ForEach(SchemeEditing.allCases) { scheme in
+                        Label(label(scheme), systemImage: scheme.symbol).tag(scheme)
+                    }
                 }
                 .pickerStyle(.segmented)
-                .labelsHidden()
                 .fixedSize()
                 Spacer()
                 actions
             }
-            SchemePreview(look: look, light: light, layout: layout)
-            Text(Self.note).font(Design.Text.detail).foregroundStyle(.secondary)
+            SchemePreview(look: look, light: editing.isLight, layout: layout)
+            Text(note).font(Design.Text.detail).foregroundStyle(.secondary)
         }
+    }
+
+    /// "Light" or "Dark", and which one Sunset shows now.
+    private func label(_ scheme: SchemeEditing) -> String {
+        scheme.isLight == AppConfiguration.shared.isLight ? "\(scheme.title) (now)" : scheme.title
+    }
+
+    private var note: String {
+        let other = editing.isLight ? "dark" : "light"
+        return "The settings marked with a \(editing.isLight ? "sun" : "moon") are used while Sunset is "
+            + "\(editing.title.lowercased()). Each starts at the system's default: change any, and Default puts it back. "
+            + "The \(other) look keeps its own."
     }
 
     private var selection: Binding<SchemeEditing> {
         Binding(get: { editing }, set: { content.editing = $0 })
     }
 
-    /// The configuration as the switch shows it.
     private var look: Configuration {
-        switch editing {
-            case .system: config.configuration.withNativeLooks(light: light)
-            case .light: config.configuration.inLight()
-            case .dark: config.configuration
-        }
+        editing.isLight ? config.configuration.inLight() : config.configuration
     }
 
     private var actions: some View {
         Menu {
-            Button("Copy Dark to Light") { config.update { $0.copyLooks(toLight: true) } }
-            Button("Copy Light to Dark") { config.update { $0.copyLooks(toLight: false) } }
+            Button("Copy Dark Look to Light") { config.update { $0.copyLooks(toLight: true) } }
+            Button("Copy Light Look to Dark") { config.update { $0.copyLooks(toLight: false) } }
             Divider()
-            Button("Use the System's in Light") { config.update { $0.resetLooks(light: true) } }
-            Button("Use the System's in Dark") { config.update { $0.resetLooks(light: false) } }
+            Button("Light Look to Defaults") { config.update { $0.resetLooks(light: true) } }
+            Button("Dark Look to Defaults") { config.update { $0.resetLooks(light: false) } }
         } label: {
             Image(systemName: "ellipsis.circle")
         }
         .menuStyle(.button)
         .buttonStyle(.borderless)
         .fixedSize()
-        .accessibilityLabel("Light and dark")
+        .accessibilityLabel("Light and dark looks")
     }
 }

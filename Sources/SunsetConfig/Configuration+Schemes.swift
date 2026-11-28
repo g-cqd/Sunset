@@ -45,18 +45,6 @@ extension Configuration {
         lightValues[key] = literal == Self.nativeLiteral(of: key, light: true) ? nil : literal
     }
 
-    /// The same with every look setting macOS's, as it is in a scheme: what Settings shows for System.
-    public func withNativeLooks(light: Bool) -> Self {
-        var reader = Reader(configuration: self)
-        for key in Self.schemeKeys {
-            guard let codec = SettingCodec.byKey[key], let literal = Self.nativeLiteral(of: key, light: light),
-                let json = try? JSONValue(parsing: literal)
-            else { continue }
-            codec.read(&reader, json)
-        }
-        return reader.configuration
-    }
-
     /// Every look setting of one scheme made the other's: light's from dark's, or dark's from light's.
     public mutating func copyLooks(toLight: Bool) {
         let light = inLight()

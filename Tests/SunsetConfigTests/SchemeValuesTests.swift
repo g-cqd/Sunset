@@ -81,12 +81,10 @@ struct SchemeValuesTests {
         #expect(!again.hasFormerValues && again.configuration == read)
     }
 
-    @Test func `a scheme is copied to the other, or put back to the system's whole; System shows macOS's`() {
+    @Test func `a look is copied to the other, or put back to the defaults whole`() {
         var configuration = Configuration()
         configuration.colors.background = [0x10, 0x10, 0x10]
         configuration.appearance.tintColor = [1, 2, 3]
-        #expect(configuration.withNativeLooks(light: false).colors.background == [0x1E, 0x1E, 0x1E])
-        #expect(configuration.withNativeLooks(light: true).colors.background == Configuration.Colors.lightBackground)
         configuration.copyLooks(toLight: true)
         #expect(configuration.inLight().colors.background == [0x10, 0x10, 0x10])
         #expect(configuration.inLight().appearance.tintColor == [1, 2, 3])

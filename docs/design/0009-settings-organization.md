@@ -46,8 +46,11 @@ App sections first, then one section for each feature scope, listed only while i
   `{}` macOS's in both. The writer writes only what was changed. The tint's former light keys
   (`appearance.tint.light`, `appearance.tint.lightAlpha`) read as its light values. A file with former values is
   written again once (`ConfigurationPatcher.upgraded`), the former one kept beside it.
-- In Settings, a look setting shows its value in light and in dark, each under a sun or a moon; a Space's editor its
-  color in each.
+- In Settings, a Light | Dark switch over a page's look settings says which look they edit (the one on screen marked
+  "now"), with a preview of it and a sentence on what that means. Every value is editable: each starts at the system's
+  default, a changed one shows Default to go back; the rows of the look are marked with its sun or moon, the settings
+  shared by both are not. The menu beside the switch copies one look to the other or puts one back to the defaults. A
+  Space's editor shows its color in each.
 
 ## File keys
 

@@ -1,22 +1,21 @@
-/// Which scheme the look settings show in Settings (design 0009): macOS's own values, read only, or Sunset's in light or in
-/// dark, where a change is that scheme's only.
+/// Which scheme's look Settings edits (design 0009): the light one or the dark one. Each starts at macOS's defaults; a
+/// change is that scheme's only.
 enum SchemeEditing: String, CaseIterable, Identifiable {
-    case system, light, dark
+    case light, dark
 
     var id: String {
         rawValue
     }
 
-    var title: String {
-        switch self {
-            case .system: "System"
-            case .light: "Light"
-            case .dark: "Dark"
-        }
+    var isLight: Bool {
+        self == .light
     }
 
-    /// The scheme its values are of: System's is the one on screen.
-    func isLight(onScreen: Bool) -> Bool {
-        self == .system ? onScreen : self == .light
+    var title: String {
+        isLight ? "Light" : "Dark"
+    }
+
+    var symbol: String {
+        isLight ? "sun.max" : "moon"
     }
 }

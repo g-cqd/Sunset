@@ -3,23 +3,21 @@ import SunsetHelp
 import SunsetShell
 import SwiftUI
 
-/// A look setting (design 0009): its value in the scheme Settings shows. System's is macOS's, read only; light's or dark's
-/// is Sunset's there, with a button that puts macOS's back once it was changed.
+/// A look setting (design 0009): its value in the look Settings edits, marked with that scheme's symbol; once changed
+/// from the system's default, a Default button puts it back.
 struct SchemeSettingsRow: View {
     let option: SettingsOption
     let config: any SettingsStore
     let editing: SchemeEditing
-    /// The scheme shown is light.
-    let light: Bool
 
-    private static let resetHelp = "Use the system's value in this scheme"
+    private static let resetHelp = "Back to the system's default in this look"
 
     var body: some View {
         VStack(alignment: .leading, spacing: Design.Space.xs) {
             if case .custom = option.control {
                 // A control of its own (the palette) under its title, the button at its side.
                 HStack(alignment: .top) {
-                    control.disabled(editing == .system)
+                    control
                     Spacer()
                     reset
                 }
@@ -27,10 +25,16 @@ struct SchemeSettingsRow: View {
                 LabeledContent {
                     HStack(spacing: Design.Space.s) {
                         reset
-                        control.labelsHidden().fixedSize().disabled(editing == .system)
+                        control.labelsHidden().fixedSize()
                     }
                 } label: {
-                    SettingsLabel(option.title, help: HelpTopic.explaining(setting: option.id))
+                    HStack(spacing: Design.Space.xs) {
+                        Image(systemName: editing.symbol)
+                            .font(Design.Text.detail)
+                            .foregroundStyle(.secondary)
+                            .accessibilityLabel(editing.isLight ? "In the light look" : "In the dark look")
+                        SettingsLabel(option.title, help: HelpTopic.explaining(setting: option.id))
+                    }
                 }
             }
             if let note = option.note {
@@ -40,38 +44,24 @@ struct SchemeSettingsRow: View {
     }
 
     private var control: some View {
-        SettingsRow(option: option.unnoted, config: Self.store(config, option.id, editing, light))
+        SettingsRow(option: option.unnoted, config: Self.store(config, option.id, editing))
     }
 
-    /// Puts the system's value back, once it was changed in the scheme shown.
+    /// Puts the system's default back, once it was changed in the look edited.
     @ViewBuilder private var reset: some View {
-        if changed {
-            Button {
+        if config.configuration.changes(option.id, light: editing.isLight) {
+            Button("Default") {
                 let key = option.id
-                let light = light
+                let light = editing.isLight
                 config.update { $0.resetToNative(key, light: light) }
-            } label: {
-                Image(systemName: "arrow.uturn.backward")
             }
-            .buttonStyle(.borderless)
+            .controlSize(.small)
             .help(Self.resetHelp)
-            .accessibilityLabel(Self.resetHelp)
         }
     }
 
-    /// Changed in the scheme shown: not the system's there.
-    private var changed: Bool {
-        editing != .system && config.configuration.changes(option.id, light: light)
-    }
-
-    /// Where the control of `key` reads and writes in a scheme: macOS's (nowhere), light's, or the configuration's own.
-    static func store(_ config: any SettingsStore, _ key: String, _ editing: SchemeEditing, _ light: Bool)
-        -> any SettingsStore
-    {
-        switch editing {
-            case .system: LightSettingsStore(base: config, .native(light: light))
-            case .light: LightSettingsStore(base: config, .light(key: key))
-            case .dark: config
-        }
+    /// Where the control of `key` reads and writes: the light look's values, or the configuration's own (the dark look).
+    static func store(_ config: any SettingsStore, _ key: String, _ editing: SchemeEditing) -> any SettingsStore {
+        editing.isLight ? LightSettingsStore(base: config, key: key) : config
     }
 }
