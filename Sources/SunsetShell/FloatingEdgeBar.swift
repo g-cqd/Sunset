@@ -41,7 +41,10 @@ package struct FloatingEdgeBar<Content: View>: View {
                         // The bar's tint at the edge, fading into the page past the bar, over the fading blur.
                         GeometryReader { proxy in
                             ZStack {
-                                BlurBackdropView(Design.Blur.group(size: proxy.size, margin: 0, top: atTop))
+                                BlurBackdropView(
+                                    Design.Blur.group(size: proxy.size, margin: 0, top: atTop),
+                                    sharesWindowCapture: Design.Blur.sharesWindowCapture
+                                )
                                 LinearGradient(
                                     gradient: .eased(
                                         from: BarTint.fill(for: scheme).opacity(Design.Fill.floatingBarShade),

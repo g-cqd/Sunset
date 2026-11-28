@@ -1,7 +1,7 @@
+import AemiSDR
 import AppKit
 import CoreFoundation
 import SunsetConfig
-import SunsetPrivate
 import SunsetShell
 
 /// The AppKit view of `SidebarBackdrop`. When `look.withinWindow` is true (floating sidebar and Now Playing cards),
@@ -65,7 +65,7 @@ final class SidebarBackdropView: NSView {
 
     private func applyWithinWindowIfNeeded() {
         guard look?.withinWindow == true, let layer else { return }
-        BackdropBlur.setWithinWindow(true, in: layer)
+        BackdropLayers.keepWithinWindow(in: layer)
     }
 
     private func rebuild() {

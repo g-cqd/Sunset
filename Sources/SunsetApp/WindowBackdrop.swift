@@ -1,3 +1,4 @@
+import AemiSDR
 import AppKit
 import SunsetConfig
 import SunsetPrivate
@@ -72,16 +73,17 @@ final class WindowBackdrop {
         }
     }
 
-    /// A full-bounds `NSView` hosting a `BackdropBlur` layer for `WindowBackdrop` and `SidebarBackdropView`.
+    /// A full-bounds blur of its own (AemiSDR's backdrop, ADR-0009) for `WindowBackdrop` and `SidebarBackdropView`: what is
+    /// behind the window, or under it inside the window; nil for no radius. Both share one capture ("SunsetSidebar"), as
+    /// they did. A wide blur is captured coarser, as the system's materials are (`adaptiveCaptureScale`).
     @MainActor
     static func makeBlurHostView(in bounds: NSRect, radius: Double, withinWindow: Bool = false) -> NSView? {
-        guard let layer = BackdropBlur.makeLayer(radius: radius, withinWindow: withinWindow) else { return nil }
-        let view = NSView(frame: bounds)
+        guard radius.isFinite, radius > 0 else { return nil }
+        let view = BlurBackdropNSView(frame: bounds)
         view.autoresizingMask = [.width, .height]
-        view.wantsLayer = true
-        layer.frame = view.bounds
-        layer.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
-        view.layer?.addSublayer(layer)
+        view.groupName = "SunsetSidebar"
+        view.behindWindow = !withinWindow
+        view.recipe = BlurRecipe.uniform(radius: min(radius, 100)).capturedAdaptively()
         return view
     }
 

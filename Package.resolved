@@ -70,7 +70,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Aemi-Studio/AemiSDR.git",
       "state" : {
-        "revision" : "20d3f626f2d05dc1b6071ed8aa80c00dab1464a6"
+        "revision" : "ac94e380ef085b3efa72b78bbce8da3c514fefb8"
       }
     },
     {

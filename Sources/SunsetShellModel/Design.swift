@@ -51,9 +51,6 @@ package enum Design {
     }
 
     package enum Size {
-        /// The preview of a scheme's look over its settings (design 0009), and its sidebar's width.
-        package static let schemePreview = 96.0
-        package static let schemePreviewSidebar = 58.0
         /// The strip at a window's edge that brings a floating bar out.
         package static let edgeStrip = 6.0
         /// An extension's icon in its button: the size of a toolbar's.

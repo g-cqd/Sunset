@@ -43,8 +43,12 @@ struct BarGroupBlurs: ViewModifier {
             width: rect.width + outsets.leading + outsets.trailing,
             height: rect.height + outsets.top + outsets.bottom
         )
-        return BlurBackdropView(Design.Blur.group(size: size, margin: entry.margin, top: entry.top))
-            .frame(width: size.width, height: size.height)
-            .offset(x: rect.minX - outsets.leading, y: rect.minY - outsets.top)
+        // The bar groups of a window share one capture of what is under them (AemiSDR, ADR-0009): one a frame, not one a bar.
+        return BlurBackdropView(
+            Design.Blur.group(size: size, margin: entry.margin, top: entry.top),
+            sharesWindowCapture: Design.Blur.sharesWindowCapture
+        )
+        .frame(width: size.width, height: size.height)
+        .offset(x: rect.minX - outsets.leading, y: rect.minY - outsets.top)
     }
 }

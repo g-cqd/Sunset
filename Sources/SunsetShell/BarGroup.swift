@@ -27,7 +27,10 @@ struct BarGroup: ViewModifier {
             .background {
                 if choice == .variable, !blursBelow {
                     GeometryReader { proxy in
-                        BlurBackdropView(Design.Blur.group(size: proxy.size, margin: margin, top: top))
+                        BlurBackdropView(
+                            Design.Blur.group(size: proxy.size, margin: margin, top: top),
+                            sharesWindowCapture: Design.Blur.sharesWindowCapture
+                        )
                     }
                     .padding(Self.outsets(margin: margin, top: top).negated)
                     .allowsHitTesting(false)

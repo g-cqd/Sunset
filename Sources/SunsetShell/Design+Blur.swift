@@ -5,6 +5,8 @@ extension Design {
     package enum Blur {
         /// Under a bar: full over the bar, falling to none over a bar's height beyond it.
         package static let barRadius = 8.0
+        /// The bars' blurs share their window's capture (AemiSDR `sharesWindowCapture`): one capture a frame for all of them.
+        package static let sharesWindowCapture = true
         /// Under one group of a bar's controls (`View.barGroup`): full to its bottom edge, then falling `groupFall` below it and
         /// `groupReach` past its ends, from `haloInset` inside them.
         package static let groupReach = Space.xl + 3 * Space.xxl

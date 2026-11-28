@@ -11,6 +11,9 @@ struct SchemePreview: View {
     let light: Bool
     let layout: LayoutMetrics
 
+    /// A window drawn in a few lines: its height, and its sidebar's width.
+    private static let size = (height: 96.0, sidebar: 58.0)
+
     var body: some View {
         let outer = RoundedRectangle(cornerRadius: Design.Radius.surface(layout), style: .continuous)
         ZStack {
@@ -25,12 +28,12 @@ struct SchemePreview: View {
                     }
                     Spacer()
                 }
-                .frame(width: Design.Size.schemePreviewSidebar)
+                .frame(width: Self.size.sidebar)
                 terminal
             }
             .padding(Design.Space.s)
         }
-        .frame(height: Design.Size.schemePreview)
+        .frame(height: Self.size.height)
         .environment(\.colorScheme, light ? .light : .dark)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(light ? "Preview in light" : "Preview in dark")
