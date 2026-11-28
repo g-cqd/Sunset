@@ -1,4 +1,4 @@
-import Foundation
+import AemiColor
 import Testing
 
 @testable import SunsetConfig
@@ -7,17 +7,10 @@ import Testing
 /// a colour chosen is the same in both schemes; the palette has light values like any setting.
 @Suite("The terminal's light colours")
 struct LightTerminalColorsTests {
-    /// WCAG's contrast ratio of two colours.
+    /// WCAG's contrast ratio of two colours (AemiColor).
     private static func contrast(_ first: [UInt8], _ second: [UInt8]) -> Double {
-        func luminance(_ colour: [UInt8]) -> Double {
-            let linear = colour.map { byte -> Double in
-                let value = Double(byte) / 255
-                return value <= 0.039_28 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
-            }
-            return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
-        }
-        let (light, dark) = (max(luminance(first), luminance(second)), min(luminance(first), luminance(second)))
-        return (light + 0.05) / (dark + 0.05)
+        guard let first = RGB(bytes: first), let second = RGB(bytes: second) else { return 0 }
+        return Contrast.ratio(first, second)
     }
 
     @Test func `by default the terminal has macOS's colours in each scheme, readable on its screen`() throws {

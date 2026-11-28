@@ -1,3 +1,4 @@
+import AemiColor
 package import SwiftUI
 
 /// What is behind the content of a pane: the terminal's default background (the theme's `colors.background`, black with none)
@@ -41,9 +42,9 @@ package struct PaneBackdrop: Sendable, Equatable {
         Color(.sRGB, red: Double(red) / 255, green: Double(green) / 255, blue: Double(blue) / 255, opacity: alpha)
     }
 
-    /// By its luminance (Rec. 709), as the window's light tint is decided.
+    /// By its luma (Rec. 709 on the encoded components), as the window's light tint is decided.
     package var isDark: Bool {
-        0.2126 * Double(red) + 0.7152 * Double(green) + 0.0722 * Double(blue) < 128
+        RGB(red: Double(red) / 255, green: Double(green) / 255, blue: Double(blue) / 255).luma < 128.0 / 255
     }
 
     /// For the app's own pages (Settings, Help, Passwords), which follow Sunset's scheme and not the terminal's theme: the

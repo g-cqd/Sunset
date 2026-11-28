@@ -190,7 +190,10 @@ let package = Package(
             ]
         ),
         module("SunsetConfig", [.product(name: "AemiJSONCore", package: "AemiJSON"), "SunsetMetrics"]),
-        tests("SunsetConfigTests", ["SunsetTestSupport", "SunsetConfig", "SunsetMetrics"]),
+        tests(
+            "SunsetConfigTests",
+            ["SunsetTestSupport", "SunsetConfig", "SunsetMetrics", .product(name: "AemiColor", package: "aemi")]
+        ),
         .target(
             name: "SunsetPrivate",
             dependencies: ["SunsetRuntime", .product(name: "InternedStrings", package: "aemi")],
@@ -203,11 +206,15 @@ let package = Package(
         module("SunsetImport", ["SunsetPane"]),
         tests("SunsetImportTests", ["SunsetImport", "SunsetPane"]),
         module("SunsetHelp", []),
-        module("SunsetShellModel", ["SunsetRuntime", "SunsetPane", "SunsetMetrics", "SunsetHelp"]),
+        module(
+            "SunsetShellModel",
+            ["SunsetRuntime", "SunsetPane", "SunsetMetrics", "SunsetHelp", .product(name: "AemiColor", package: "aemi")]
+        ),
         module(
             "SunsetShell",
             [
                 "SunsetShellModel", "SunsetRuntime", "SunsetPane", "SunsetMetrics", "SunsetHelp",
+                .product(name: "AemiColor", package: "aemi"),
                 .product(name: "AemiSDR", package: "AemiSDR")
             ]
         ),

@@ -1,4 +1,4 @@
-import Foundation
+import AemiColor
 
 extension Design {
     /// Where the accent comes from (`appearance.accent`): the colour that marks a selection, a focus, a filled control.
@@ -25,15 +25,9 @@ extension Design {
         /// The luminances a tint may have to be an accent.
         package static let readable = 0.08 ... 0.85
 
-        /// WCAG's relative luminance of an sRGB colour (0 black, 1 white).
+        /// WCAG's relative luminance of an sRGB colour (0 black, 1 white; 0 for fewer than three bytes).
         package static func luminance(_ rgb: [UInt8]) -> Double {
-            let linear = rgb.prefix(3)
-                .map { byte -> Double in
-                    let value = Double(byte) / 255
-                    return value <= 0.040_45 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
-                }
-            guard linear.count == 3 else { return 0 }
-            return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+            RGB(bytes: Array(rgb.prefix(3)))?.relativeLuminance ?? 0
         }
 
         /// The neutral accent's greys, and the luminance above which ink on an accent is dark.

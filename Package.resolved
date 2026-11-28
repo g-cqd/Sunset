@@ -1,5 +1,5 @@
 {
-  "originHash" : "cdb7e8d6263e88c401bb31c0ccf0f8c477c90d8bcc5f95cfabec315b89353e3d",
+  "originHash" : "cd10a9cbee3b0a7295af2fff9f1c350b766a448bc8893db57ede29332f01f415",
   "pins" : [
     {
       "identity" : "abysm",
@@ -50,6 +50,14 @@
       }
     },
     {
+      "identity" : "aemimermaid",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/g-cqd/AemiMermaid.git",
+      "state" : {
+        "revision" : "6bce3d23db8b727a5d45d2f3dc07f63e1f1678c9"
+      }
+    },
+    {
       "identity" : "aemiregex",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/g-cqd/AemiRegex.git",
@@ -63,6 +71,14 @@
       "location" : "https://github.com/Aemi-Studio/AemiSDR.git",
       "state" : {
         "revision" : "dbef61d58f8132e268a019ca0a9eb78f5ce44816"
+      }
+    },
+    {
+      "identity" : "aemitextui",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/g-cqd/AemiTextUI.git",
+      "state" : {
+        "revision" : "aebc2c6341367ee06f6fdc4a91fe81d41a12deee"
       }
     },
     {
