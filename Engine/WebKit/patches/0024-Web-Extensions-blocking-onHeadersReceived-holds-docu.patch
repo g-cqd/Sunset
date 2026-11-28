@@ -41,10 +41,10 @@ index 49708b54e..07ca6c4e5 100644
  
      bool linkPreconnectEarlyHintsEnabled;
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-index 98954fe56..8d183ab96 100644
+index c0d78e268..c30525a44 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-@@ -769,7 +769,7 @@ ResourceLoadInfo NetworkResourceLoader::resourceLoadInfo()
+@@ -760,7 +760,7 @@ ResourceLoadInfo NetworkResourceLoader::resourceLoadInfo()
          return ResourceLoadInfo::Type::Other;
      };
  
@@ -53,7 +53,7 @@ index 98954fe56..8d183ab96 100644
          m_resourceLoadID,
          m_parameters.webFrameID,
          m_parameters.parentFrameID,
-@@ -780,6 +780,10 @@ ResourceLoadInfo NetworkResourceLoader::resourceLoadInfo()
+@@ -771,6 +771,10 @@ ResourceLoadInfo NetworkResourceLoader::resourceLoadInfo()
          loadedFromCache(m_response),
          resourceType(originalRequest().requester(), m_parameters.options.destination)
      };
@@ -64,7 +64,7 @@ index 98954fe56..8d183ab96 100644
  }
  
  void NetworkResourceLoader::cleanup(LoadResult result)
-@@ -1479,15 +1483,18 @@ void NetworkResourceLoader::startPreconnectTaskIgnoringContentRuleLists(NetworkL
+@@ -1470,15 +1474,18 @@ void NetworkResourceLoader::startPreconnectTaskIgnoringContentRuleLists(NetworkL
  }
  
  #if ENABLE(WK_WEB_EXTENSIONS)
@@ -88,7 +88,7 @@ index 98954fe56..8d183ab96 100644
          return false;
      if (m_cacheEntryForValidation && receivedResponse.httpStatusCode() == httpStatus304NotModified)
          return false;
-@@ -1515,6 +1522,7 @@ bool NetworkResourceLoader::askWebRequestListenersAboutResponse(ResourceResponse
+@@ -1506,6 +1513,7 @@ bool NetworkResourceLoader::askWebRequestListenersAboutResponse(ResourceResponse
              response.setHTTPHeaderFields(WTF::move(*responseHeaders));
  
          protectedThis->m_webRequestListenersAnsweredResponse = true;
@@ -96,7 +96,7 @@ index 98954fe56..8d183ab96 100644
          protectedThis->didReceiveResponse(WTF::move(response), privateRelayed, WTF::move(completionHandler));
      }, 0);
      return true;
-@@ -1526,7 +1534,7 @@ bool NetworkResourceLoader::askWebRequestListenersAboutCacheEntry(std::unique_pt
+@@ -1517,7 +1525,7 @@ bool NetworkResourceLoader::askWebRequestListenersAboutCacheEntry(std::unique_pt
  {
      if (std::exchange(m_webRequestListenersAnsweredResponse, false))
          return false;
@@ -105,7 +105,7 @@ index 98954fe56..8d183ab96 100644
          return false;
  
      // A message holds references to its arguments, and is encoded after the reply handler has taken the entry.
-@@ -1550,6 +1558,7 @@ bool NetworkResourceLoader::askWebRequestListenersAboutCacheEntry(std::unique_pt
+@@ -1541,6 +1549,7 @@ bool NetworkResourceLoader::askWebRequestListenersAboutCacheEntry(std::unique_pt
          }
  
          protectedThis->m_webRequestListenersAnsweredResponse = true;
@@ -114,7 +114,7 @@ index 98954fe56..8d183ab96 100644
      }, 0);
      return true;
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-index 0ab4c9af6..cba4d9c19 100644
+index 7cce2228d..3c7985fa8 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
 @@ -402,6 +402,7 @@ private:
@@ -124,7 +124,7 @@ index 0ab4c9af6..cba4d9c19 100644
 +    bool m_blockingListenersWereAskedAboutResponse { false };
  #endif
      std::unique_ptr<NetworkCache::Entry> m_cacheEntryWaitingForContinueDidReceiveResponse;
-     const RefPtr<NetworkLoadChecker> m_networkLoadChecker;
+     const Ref<NetworkLoadChecker> m_networkLoadChecker;
 diff --git a/Source/WebKit/Shared/Extensions/WebExtensionContextParameters.h b/Source/WebKit/Shared/Extensions/WebExtensionContextParameters.h
 index cb91a542a..954c74e7b 100644
 --- a/Source/WebKit/Shared/Extensions/WebExtensionContextParameters.h
@@ -411,7 +411,7 @@ index f9fb2351b..c89af817c 100644
  
  private:
 diff --git a/Source/WebKit/WebProcess/Network/WebLoaderStrategy.cpp b/Source/WebKit/WebProcess/Network/WebLoaderStrategy.cpp
-index 60f7701ba..24879427a 100644
+index 49ca3a608..5c9ecfbfe 100644
 --- a/Source/WebKit/WebProcess/Network/WebLoaderStrategy.cpp
 +++ b/Source/WebKit/WebProcess/Network/WebLoaderStrategy.cpp
 @@ -418,6 +418,7 @@ static void addParametersShared(const LocalFrame* frame, NetworkResourceLoadPara

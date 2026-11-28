@@ -12,10 +12,10 @@ checker does, so the web process checks it as any other redirect (CORS, CSP, mix
 The replies along the way (extension's process, UI process, network process) carry the URL beside the cancel.
 
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-index 1bd8f8869..a52580f58 100644
+index 020821af1..784be7de8 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-@@ -325,7 +325,7 @@ void NetworkResourceLoader::startCacheOrNetworkLoad(ResourceRequest&& request, b
+@@ -317,7 +317,7 @@ void NetworkResourceLoader::startCacheOrNetworkLoad(ResourceRequest&& request, b
      // the network (as in Firefox and Chrome). Held only for pages whose extensions have one; never a synchronous load.
      if (m_parameters.pageHasBlockingWebRequestListeners && !m_didAskWebRequestListeners && !isSynchronous()) {
          m_didAskWebRequestListeners = true;
@@ -24,7 +24,7 @@ index 1bd8f8869..a52580f58 100644
              RefPtr protectedThis = weakThis.get();
              if (!protectedThis)
                  return;
-@@ -335,6 +335,17 @@ void NetworkResourceLoader::startCacheOrNetworkLoad(ResourceRequest&& request, b
+@@ -327,6 +327,17 @@ void NetworkResourceLoader::startCacheOrNetworkLoad(ResourceRequest&& request, b
                  return;
              }
  
@@ -193,10 +193,10 @@ index 5fb2fd5b9..e3fcce76f 100644
      ResourceLoadDidReceiveChallenge(WebKit::WebPageProxyIdentifier pageIdentifier, struct WebKit::ResourceLoadInfo resourceLoadInfo, WebCore::AuthenticationChallenge challenge)
      ResourceLoadDidReceiveResponse(WebKit::WebPageProxyIdentifier pageIdentifier, struct WebKit::ResourceLoadInfo resourceLoadInfo, WebCore::ResourceResponse response)
 diff --git a/Source/WebKit/UIProcess/WebPageProxy.cpp b/Source/WebKit/UIProcess/WebPageProxy.cpp
-index 33263e2f3..ce6ac6e88 100644
+index 759963724..317655209 100644
 --- a/Source/WebKit/UIProcess/WebPageProxy.cpp
 +++ b/Source/WebKit/UIProcess/WebPageProxy.cpp
-@@ -14956,7 +14956,7 @@ static bool isParentFrameMainFrame(const ResourceLoadInfo& loadInfo, WebFramePro
+@@ -14978,7 +14978,7 @@ static bool isParentFrameMainFrame(const ResourceLoadInfo& loadInfo, WebFramePro
  }
  #endif
  
@@ -205,7 +205,7 @@ index 33263e2f3..ce6ac6e88 100644
  {
  #if ENABLE(WK_WEB_EXTENSIONS) && PLATFORM(COCOA)
      if (RefPtr webExtensionController = this->webExtensionController()) {
-@@ -14967,7 +14967,7 @@ void WebPageProxy::resourceLoadWillSendRequest(ResourceLoadInfo&& loadInfo, WebC
+@@ -14989,7 +14989,7 @@ void WebPageProxy::resourceLoadWillSendRequest(ResourceLoadInfo&& loadInfo, WebC
  #endif
      UNUSED_PARAM(loadInfo);
      UNUSED_PARAM(request);
@@ -215,7 +215,7 @@ index 33263e2f3..ce6ac6e88 100644
  
  void WebPageProxy::resourceLoadDidSendRequest(ResourceLoadInfo&& loadInfo, WebCore::ResourceRequest&& request)
 diff --git a/Source/WebKit/UIProcess/WebPageProxy.h b/Source/WebKit/UIProcess/WebPageProxy.h
-index 9dc2d5d8a..b705183a3 100644
+index 27b1bfdb4..3f8ecf620 100644
 --- a/Source/WebKit/UIProcess/WebPageProxy.h
 +++ b/Source/WebKit/UIProcess/WebPageProxy.h
 @@ -942,7 +942,7 @@ public:

@@ -38,10 +38,10 @@ index d93248a8f..e15e88f7d 100644
      enum class SanitizationType { Redirection, RemoveCookies, CrossOriginSafe };
      WEBCORE_EXPORT void sanitizeHTTPHeaderFields(SanitizationType);
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-index f40ef6dd5..0a2cc9430 100644
+index 87dfbfc4c..cc3db5322 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-@@ -362,7 +362,11 @@ void NetworkResourceLoader::startCacheOrNetworkLoad(ResourceRequest&& request, b
+@@ -353,7 +353,11 @@ void NetworkResourceLoader::startCacheOrNetworkLoad(ResourceRequest&& request, b
      // the network (as in Firefox and Chrome). Held only for pages whose extensions have one; never a synchronous load.
      if (m_parameters.pageHasBlockingWebRequestListeners && !m_didAskWebRequestListeners && !isSynchronous()) {
          m_didAskWebRequestListeners = true;
@@ -54,7 +54,7 @@ index f40ef6dd5..0a2cc9430 100644
              RefPtr protectedThis = weakThis.get();
              if (!protectedThis)
                  return;
-@@ -1474,8 +1478,56 @@ void NetworkResourceLoader::startPreconnectTaskIgnoringContentRuleLists(NetworkL
+@@ -1465,8 +1469,56 @@ void NetworkResourceLoader::startPreconnectTaskIgnoringContentRuleLists(NetworkL
  #endif // ENABLE(SERVER_PRECONNECT)
  }
  
@@ -111,7 +111,7 @@ index f40ef6dd5..0a2cc9430 100644
  #if HAVE(BROKEN_MULTIPART_RESPONSE_FLOW_CONTROL)
      if (m_isProcessingResponse) {
          m_deferredMessages.append(DeferredResponse { WTF::move(receivedResponse), privateRelayed, WTF::move(completionHandler) });
-@@ -2574,6 +2626,14 @@ void NetworkResourceLoader::tryStoreAsCacheEntry()
+@@ -2557,6 +2609,14 @@ void NetworkResourceLoader::tryStoreAsCacheEntry()
          LOADER_RELEASE_LOG("tryStoreAsCacheEntry: Not storing cache entry because m_bufferedDataForCache is null");
          return;
      }
@@ -127,7 +127,7 @@ index f40ef6dd5..0a2cc9430 100644
      if (isCrossOriginPrefetch()) {
          if (CheckedPtr session = protect(NetworkProcess::singleton())->networkSession(sessionID())) {
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-index ad04dffdb..6b5ef5e78 100644
+index 4027147e4..0caf68f16 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
 @@ -343,6 +343,7 @@ private:
@@ -146,7 +146,7 @@ index ad04dffdb..6b5ef5e78 100644
 +    bool m_webRequestListenersChangedResponseHeaders { false };
  #endif
      std::unique_ptr<NetworkCache::Entry> m_cacheEntryWaitingForContinueDidReceiveResponse;
-     const RefPtr<NetworkLoadChecker> m_networkLoadChecker;
+     const Ref<NetworkLoadChecker> m_networkLoadChecker;
 diff --git a/Source/WebKit/Shared/Extensions/WebExtensionEventListenerType.h b/Source/WebKit/Shared/Extensions/WebExtensionEventListenerType.h
 index c72638572..e6b788637 100644
 --- a/Source/WebKit/Shared/Extensions/WebExtensionEventListenerType.h
@@ -479,10 +479,10 @@ index 33f2e690d..c98d935a0 100644
      ResourceLoadDidReceiveChallenge(WebKit::WebPageProxyIdentifier pageIdentifier, struct WebKit::ResourceLoadInfo resourceLoadInfo, WebCore::AuthenticationChallenge challenge)
      ResourceLoadDidReceiveResponse(WebKit::WebPageProxyIdentifier pageIdentifier, struct WebKit::ResourceLoadInfo resourceLoadInfo, WebCore::ResourceResponse response)
 diff --git a/Source/WebKit/UIProcess/WebPageProxy.cpp b/Source/WebKit/UIProcess/WebPageProxy.cpp
-index daefcfc27..27028118e 100644
+index d927b4773..7324560d7 100644
 --- a/Source/WebKit/UIProcess/WebPageProxy.cpp
 +++ b/Source/WebKit/UIProcess/WebPageProxy.cpp
-@@ -14970,6 +14970,20 @@ void WebPageProxy::resourceLoadWillSendRequest(ResourceLoadInfo&& loadInfo, WebC
+@@ -14992,6 +14992,20 @@ void WebPageProxy::resourceLoadWillSendRequest(ResourceLoadInfo&& loadInfo, WebC
      completionHandler(false, { }, { }, { });
  }
  
@@ -504,7 +504,7 @@ index daefcfc27..27028118e 100644
  {
  #if ENABLE(WK_WEB_EXTENSIONS) && PLATFORM(COCOA)
 diff --git a/Source/WebKit/UIProcess/WebPageProxy.h b/Source/WebKit/UIProcess/WebPageProxy.h
-index 1988cf061..3729ecf4c 100644
+index b7b942215..b04875078 100644
 --- a/Source/WebKit/UIProcess/WebPageProxy.h
 +++ b/Source/WebKit/UIProcess/WebPageProxy.h
 @@ -178,6 +178,7 @@ class FontAttributeChanges;

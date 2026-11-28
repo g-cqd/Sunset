@@ -12,33 +12,26 @@ The hold moves to startCacheOrNetworkLoad, the one step both of startRequest's p
 or the network (the choice made by the caller as before, kept across the hold).
 
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-index f26eb91f9..1bd8f8869 100644
+index 86a64e75e..020821af1 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-@@ -306,24 +306,47 @@ void NetworkResourceLoader::startRequest(const ResourceRequest& newRequest)
-                 },
-                 [protectedThis] (ResourceRequest& request) {
-                     LOADER_RELEASE_LOG_WITH_THIS(protectedThis, "start: NetworkLoadChecker::check is done");
--                    if (protectedThis->canUseCache(request)) {
--                        protectedThis->retrieveCacheEntry(request);
--                        return;
--                    }
+@@ -303,17 +303,44 @@ void NetworkResourceLoader::startRequest(const ResourceRequest& newRequest)
+             },
+             [protectedThis](ResourceRequest& request) {
+                 LOADER_RELEASE_LOG_WITH_THIS(protectedThis, "start: NetworkLoadChecker::check is done");
+-                if (protectedThis->canUseCache(request)) {
+-                    protectedThis->retrieveCacheEntry(request);
+-                    return;
+-                }
 -
--                    protectedThis->startNetworkLoad(WTF::move(request), FirstLoad::Yes);
-+                    bool useCache = protectedThis->canUseCache(request);
-+                    protectedThis->startCacheOrNetworkLoad(WTF::move(request), useCache);
-                 }
-             );
-         });
-         return;
-     }
-     // FIXME: Remove that code path once m_networkLoadChecker is used for all network loads.
--    if (canUseCache(newRequest)) {
--        retrieveCacheEntry(originalRequest());
-+    bool useCache = canUseCache(newRequest);
-+    startCacheOrNetworkLoad(useCache ? ResourceRequest { originalRequest() } : ResourceRequest { newRequest }, useCache);
-+}
-+
+-                protectedThis->startNetworkLoad(WTF::move(request), FirstLoad::Yes);
++                bool useCache = protectedThis->canUseCache(request);
++                protectedThis->startCacheOrNetworkLoad(WTF::move(request), useCache);
+             }
+         );
+     });
+ }
+ 
 +void NetworkResourceLoader::startCacheOrNetworkLoad(ResourceRequest&& request, bool useCache)
 +{
 +#if ENABLE(WK_WEB_EXTENSIONS)
@@ -58,21 +51,22 @@ index f26eb91f9..1bd8f8869 100644
 +
 +            protectedThis->startCacheOrNetworkLoad(WTF::move(request), useCache);
 +        }, 0);
-         return;
-     }
++        return;
++    }
 +#endif
- 
--    startNetworkLoad(ResourceRequest { newRequest }, FirstLoad::Yes);
++
 +    if (useCache) {
 +        retrieveCacheEntry(request);
 +        return;
 +    }
 +
 +    startNetworkLoad(WTF::move(request), FirstLoad::Yes);
- }
- 
++}
++
  #if ENABLE(CONTENT_FILTERING)
-@@ -563,26 +586,6 @@ void NetworkResourceLoader::continueStartNetworkLoad(ResourceRequest&& request,
+ 
+ void NetworkResourceLoader::startContentFiltering(ResourceRequest&& request, CompletionHandler<void(ResourceRequest)>&& completionHandler)
+@@ -551,26 +578,6 @@ void NetworkResourceLoader::continueStartNetworkLoad(ResourceRequest&& request,
          return;
      }
  
@@ -100,7 +94,7 @@ index f26eb91f9..1bd8f8869 100644
          std::optional<IPC::FormDataReference> httpBody;
          if (RefPtr formData = request.httpBody()) {
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-index 1ccb674ee..1244b41ee 100644
+index 514168301..e202d8cdb 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
 @@ -340,6 +340,7 @@ private:

@@ -13,10 +13,10 @@ Not covered: a 304 to a revalidation the web process makes itself (its
 memory cache) keeps the Content-* headers it has.
 
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-index 0a2cc9430..98954fe56 100644
+index cc3db5322..c0d78e268 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-@@ -1481,8 +1481,8 @@ void NetworkResourceLoader::startPreconnectTaskIgnoringContentRuleLists(NetworkL
+@@ -1472,8 +1472,8 @@ void NetworkResourceLoader::startPreconnectTaskIgnoringContentRuleLists(NetworkL
  #if ENABLE(WK_WEB_EXTENSIONS)
  // An extension's blocking webRequest.onHeadersReceived listener decides before the response is handed on (as in Firefox
  // and Chrome): it may fail the load, or replace the response's headers (a Content-Security-Policy added, say). Held only
@@ -27,7 +27,7 @@ index 0a2cc9430..98954fe56 100644
  bool NetworkResourceLoader::askWebRequestListenersAboutResponse(ResourceResponse& receivedResponse, PrivateRelayed privateRelayed, ResponseCompletionHandler& completionHandler)
  {
      if (std::exchange(m_webRequestListenersAnsweredResponse, false))
-@@ -1519,6 +1519,41 @@ bool NetworkResourceLoader::askWebRequestListenersAboutResponse(ResourceResponse
+@@ -1510,6 +1510,41 @@ bool NetworkResourceLoader::askWebRequestListenersAboutResponse(ResourceResponse
      }, 0);
      return true;
  }
@@ -69,7 +69,7 @@ index 0a2cc9430..98954fe56 100644
  #endif
  
  void NetworkResourceLoader::didReceiveResponse(ResourceResponse&& receivedResponse, PrivateRelayed privateRelayed, ResponseCompletionHandler&& completionHandler)
-@@ -2627,8 +2662,8 @@ void NetworkResourceLoader::tryStoreAsCacheEntry()
+@@ -2610,8 +2645,8 @@ void NetworkResourceLoader::tryStoreAsCacheEntry()
          return;
      }
  #if ENABLE(WK_WEB_EXTENSIONS)
@@ -80,7 +80,7 @@ index 0a2cc9430..98954fe56 100644
      if (m_webRequestListenersChangedResponseHeaders) {
          LOADER_RELEASE_LOG("tryStoreAsCacheEntry: Not storing cache entry because an extension changed the response headers");
          return;
-@@ -2711,6 +2746,11 @@ void NetworkResourceLoader::initializeReportingEndpoints(const ResourceResponse&
+@@ -2694,6 +2729,11 @@ void NetworkResourceLoader::initializeReportingEndpoints(const ResourceResponse&
  
  void NetworkResourceLoader::didRetrieveCacheEntry(std::unique_ptr<NetworkCache::Entry> entry)
  {
@@ -93,7 +93,7 @@ index 0a2cc9430..98954fe56 100644
      auto response = entry->response();
  
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-index 6b5ef5e78..0ab4c9af6 100644
+index 0caf68f16..7cce2228d 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
 @@ -344,6 +344,7 @@ private:

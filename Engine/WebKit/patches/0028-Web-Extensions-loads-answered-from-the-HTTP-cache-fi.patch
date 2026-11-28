@@ -10,10 +10,10 @@ does, fromCache true, as in Chrome; no request-header events, since no
 request was sent. onCompleted for a cache hit now says fromCache too.
 
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-index 8d183ab96..6d6c4e53e 100644
+index c30525a44..6dcbcf163 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-@@ -2827,6 +2827,19 @@ void NetworkResourceLoader::continueDidRetrieveCacheEntryAfterLocalNetworkAccess
+@@ -2808,6 +2808,19 @@ void NetworkResourceLoader::continueDidRetrieveCacheEntryAfterLocalNetworkAccess
          return;
      }
  
@@ -33,7 +33,7 @@ index 8d183ab96..6d6c4e53e 100644
      bool needsContinueDidReceiveResponseMessage = isMainResource();
      LOADER_RELEASE_LOG("didRetrieveCacheEntry: Sending WebResourceLoader::DidReceiveResponse IPC (needsContinueDidReceiveResponseMessage=%d)", needsContinueDidReceiveResponseMessage);
      setIsFromPrevalentDomainIfNeeded(response);
-@@ -2858,8 +2871,12 @@ void NetworkResourceLoader::sendResultForCacheEntry(std::unique_ptr<NetworkCache
+@@ -2839,8 +2852,12 @@ void NetworkResourceLoader::sendResultForCacheEntry(std::unique_ptr<NetworkCache
          metrics.responseBodyDecodedSize = 0;
          send(Messages::WebResourceLoader::DidFinishResourceLoad(WTF::move(metrics)));
  

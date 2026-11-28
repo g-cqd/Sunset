@@ -16,11 +16,11 @@ answer gets. A main resource is never substituted (blocked instead). The bytes g
 process only: listed as NotSentFromWebContent.
 
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-index a52580f58..f40ef6dd5 100644
+index 784be7de8..87dfbfc4c 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-@@ -318,6 +318,43 @@ void NetworkResourceLoader::startRequest(const ResourceRequest& newRequest)
-     startCacheOrNetworkLoad(useCache ? ResourceRequest { originalRequest() } : ResourceRequest { newRequest }, useCache);
+@@ -310,6 +310,42 @@ void NetworkResourceLoader::startRequest(const ResourceRequest& newRequest)
+     });
  }
  
 +#if ENABLE(WK_WEB_EXTENSIONS)
@@ -40,12 +40,11 @@ index a52580f58..f40ef6dd5 100644
 +    response.setHTTPHeaderField(HTTPHeaderName::AccessControlAllowOrigin, "*"_s);
 +    response.setSource(ResourceResponse::Source::Network);
 +
-+    if (m_networkLoadChecker) {
-+        auto error = m_networkLoadChecker->validateResponse(originalRequest(), response);
-+        if (!error.isNull()) {
-+            didFailLoading(error);
-+            return;
-+        }
++    // Every load has its checker (since WebKit's main of 2026-11).
++    auto error = m_networkLoadChecker->validateResponse(originalRequest(), response);
++    if (!error.isNull()) {
++        didFailLoading(error);
++        return;
 +    }
 +
 +    if (!m_firstResponseURL.isValid())
@@ -63,7 +62,7 @@ index a52580f58..f40ef6dd5 100644
  void NetworkResourceLoader::startCacheOrNetworkLoad(ResourceRequest&& request, bool useCache)
  {
  #if ENABLE(WK_WEB_EXTENSIONS)
-@@ -325,7 +362,7 @@ void NetworkResourceLoader::startCacheOrNetworkLoad(ResourceRequest&& request, b
+@@ -317,7 +353,7 @@ void NetworkResourceLoader::startCacheOrNetworkLoad(ResourceRequest&& request, b
      // the network (as in Firefox and Chrome). Held only for pages whose extensions have one; never a synchronous load.
      if (m_parameters.pageHasBlockingWebRequestListeners && !m_didAskWebRequestListeners && !isSynchronous()) {
          m_didAskWebRequestListeners = true;
@@ -72,7 +71,7 @@ index a52580f58..f40ef6dd5 100644
              RefPtr protectedThis = weakThis.get();
              if (!protectedThis)
                  return;
-@@ -335,6 +372,12 @@ void NetworkResourceLoader::startCacheOrNetworkLoad(ResourceRequest&& request, b
+@@ -327,6 +363,12 @@ void NetworkResourceLoader::startCacheOrNetworkLoad(ResourceRequest&& request, b
                  return;
              }
  
@@ -86,7 +85,7 @@ index a52580f58..f40ef6dd5 100644
                  // A redirect the web process checks as any other (CORS, CSP, mixed content), as WebKit's own synthetic
                  // redirects are: the load goes on with the new request once the web process agrees.
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-index 1244b41ee..ad04dffdb 100644
+index e202d8cdb..4027147e4 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
 @@ -341,6 +341,9 @@ private:
@@ -324,10 +323,10 @@ index e3fcce76f..33f2e690d 100644
      ResourceLoadDidReceiveChallenge(WebKit::WebPageProxyIdentifier pageIdentifier, struct WebKit::ResourceLoadInfo resourceLoadInfo, WebCore::AuthenticationChallenge challenge)
      ResourceLoadDidReceiveResponse(WebKit::WebPageProxyIdentifier pageIdentifier, struct WebKit::ResourceLoadInfo resourceLoadInfo, WebCore::ResourceResponse response)
 diff --git a/Source/WebKit/UIProcess/WebPageProxy.cpp b/Source/WebKit/UIProcess/WebPageProxy.cpp
-index ce6ac6e88..daefcfc27 100644
+index 317655209..d927b4773 100644
 --- a/Source/WebKit/UIProcess/WebPageProxy.cpp
 +++ b/Source/WebKit/UIProcess/WebPageProxy.cpp
-@@ -14956,7 +14956,7 @@ static bool isParentFrameMainFrame(const ResourceLoadInfo& loadInfo, WebFramePro
+@@ -14978,7 +14978,7 @@ static bool isParentFrameMainFrame(const ResourceLoadInfo& loadInfo, WebFramePro
  }
  #endif
  
@@ -336,7 +335,7 @@ index ce6ac6e88..daefcfc27 100644
  {
  #if ENABLE(WK_WEB_EXTENSIONS) && PLATFORM(COCOA)
      if (RefPtr webExtensionController = this->webExtensionController()) {
-@@ -14967,7 +14967,7 @@ void WebPageProxy::resourceLoadWillSendRequest(ResourceLoadInfo&& loadInfo, WebC
+@@ -14989,7 +14989,7 @@ void WebPageProxy::resourceLoadWillSendRequest(ResourceLoadInfo&& loadInfo, WebC
  #endif
      UNUSED_PARAM(loadInfo);
      UNUSED_PARAM(request);
@@ -346,7 +345,7 @@ index ce6ac6e88..daefcfc27 100644
  
  void WebPageProxy::resourceLoadDidSendRequest(ResourceLoadInfo&& loadInfo, WebCore::ResourceRequest&& request)
 diff --git a/Source/WebKit/UIProcess/WebPageProxy.h b/Source/WebKit/UIProcess/WebPageProxy.h
-index b705183a3..1988cf061 100644
+index 3f8ecf620..b7b942215 100644
 --- a/Source/WebKit/UIProcess/WebPageProxy.h
 +++ b/Source/WebKit/UIProcess/WebPageProxy.h
 @@ -942,7 +942,7 @@ public:
