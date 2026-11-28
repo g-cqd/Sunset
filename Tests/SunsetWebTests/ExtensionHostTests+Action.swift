@@ -39,7 +39,8 @@ extension ExtensionHostTests {
         )
         let action = try #require(host.actions(for: nil).first)
         #expect(action.label == "Say hi")
-        try await waitUntil(timeout: .seconds(10), label: "the worker set the badge") {
+        // A service worker's first start on a loaded CI runner took over 10 seconds (cefbabf1).
+        try await waitUntil(timeout: .seconds(30), label: "the worker set the badge") {
             host.actions(for: nil).first?.badge == "7"
         }
         var asked: [String] = []
