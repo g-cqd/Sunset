@@ -1,14 +1,22 @@
 import CoreImage
 @preconcurrency import ScreenCaptureKit
+import Synchronization
 
 /// What the person picked in macOS's picker, captured: its last complete frame kept, at most 1920 wide and 30 a second,
 /// handed to the page as a tab's frames are.
-final class ScreenStream: NSObject, SCStreamOutput, SCStreamDelegate, @unchecked Sendable {
-    private let lock = NSLock()
-    private var latest: CVPixelBuffer?
-    private var fresh = false
-    private var ended = false
-    private var stream: SCStream?
+final class ScreenStream: NSObject, SCStreamOutput, SCStreamDelegate, Sendable {
+    /// A frame ScreenCaptureKit delivered: a buffer it no longer writes, handed from its queue to the page's requests.
+    private struct Frame: @unchecked Sendable { let pixels: CVPixelBuffer }
+
+    private struct State {
+        var latest: Frame?
+        var fresh = false
+        var ended = false
+        var stream: SCStream?
+    }
+
+    /// Written by ScreenCaptureKit's queue, read by the page's frame requests.
+    private let state = Mutex(State())
     private static let images = CIContext()
     private static let widest = 1920.0
 
@@ -31,21 +39,21 @@ final class ScreenStream: NSObject, SCStreamOutput, SCStreamDelegate, @unchecked
         } catch {
             return false
         }
-        lock.withLock { self.stream = stream }
+        state.withLock { $0.stream = stream }
         return true
     }
 
     /// Whether it still captures.
     var isRunning: Bool {
-        lock.withLock { !ended }
+        state.withLock { !$0.ended }
     }
 
     /// The newest frame not given yet; nil when nothing changed since the last one.
     func nextImage() -> CGImage? {
-        let buffer: CVPixelBuffer? = lock.withLock {
-            guard fresh else { return nil }
-            fresh = false
-            return latest
+        let buffer: CVPixelBuffer? = state.withLock { state in
+            guard state.fresh else { return nil }
+            state.fresh = false
+            return state.latest?.pixels
         }
         guard let buffer else { return nil }
         let image = CIImage(cvPixelBuffer: buffer)
@@ -53,24 +61,25 @@ final class ScreenStream: NSObject, SCStreamOutput, SCStreamDelegate, @unchecked
     }
 
     func stop() {
-        let stream: SCStream? = lock.withLock {
-            ended = true
-            defer { self.stream = nil }
-            return self.stream
+        let stream: SCStream? = state.withLock { state in
+            state.ended = true
+            defer { state.stream = nil }
+            return state.stream
         }
         stream?.stopCapture { _ in }
     }
 
     func stream(_ stream: SCStream, didOutputSampleBuffer buffer: CMSampleBuffer, of type: SCStreamOutputType) {
         guard type == .screen, buffer.isValid, let pixels = buffer.imageBuffer, Self.isComplete(buffer) else { return }
-        lock.withLock {
-            latest = pixels
-            fresh = true
+        let frame = Frame(pixels: pixels)
+        state.withLock { state in
+            state.latest = frame
+            state.fresh = true
         }
     }
 
     func stream(_ stream: SCStream, didStopWithError error: any Error) {
-        lock.withLock { ended = true }
+        state.withLock { $0.ended = true }
     }
 
     /// A frame with new pixels (an idle or a blank one carries none).

@@ -1,11 +1,12 @@
 public import Foundation
 import SunsetStorage
+import Synchronization
 
 /// Pure, testable in-process core of `SunsetVaultService.xpc`: holds unlocked vault keys in `SecretBuffer`s keyed by
 /// vault UUID and performs `WrappedKey.unwrap` + `Seal(.vaultRecord)` seal/open without ever exporting raw key bytes.
-public final class VaultCryptoSession: @unchecked Sendable {
-    private let lockObject = NSLock()
-    private var keys: [UUID: SecretBuffer] = [:]
+public final class VaultCryptoSession: Sendable {
+    /// The held keys, by vault.
+    private let keys = Mutex<[UUID: SecretBuffer]>([:])
 
     public init() {}
 
@@ -14,22 +15,22 @@ public final class VaultCryptoSession: @unchecked Sendable {
         guard let wrapped = try? JSONDecoder().decode(WrappedKey.self, from: wrappedBlob),
             let key = try? wrapped.unwrap(with: factorKey, vault: vaultID)
         else { return false }
-        let buffer = SecretBuffer(key.bytes)
-        lockObject.lock()
-        defer { lockObject.unlock() }
-        keys[vaultID]?.wipe()
-        keys[vaultID] = buffer
+        let bytes = key.bytes
+        // Made under the lock, so the buffer is only ever reached through it.
+        keys.withLock { keys in
+            keys[vaultID]?.wipe()
+            keys[vaultID] = SecretBuffer(bytes)
+        }
         return true
     }
 
     /// Retains a freshly created 32-byte key inside `SecretBuffer` for `vaultID`.
     public func install(rawKey: Data, vaultID: UUID) -> Bool {
         guard rawKey.count == 32 else { return false }
-        let buffer = SecretBuffer(rawKey)
-        lockObject.lock()
-        defer { lockObject.unlock() }
-        keys[vaultID]?.wipe()
-        keys[vaultID] = buffer
+        keys.withLock { keys in
+            keys[vaultID]?.wipe()
+            keys[vaultID] = SecretBuffer(rawKey)
+        }
         return true
     }
 
@@ -43,30 +44,24 @@ public final class VaultCryptoSession: @unchecked Sendable {
         withVaultSeal(vaultID: vaultID) { try? $0.open(sealed, identity: identity) }
     }
 
-    private func withVaultSeal(vaultID: UUID, _ body: (Seal) -> Data?) -> Data? {
-        lockObject.lock()
-        defer { lockObject.unlock() }
-        guard let buffer = keys[vaultID] else { return nil }
-        var output: Data?
-        buffer.withBytes { bytes in
-            output = body(Seal(key: StorageKey(bytes: Data(bytes)), purpose: .vaultRecord))
+    private func withVaultSeal(vaultID: UUID, _ body: @Sendable (Seal) -> Data?) -> Data? {
+        keys.withLock { keys in
+            guard let buffer = keys[vaultID] else { return nil }
+            var output: Data?
+            buffer.withBytes { bytes in
+                output = body(Seal(key: StorageKey(bytes: Data(bytes)), purpose: .vaultRecord))
+            }
+            return output
         }
-        return output
     }
 
     /// Zeroes and drops the held key for `vaultID`.
     public func lock(vaultID: UUID) {
-        lockObject.lock()
-        defer { lockObject.unlock() }
-        if let buffer = keys.removeValue(forKey: vaultID) {
-            buffer.wipe()
-        }
+        keys.withLock { keys in keys.removeValue(forKey: vaultID)?.wipe() }
     }
 
     /// Whether a key is currently held for `vaultID`.
     public func isUnlocked(vaultID: UUID) -> Bool {
-        lockObject.lock()
-        defer { lockObject.unlock() }
-        return keys[vaultID] != nil
+        keys.withLock { $0[vaultID] != nil }
     }
 }

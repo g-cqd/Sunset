@@ -1,5 +1,6 @@
 package import Foundation
 import Network
+import Synchronization
 
 /// Whether pages go through the proxy: a request made the way pages are (`WebProxy`'s configuration in an ephemeral
 /// session) to the page macOS itself asks to find a captive network, and its metrics read. Nothing is sent to anyone but
@@ -62,11 +63,10 @@ package enum ProxyCheck {
     }
 
     /// Whether the request's connection was the proxy's (its transaction metrics).
-    private final class MetricsWatcher: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
-        private let lock = NSLock()
-        private var proxied = false
+    private final class MetricsWatcher: NSObject, URLSessionTaskDelegate, Sendable {
+        private let proxied = Mutex(false)
         package var viaProxy: Bool {
-            lock.withLock { proxied }
+            proxied.withLock(\.self)
         }
 
         package func urlSession(
@@ -75,7 +75,7 @@ package enum ProxyCheck {
             didFinishCollecting metrics: URLSessionTaskMetrics
         ) {
             let any = metrics.transactionMetrics.contains { $0.isProxyConnection }
-            lock.withLock { proxied = proxied || any }
+            proxied.withLock { $0 = $0 || any }
         }
     }
 }
