@@ -6,6 +6,8 @@ extension SettingsOption {
     static let tintAlphaKey = "appearance.tint.alpha"
     static let materialKey = "window.material"
     static let contentFollowsKey = "appearance.contentFollows"
+    static let followsAccessibilityKey = "appearance.followsAccessibility"
+    private static let accessibilityWords = "reduce transparency increase contrast accessibility opaque readable follow"
 
     /// Sunset's scheme and its icon.
     static let appearance: [Self] =
@@ -27,6 +29,13 @@ extension SettingsOption {
             )
             .shown { $0.appearance.scheme != .system }
             .noted("Off, they follow the system's. A site with no dark mode of its own is shown as it is."),
+            toggle(
+                followsAccessibilityKey,
+                "Accessibility display",
+                Self.accessibilityWords,
+                \.appearance.followsAccessibility
+            )
+            .noted("System Settings › Accessibility › Display: an opaque window, black or white terminal text."),
             choice(
                 "appearance.icon",
                 "App icon",

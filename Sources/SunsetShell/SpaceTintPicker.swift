@@ -3,33 +3,41 @@ import SunsetPane
 import SunsetShellModel
 import SwiftUI
 
-/// A Space's colour, in the Space's editor: one for both schemes, or one in dark and one in light (design 0009).
+/// A Space's colour, in the Space's editor, as Settings shows a look (design 0009): a Light | Dark switch, the colour of
+/// that look; the light one is the dark one until it is changed, and Default puts it back.
 struct SpaceTintPicker: View {
     @Binding var draft: SpaceDraft
-
-    private var separate: Binding<Bool> {
-        Binding(
-            get: { draft.lightTint != nil },
-            set: { on in draft.lightTint = on ? draft.tint ?? IconColor(hex: "#FFFFFF") : nil }
-        )
-    }
+    @State private var light = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Design.Space.m) {
-            if draft.lightTint != nil {
-                Text("In dark").font(Design.Text.detail).foregroundStyle(.secondary)
+            Picker("Look", selection: $light) {
+                Label("Light", systemImage: "sun.max").tag(true)
+                Label("Dark", systemImage: "moon").tag(false)
             }
-            IconColourRow(color: $draft.tint)
-            if draft.lightTint != nil {
-                Text("In light").font(Design.Text.detail).foregroundStyle(.secondary)
-                IconColourRow(color: $draft.lightTint)
+            .pickerStyle(.segmented)
+            .fixedSize()
+            if light {
+                IconColourRow(color: lightColour)
+                if draft.lightTint != nil {
+                    Button("Same as Dark") { draft.lightTint = nil }.controlSize(.small)
+                }
+            } else {
+                IconColourRow(color: $draft.tint)
             }
-            Toggle("Separate for light and dark", isOn: separate).choiceBox()
-            Text("Tints the window while it shows this Space.")
+            Text("Colors the window while it shows this Space, in place of the tint.")
                 .font(Design.Text.detail)
                 .foregroundStyle(.secondary)
         }
         .padding(Design.Space.xl)
         .solidPopoverBackground()
+    }
+
+    /// The light colour: the dark one until it is changed here.
+    private var lightColour: Binding<IconColor?> {
+        Binding(
+            get: { draft.lightTint ?? draft.tint },
+            set: { draft.lightTint = $0 == draft.tint ? nil : $0 }
+        )
     }
 }

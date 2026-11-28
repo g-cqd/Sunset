@@ -3,6 +3,7 @@ import Foundation
 import Observation
 import SunsetAppCore
 import SunsetConfig
+import SunsetDocuments
 import SunsetHost
 import SunsetRuntime
 import SunsetShell
@@ -39,37 +40,12 @@ final class AppConfiguration {
     /// What the windows draw from: the configuration, its tint the light scheme's while the app is light (`appearance.tint.light`,
     /// `lightAlpha`), a dark terminal theme opaque then.
     /// Settings edits `configuration`; a window never writes this back.
-    private(set) var shown = Configuration()
+    var shown = Configuration()
     /// The app is drawn light now: the scheme locked to light, or the system's while it follows it.
-    private(set) var isLight = false
-    @ObservationIgnored private var appearanceWatch: NSKeyValueObservation?
+    var isLight = false
+    @ObservationIgnored var appearanceWatch: NSKeyValueObservation?
+    @ObservationIgnored var accessibilityWatch: (any NSObjectProtocol)?
 
-    /// `appearance.scheme` for the whole app (Settings, panels, menus), not only the terminal windows: dark or light locks it,
-    /// system follows the Mac.
-    func applyScheme() {
-        NSApp?.appearance = configuration.appearance.scheme.nsAppearance
-        AppPageScheme.watchSystem()
-        if appearanceWatch == nil, let app = NSApp {
-            appearanceWatch = app.observe(\.effectiveAppearance) { [runtime] _, _ in
-                runtime.task { @MainActor in
-                    AppConfiguration.shared.refreshShown()
-                }
-            }
-        }
-        refreshShown()
-    }
-
-    private func refreshShown() {
-        let light: Bool =
-            switch configuration.appearance.scheme {
-                case .light: true
-                case .dark: false
-                case .system: NSApp?.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .aqua
-            }
-        let next = ShownConfiguration.make(configuration, light: light)
-        if light != isLight { isLight = light }
-        if next != shown { shown = next }
-    }
     /// How the tabs are shown now.
     var presentation: TabPresentation {
         configuration.presentation

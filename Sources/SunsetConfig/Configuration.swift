@@ -83,6 +83,8 @@ public struct Configuration: Sendable, Equatable {
         public var scheme = Scheme.system
         /// Pages and documents are shown in `scheme` too; off, they follow macOS's.
         public var contentFollows = true
+        /// macOS's Reduce Transparency and Increase Contrast change Sunset's look too.
+        public var followsAccessibility = true
         public var glass = Glass.regular
         /// `#rrggbb`; nil for no tint (macOS's look). One tint for the window and the sidebar.
         public var tintColor: [UInt8]?

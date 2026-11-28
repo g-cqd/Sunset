@@ -11,6 +11,9 @@ public final class DocumentLook {
     public var linksBeside = false
     /// A file that can be drawn opens as its source (`documents.opensAs`); by default it opens drawn.
     public var opensSource = false
+    /// The scheme documents are drawn in when it is not their window's (`appearance.contentFollows` off while Sunset's
+    /// scheme is forced): the system's, dark or not. Nil: their window's.
+    public var drawnDark: Bool?
     /// Markdown rendering settings (`documents.*`), mirrored to `OpenDocument.source.settings` and to the shared
     /// Quick Look preferences domain.
     public var viewer = ViewerSettings()

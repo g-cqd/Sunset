@@ -50,6 +50,8 @@ package struct LocalPageView: NSViewRepresentable {
     }
 
     package func updateNSView(_ view: WKWebView, context: Context) {
+        // In the scheme of the pane around it (the system's when content does not follow Sunset's).
+        view.appearance = NSAppearance(named: context.environment.colorScheme == .dark ? .darkAqua : .aqua)
         context.coordinator.onLink = onLink
         context.coordinator.show(wanted)
     }

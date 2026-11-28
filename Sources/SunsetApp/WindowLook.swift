@@ -42,19 +42,17 @@ struct WindowLook: Equatable {
     /// The same look with a Space's colour in its tint: a third of it mixed into the window's own tint, so that the window
     /// is tinted and not painted (text must still read on it). A window with no tint of its own takes the colour as its
     /// tint, as faint as a tint is by default.
+    /// A Space's colour in place of the tint (design 0009), at the tint's strength (a quarter with none).
     func tinted(by color: IconColor?) -> WindowLook {
         guard let color else { return self }
         var look = self
-        if let tint, tint.count == 3, tintAlpha > 0 {
-            look.tint = color.mixed(into: tint, share: Self.spaceShare)
-        } else {
-            look.tint = [color.red, color.green, color.blue]
-            look.tintAlpha = 0.25
-        }
+        look.tint = [color.red, color.green, color.blue]
+        if tint == nil || tintAlpha <= 0 { look.tintAlpha = Self.spaceStrength }
         return look
     }
 
-    static let spaceShare = 1.0 / 3
+    /// A Space's colour's strength when the window has no tint of its own.
+    static let spaceStrength = 0.25
 
     /// Nothing shows through: a colour with no tint (the window's own) or a tint at full strength.
     var isOpaque: Bool {

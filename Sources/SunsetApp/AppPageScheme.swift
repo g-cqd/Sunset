@@ -1,7 +1,8 @@
 import AppKit
 import SunsetWeb
 
-/// Pages that follow the system's scheme (`appearance.contentFollows` off) change with it, whatever Sunset's own scheme is.
+/// Pages and documents that follow the system's scheme (`appearance.contentFollows` off) change with it, whatever
+/// Sunset's own scheme is.
 @MainActor enum AppPageScheme {
     private static var watching = false
 
@@ -17,6 +18,7 @@ import SunsetWeb
             ) { _ in
                 MainActor.assumeIsolated {
                     for page in TabRegistry.shared.allWindows().flatMap(\.tabs.allPages) { page.applyPageScheme() }
+                    AppConfiguration.shared.applyScheme()
                 }
             }
     }

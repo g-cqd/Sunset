@@ -50,7 +50,12 @@ App sections first, then one section for each feature scope, listed only while i
   "now"), with a preview of it and a sentence on what that means. Every value is editable: each starts at the system's
   default, a changed one shows Default to go back; the rows of the look are marked with its sun or moon, the settings
   shared by both are not. The menu beside the switch copies one look to the other or puts one back to the defaults. A
-  Space's editor shows its color in each.
+  Space's editor has the same switch; a Space's color takes the tint's place (at its strength, a quarter with none), its
+  light one the dark one until changed.
+- `appearance.followsAccessibility` (on): macOS's Reduce Transparency makes the window the window's own color and the
+  terminal opaque; Increase Contrast makes the terminal's text black or white (`ShownConfiguration`).
+- With the app's scheme forced and `appearance.contentFollows` off, documents (and HTML documents) are drawn in the
+  system's scheme, as pages are.
 
 ## File keys
 

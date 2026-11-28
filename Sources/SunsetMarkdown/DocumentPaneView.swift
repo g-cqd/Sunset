@@ -76,6 +76,14 @@ struct DocumentPaneView: View {
         // On the terminal's background, as every pane.
         .paneBackdrop(context.backdrop)
         .task(id: document.lastMerge?.id) { await show(document.lastMerge) }
+        // In the system's scheme rather than the window's when content does not follow Sunset's forced one.
+        .environment(\.colorScheme, scheme)
+    }
+
+    @Environment(\.colorScheme) private var windowScheme
+
+    private var scheme: ColorScheme {
+        content.documents.look.drawnDark.map { $0 ? .dark : .light } ?? windowScheme
     }
 
     /// The marks of a merge in this pane's source editor: read only while there is something to mark, so that typing in a
