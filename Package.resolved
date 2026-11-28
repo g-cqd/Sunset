@@ -1,5 +1,5 @@
 {
-  "originHash" : "cd10a9cbee3b0a7295af2fff9f1c350b766a448bc8893db57ede29332f01f415",
+  "originHash" : "86d315c327a42eed99983231a81c9c4a0c22da94fe5d12d010173d53068b8f29",
   "pins" : [
     {
       "identity" : "abysm",
@@ -70,7 +70,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Aemi-Studio/AemiSDR.git",
       "state" : {
-        "revision" : "dbef61d58f8132e268a019ca0a9eb78f5ce44816"
+        "revision" : "20d3f626f2d05dc1b6071ed8aa80c00dab1464a6"
       }
     },
     {

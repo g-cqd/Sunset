@@ -60,7 +60,7 @@ let package = Package(
         .package(url: "https://github.com/g-cqd/CSVCoder.git", revision: "2a880a665f36334eb4305d84eac14417ce139d0c"),
         .package(
             url: "https://github.com/Aemi-Studio/AemiSDR.git",
-            revision: "dbef61d58f8132e268a019ca0a9eb78f5ce44816"
+            revision: "20d3f626f2d05dc1b6071ed8aa80c00dab1464a6"
         )
     ],
     targets: [
