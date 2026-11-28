@@ -44,23 +44,23 @@ let package = Package(
         .executable(name: "sunset", targets: ["SunsetControlTool"])
     ],
     dependencies: [
-        .package(url: "https://github.com/Aemi-Studio/aemi.git", revision: "9f8d1a3eafed0ad23919b9c68d33606632ce0659"),
-        .package(url: "https://github.com/g-cqd/TerminalKit.git", revision: "fe6a0e52d739507cb59e895711b1e73830890472"),
+        .package(url: "https://github.com/Aemi-Studio/aemi.git", revision: "8633e6352822d15fc11e46b69da6a76adee72f31"),
+        .package(url: "https://github.com/g-cqd/TerminalKit.git", revision: "3079667e77eab559cb40c6ee72a350060ba59a20"),
         .package(
             url: "https://github.com/g-cqd/AemiMarkdown.git",
-            revision: "7310d84c3e05708940d5954888b26eb24b9e6a82"
+            revision: "eccfa4ba6c9a449fc8a062235204530fa067ee17"
         ),
-        .package(url: "https://github.com/g-cqd/AemiJSON.git", revision: "fb4478051725c95614e76b15ac11e9a5c6a502a3"),
+        .package(url: "https://github.com/g-cqd/AemiJSON.git", revision: "b6aaf0127cc480b33090dc4564324b7abfdcb408"),
         .package(
             url: "https://github.com/g-cqd/AemiMCP.git",
             revision: "992b1a62ec80a85f814bb6f9f7d378ad820d0bcd",
             traits: []
         ),
-        .package(url: "https://github.com/g-cqd/AemiRegex.git", revision: "1b58215ac7266f8c847065f0cb63ab1cc75b3bc9"),
-        .package(url: "https://github.com/g-cqd/CSVCoder.git", revision: "a2ad1a682f140aa0fc7c3b1108d388b73b4354d6"),
+        .package(url: "https://github.com/g-cqd/AemiRegex.git", revision: "cdde55a04a7fa09afdcd98f9be922402b0583b69"),
+        .package(url: "https://github.com/g-cqd/CSVCoder.git", revision: "2a880a665f36334eb4305d84eac14417ce139d0c"),
         .package(
             url: "https://github.com/Aemi-Studio/AemiSDR.git",
-            revision: "3de2845b01a57cda3615ebe5bf140b9497d7f89a"
+            revision: "dbef61d58f8132e268a019ca0a9eb78f5ce44816"
         )
     ],
     targets: [

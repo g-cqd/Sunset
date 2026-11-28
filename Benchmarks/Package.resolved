@@ -6,7 +6,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/g-cqd/Abysm.git",
       "state" : {
-        "revision" : "112b0feb3c7401b65db3cc302441179eadd395fe"
+        "revision" : "9dab0cb3d6376daacb414819ac9087f13ccf23b8"
       }
     },
     {
@@ -14,7 +14,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Aemi-Studio/aemi.git",
       "state" : {
-        "revision" : "9f8d1a3eafed0ad23919b9c68d33606632ce0659"
+        "revision" : "8633e6352822d15fc11e46b69da6a76adee72f31"
       }
     },
     {
@@ -22,7 +22,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/g-cqd/AemiHMMML.git",
       "state" : {
-        "revision" : "2daa7f8c91cd9aada423ae6c62cde19fcf9d6795"
+        "revision" : "433747ef378e0efa33879595d835ae9c3b8ca81d"
       }
     },
     {
@@ -30,7 +30,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/g-cqd/AemiJSON.git",
       "state" : {
-        "revision" : "fb4478051725c95614e76b15ac11e9a5c6a502a3"
+        "revision" : "b6aaf0127cc480b33090dc4564324b7abfdcb408"
       }
     },
     {
@@ -38,7 +38,15 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/g-cqd/AemiMarkdown.git",
       "state" : {
-        "revision" : "7310d84c3e05708940d5954888b26eb24b9e6a82"
+        "revision" : "eccfa4ba6c9a449fc8a062235204530fa067ee17"
+      }
+    },
+    {
+      "identity" : "aemimcp",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/g-cqd/AemiMCP.git",
+      "state" : {
+        "revision" : "992b1a62ec80a85f814bb6f9f7d378ad820d0bcd"
       }
     },
     {
@@ -46,7 +54,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/g-cqd/AemiRegex.git",
       "state" : {
-        "revision" : "1b58215ac7266f8c847065f0cb63ab1cc75b3bc9"
+        "revision" : "cdde55a04a7fa09afdcd98f9be922402b0583b69"
       }
     },
     {
@@ -54,7 +62,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Aemi-Studio/AemiSDR.git",
       "state" : {
-        "revision" : "9ae4c7748c0d6179a527dd76e5bad2544ef408f9"
+        "revision" : "dbef61d58f8132e268a019ca0a9eb78f5ce44816"
       }
     },
     {
@@ -71,7 +79,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/g-cqd/CSVCoder.git",
       "state" : {
-        "revision" : "a2ad1a682f140aa0fc7c3b1108d388b73b4354d6"
+        "revision" : "2a880a665f36334eb4305d84eac14417ce139d0c"
       }
     },
     {
@@ -156,6 +164,15 @@
       }
     },
     {
+      "identity" : "swift-subprocess",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/swiftlang/swift-subprocess.git",
+      "state" : {
+        "revision" : "dbe21bd7dfd4ffef8c32588918542a8abfa1b54c",
+        "version" : "1.0.2"
+      }
+    },
+    {
       "identity" : "swift-syntax",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/swiftlang/swift-syntax.git",
@@ -178,7 +195,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/g-cqd/TerminalKit.git",
       "state" : {
-        "revision" : "fe6a0e52d739507cb59e895711b1e73830890472"
+        "revision" : "3079667e77eab559cb40c6ee72a350060ba59a20"
       }
     },
     {
