@@ -44,23 +44,23 @@ let package = Package(
         .executable(name: "sunset", targets: ["SunsetControlTool"])
     ],
     dependencies: [
-        .package(url: "https://github.com/Aemi-Studio/aemi.git", revision: "8633e6352822d15fc11e46b69da6a76adee72f31"),
-        .package(url: "https://github.com/g-cqd/TerminalKit.git", revision: "3079667e77eab559cb40c6ee72a350060ba59a20"),
+        .package(url: "https://github.com/Aemi-Studio/aemi.git", revision: "7aca98cb8cccc833cbfd19f0fee50d29c69df163"),
+        .package(url: "https://github.com/g-cqd/TerminalKit.git", revision: "8e34b86da0ad2c98f6c4fc951af20ab84a5bed0d"),
         .package(
             url: "https://github.com/g-cqd/AemiMarkdown.git",
-            revision: "eccfa4ba6c9a449fc8a062235204530fa067ee17"
+            revision: "c2d5ba523d3b66a123afe37be4ec411beca433e4"
         ),
-        .package(url: "https://github.com/g-cqd/AemiJSON.git", revision: "b6aaf0127cc480b33090dc4564324b7abfdcb408"),
+        .package(url: "https://github.com/g-cqd/AemiJSON.git", revision: "4d3fd43b02889f186178801dc599fdb5615bc4ad"),
         .package(
             url: "https://github.com/g-cqd/AemiMCP.git",
-            revision: "992b1a62ec80a85f814bb6f9f7d378ad820d0bcd",
+            revision: "1a5d31c6d388ee0ffc221a605e816004969afd1d",
             traits: []
         ),
-        .package(url: "https://github.com/g-cqd/AemiRegex.git", revision: "cdde55a04a7fa09afdcd98f9be922402b0583b69"),
-        .package(url: "https://github.com/g-cqd/CSVCoder.git", revision: "2a880a665f36334eb4305d84eac14417ce139d0c"),
+        .package(url: "https://github.com/g-cqd/AemiRegex.git", revision: "8ab37203ae3d2155c0a5543508365042dfe20d4b"),
+        .package(url: "https://github.com/g-cqd/CSVCoder.git", revision: "14e7260902a258ff16a17d454bbaa53caf4d8c0b"),
         .package(
             url: "https://github.com/Aemi-Studio/AemiSDR.git",
-            revision: "ac94e380ef085b3efa72b78bbce8da3c514fefb8"
+            revision: "304c86b36b7ff2ddabafda1279eb06f44cda88d1"
         )
     ],
     targets: [
