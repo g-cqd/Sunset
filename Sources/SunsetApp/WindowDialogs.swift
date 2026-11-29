@@ -11,7 +11,11 @@ struct WindowDialogs: ViewModifier {
     let addressBar: (PaneCardShape?) -> AnyView
 
     func body(content: Content) -> some View {
-        content
+        // Read here, in the body, so that a quit's question shows the sheet: read only inside the binding, it was not
+        // watched, and the sheet never came (2026-11-29).
+        let askingQuit = QuitGate.shared.isAsking(tabs)
+        return
+            content
             .overlayPreferenceValue(PaneCardShape.Key.self) { area in
                 GeometryReader { proxy in
                     let panes = area.map { proxy[$0.bounds] } ?? CGRect(origin: .zero, size: proxy.size)
@@ -54,7 +58,7 @@ struct WindowDialogs: ViewModifier {
             .modifier(WindowSheets(tabs: tabs))
             .sheet(
                 isPresented: Binding(
-                    get: { QuitGate.shared.isAsking(tabs) },
+                    get: { askingQuit },
                     set: { if !$0, QuitGate.shared.isAsking(tabs) { QuitGate.shared.answer(quit: false) } }
                 )
             ) {

@@ -51,12 +51,24 @@ final class QuitGate {
         // Restart to Update from build 958).
         let visible = TabRegistry.shared.allWindows().filter { $0.window.isVisible && !$0.window.isMiniaturized }
         let acting = TabRegistry.shared.actingWindow.flatMap { window in visible.first { $0.window === window } }
-        guard let shown = acting ?? visible.first else { return askWithoutWindow(found) }
+        guard let shown = acting ?? visible.first else { return askInAlert(found, windowless: true) }
         NSApp.activate()
         shown.window.makeKeyAndOrderFront(nil)
         losses = found
-        asking = ObjectIdentifier(shown.tabs)
+        let id = ObjectIdentifier(shown.tabs)
+        asking = id
+        // The sheet is the window's to show; if it is not on it a moment later, the question is an alert instead: a
+        // question never shown left Sunset waiting for its answer until force-quit (the owner, 2026-11-29: Restart to
+        // Update from build 997 on another Mac, no sheet on its one window).
+        await runtime.sleep(for: Self.sheetGrace)
+        guard asking == id, shown.window.attachedSheet == nil else { return }
+        asking = nil
+        losses = []
+        askInAlert(found, windowless: false)
     }
+
+    /// How long a window has to put the question on screen before it is asked in an alert.
+    static let sheetGrace = Duration.milliseconds(1500)
 
     func isAsking(_ tabs: TabsModel) -> Bool {
         asking == ObjectIdentifier(tabs)
@@ -117,28 +129,6 @@ final class QuitGate {
         }
         if let item = tabs.workspace.item(containing: pane) { tabs.select(item: item.id) }
         tabs.focus(pane)
-    }
-
-    /// No window is left to hold the sheet (the last one closed, which quits the app): edits are still asked about, in an
-    /// alert; anything else lost with no window to show it goes.
-    private func askWithoutWindow(_ found: [QuitLoss]) {
-        let documents = found.filter { $0.kind == .document }
-        guard !documents.isEmpty else { return answer(quit: true) }
-        let alert = SunsetAlert(
-            title: "Do you want to save your changes before quitting?",
-            message: documents.map(\.text).joined(separator: "\n"),
-            buttons: [.plain("Save All and Quit"), .cancel("Cancel"), .destructive("Quit Without Saving")],
-            defaultButton: 0
-        )
-        SunsetAlerts.show(alert) { [self] pressed in
-            switch pressed {
-                case 0: saveAllAndQuit()
-                case 2: answer(quit: true)
-                default:
-                    answer(quit: false)
-                    for file in documents.compactMap(\.file) { AppActions.shared.openDocument(at: file) }
-            }
-        }
     }
 
     /// What is kept is written, terminal scrollback snapshots are saved, WebKit's stores are cleared and sealed, then
