@@ -1,4 +1,4 @@
-import AemiSDR
+import AemiFX
 package import SunsetRuntime
 package import SunsetShell
 package import SwiftUI

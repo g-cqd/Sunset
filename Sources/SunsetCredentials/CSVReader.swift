@@ -1,4 +1,4 @@
-import CSVCoder
+import CSV
 import Foundation
 
 /// Reads a comma-separated file (RFC 4180) that another program wrote (roadmap 0095 D): the rows of cells as written. CSVCoder's parser

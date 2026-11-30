@@ -1,4 +1,4 @@
-package import AemiSDR
+package import AemiFX
 
 extension Design {
     /// The blurs under the bars and behind the command bar (variant A of the blurs studied, `docs/research`).

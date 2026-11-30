@@ -1,5 +1,5 @@
 public import Foundation
-internal import InternedStrings
+internal import Obfuscation
 internal import ObjectiveC
 
 /// WebKit's private permission questions and switches: screen sharing (`getDisplayMedia`), the Notification API, and whether a navigation came from a
@@ -41,7 +41,7 @@ public enum WebPermissionHooks {
                     MainActor.assumeIsolated { notifications(delegate, webView, origin) { handler($0) } }
                 }
         ClassHooks.add(
-            #Interned(
+            #Obfuscated(
                 "_webView:requestDisplayCapturePermissionForOrigin:initiatedByFrame:withSystemAudio:decisionHandler:"
             ),
             display,
@@ -49,7 +49,7 @@ public enum WebPermissionHooks {
             to: delegateClass
         )
         ClassHooks.add(
-            #Interned("_webView:requestNotificationPermissionForSecurityOrigin:decisionHandler:"),
+            #Obfuscated("_webView:requestNotificationPermissionForSecurityOrigin:decisionHandler:"),
             notify,
             "v@:@@@?",
             to: delegateClass
@@ -62,7 +62,7 @@ public enum WebPermissionHooks {
     /// Turns on the preferences that let pages ask for screen sharing and notifications, through their setters (key-value coding would take
     /// "_screenCaptureEnabled" for an instance variable and write into the object: it did, and the app crashed at launch).
     public static func enable(on preferences: NSObject) {
-        for name in [#Interned("_setScreenCaptureEnabled:"), #Interned("_setNotificationsEnabled:")] {
+        for name in [#Obfuscated("_setScreenCaptureEnabled:"), #Obfuscated("_setNotificationsEnabled:")] {
             let selector = NSSelectorFromString(name)
             guard preferences.responds(to: selector) else { continue }
             let setter = unsafe unsafeBitCast(preferences.method(for: selector), to: SetFlag.self)
@@ -72,7 +72,7 @@ public enum WebPermissionHooks {
 
     /// Whether WebKit says the navigation came from a click or a key; nil when it does not say (the caller decides then).
     public static func isUserInitiated(_ action: NSObject) -> Bool? {
-        let selector = NSSelectorFromString(#Interned("_isUserInitiated"))
+        let selector = NSSelectorFromString(#Obfuscated("_isUserInitiated"))
         guard action.responds(to: selector) else { return nil }
         let getter = unsafe unsafeBitCast(action.method(for: selector), to: GetFlag.self)
         return getter(action, selector)

@@ -1,4 +1,4 @@
-import AemiSDR
+import AemiFX
 import AppKit
 import CoreFoundation
 import SunsetConfig

@@ -1,4 +1,4 @@
-import AemiSDR
+import AemiFX
 import SunsetConfig
 import SunsetMetrics
 import SunsetShell

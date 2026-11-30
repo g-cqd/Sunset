@@ -1,5 +1,5 @@
 public import Foundation
-internal import InternedStrings
+internal import Obfuscation
 
 /// What Safari gives pages that WebKit keeps off in an app's views (the inventory against a driven Safari): each a
 /// feature of WebKit's own, turned on. A page tells Sunset from Safari by any difference, and sites that look for these
@@ -17,16 +17,16 @@ public enum SafariParity {
         ] {
             WebFeature.set(key, enabled: true, on: preferences)
         }
-        PrivateSetter.set(#Interned("_setServiceControlsEnabled:"), to: true, on: preferences)
-        PrivateSetter.set(#Interned("_setFullScreenEnabled:"), to: true, on: preferences)
+        PrivateSetter.set(#Obfuscated("_setServiceControlsEnabled:"), to: true, on: preferences)
+        PrivateSetter.set(#Obfuscated("_setFullScreenEnabled:"), to: true, on: preferences)
     }
 
     /// Enables WebKit's image controls / Live Text / QR detection on `configuration` when WebKit supports them, so
     /// image and page context menus include Copy Subject, Look Up (Visual Look Up), QR actions, and Services.
     @MainActor
     public static func configure(_ configuration: NSObject) {
-        PrivateSetter.set(#Interned("_setImageControlsEnabled:"), to: true, on: configuration)
-        PrivateSetter.set(#Interned("_setSystemTextExtractionEnabled:"), to: true, on: configuration)
-        PrivateSetter.set(#Interned("_setContextMenuQRCodeDetectionEnabled:"), to: true, on: configuration)
+        PrivateSetter.set(#Obfuscated("_setImageControlsEnabled:"), to: true, on: configuration)
+        PrivateSetter.set(#Obfuscated("_setSystemTextExtractionEnabled:"), to: true, on: configuration)
+        PrivateSetter.set(#Obfuscated("_setContextMenuQRCodeDetectionEnabled:"), to: true, on: configuration)
     }
 }

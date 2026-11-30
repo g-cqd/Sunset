@@ -1,5 +1,5 @@
 public import Foundation
-internal import InternedStrings
+internal import Obfuscation
 internal import ObjectiveC
 
 /// Ends a page's web process for a force reload: WebKit's private `_killWebContentProcessAndResetState`, looked up by
@@ -10,14 +10,14 @@ public enum WebProcessControl {
 
     /// Ends `webView`'s process; WebKit says the process ended (`webViewWebContentProcessDidTerminate`) before this returns.
     public static func end(_ webView: NSObject) -> Bool {
-        call(NSSelectorFromString(#Interned("_killWebContentProcessAndResetState")), on: webView)
+        call(NSSelectorFromString(#Obfuscated("_killWebContentProcessAndResetState")), on: webView)
     }
 
     /// Closes `webView`'s page now, as when it is deallocated, whatever still holds the view (`_close`). False where WebKit
     /// no longer has it: the media suspended by the caller stays the guarantee.
     @discardableResult
     public static func close(_ webView: NSObject) -> Bool {
-        call(NSSelectorFromString(#Interned("_close")), on: webView)
+        call(NSSelectorFromString(#Obfuscated("_close")), on: webView)
     }
 
     /// Calls `selector`, which takes nothing and returns nothing, on `object`; false where it no longer answers it.
@@ -32,7 +32,7 @@ public enum WebProcessControl {
     /// to write after Sunset has gone (the jar was rewritten readable by every account at teardown). Returns at once where
     /// WebKit no longer has it.
     public static func flushCookies(_ cookieStore: NSObject) async {
-        let selector = NSSelectorFromString(#Interned("_flushCookiesToDiskWithCompletionHandler:"))
+        let selector = NSSelectorFromString(#Obfuscated("_flushCookiesToDiskWithCompletionHandler:"))
         guard cookieStore.responds(to: selector) else { return }
         typealias Flush = @convention(c) (AnyObject, Selector, @escaping @convention(block) () -> Void) -> Void
         let call = unsafe unsafeBitCast(cookieStore.method(for: selector), to: Flush.self)
@@ -45,7 +45,7 @@ public enum WebProcessControl {
     /// out, IndexedDB stopped, its storage queue suspended, so that nothing is written after the completion (the sites'
     /// storage is sealed then). Returns at once where WebKit no longer has it.
     public static func quietNetwork(_ dataStore: NSObject) async {
-        let selector = NSSelectorFromString(#Interned("_sendNetworkProcessPrepareToSuspend:"))
+        let selector = NSSelectorFromString(#Obfuscated("_sendNetworkProcessPrepareToSuspend:"))
         guard dataStore.responds(to: selector) else { return }
         typealias Prepare = @convention(c) (AnyObject, Selector, @escaping @convention(block) () -> Void) -> Void
         let call = unsafe unsafeBitCast(dataStore.method(for: selector), to: Prepare.self)
@@ -58,6 +58,6 @@ public enum WebProcessControl {
     /// longer has it.
     @discardableResult
     public static func endNetwork(_ dataStore: NSObject) -> Bool {
-        call(NSSelectorFromString(#Interned("_terminateNetworkProcess")), on: dataStore)
+        call(NSSelectorFromString(#Obfuscated("_terminateNetworkProcess")), on: dataStore)
     }
 }

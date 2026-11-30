@@ -1,5 +1,5 @@
 public import AppKit
-internal import InternedStrings
+internal import Obfuscation
 
 /// WebKit's inspector for a page (`-[WKWebView _inspector]`, `_WKInspector`: not public API): shown docked in the page's
 /// pane or in a window of its own, closed. Nothing happens where WebKit does not answer to these.
@@ -32,7 +32,7 @@ public enum WebInspector {
 
     @MainActor
     private static func inspector(of view: NSView) -> NSObject? {
-        let selector = NSSelectorFromString(#Interned("_inspector"))
+        let selector = NSSelectorFromString(#Obfuscated("_inspector"))
         guard view.responds(to: selector) else { return nil }
         return view.perform(selector)?.takeUnretainedValue() as? NSObject
     }

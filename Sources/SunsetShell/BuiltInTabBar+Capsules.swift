@@ -1,4 +1,4 @@
-import AemiSDR
+import AemiFX
 import SunsetPane
 import SwiftUI
 

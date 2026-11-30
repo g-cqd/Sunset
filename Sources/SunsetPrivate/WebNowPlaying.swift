@@ -1,6 +1,6 @@
 internal import Darwin
 public import Foundation
-internal import InternedStrings
+internal import Obfuscation
 
 /// A page's media session, and the system's media commands (roadmap 0114, ADR-0115). Not public API: WebKit's session
 /// calls are looked up by name (`responds(to:)`), MediaRemote's command with `dlsym`; where a macOS no longer has one, its
@@ -21,7 +21,7 @@ public enum WebNowPlaying {
     /// Pauses the page's media through its own session (its `pause` handler runs). False when WebKit has no such call.
     @discardableResult
     public static func pause(_ view: NSObject) async -> Bool {
-        let selector = NSSelectorFromString(#Interned("_pauseNowPlayingMediaSession:"))
+        let selector = NSSelectorFromString(#Obfuscated("_pauseNowPlayingMediaSession:"))
         guard view.responds(to: selector) else { return false }
         await withCheckedContinuation { (finished: CheckedContinuation<Void, Never>) in
             let done: Done = { finished.resume() }
@@ -33,7 +33,7 @@ public enum WebNowPlaying {
     /// Plays the page's media through its own session (its `play` handler runs). False when it did not, or cannot.
     @discardableResult
     public static func play(_ view: NSObject) async -> Bool {
-        let selector = NSSelectorFromString(#Interned("_playPredominantOrNowPlayingMediaSession:"))
+        let selector = NSSelectorFromString(#Obfuscated("_playPredominantOrNowPlayingMediaSession:"))
         guard view.responds(to: selector) else { return false }
         return await withCheckedContinuation { (finished: CheckedContinuation<Bool, Never>) in
             let played: Played = { finished.resume(returning: $0) }
@@ -43,14 +43,14 @@ public enum WebNowPlaying {
 
     /// Lets a page's video float in the system's picture in picture window, or not (`WKPreferences`).
     public static func allowPictureInPicture(_ allowed: Bool, in preferences: NSObject) {
-        PrivateSetter.set(#Interned("_setAllowsPictureInPictureMediaPlayback:"), to: allowed, on: preferences)
+        PrivateSetter.set(#Obfuscated("_setAllowsPictureInPictureMediaPlayback:"), to: allowed, on: preferences)
     }
 
     /// Toggles the page's video in the system's picture in picture window, when WebKit says it can. False when it cannot.
     @discardableResult
     public static func togglePictureInPicture(_ view: NSObject) -> Bool {
-        let can = #Interned("_canTogglePictureInPicture")
-        let toggle = NSSelectorFromString(#Interned("_togglePictureInPicture"))
+        let can = #Obfuscated("_canTogglePictureInPicture")
+        let toggle = NSSelectorFromString(#Obfuscated("_togglePictureInPicture"))
         guard view.responds(to: NSSelectorFromString(can)), view.responds(to: toggle),
             (view.value(forKey: can) as? Bool) == true
         else { return false }
@@ -66,7 +66,7 @@ public enum WebNowPlaying {
         let returned: @convention(block) (AnyObject, AnyObject) -> Void = { delegate, _ in
             MainActor.assumeIsolated { back(delegate) }
         }
-        ClassHooks.add(#Interned("_webViewFullscreenMayReturnToInline:"), returned, "v@:@", to: delegateClass)
+        ClassHooks.add(#Obfuscated("_webViewFullscreenMayReturnToInline:"), returned, "v@:@", to: delegateClass)
     }
 
     /// Whether the system's media commands can be sent.
@@ -83,9 +83,9 @@ public enum WebNowPlaying {
     }
 
     private static let send: Send? = {
-        let path = #Interned("/System/Library/PrivateFrameworks/MediaRemote.framework/MediaRemote")
+        let path = #Obfuscated("/System/Library/PrivateFrameworks/MediaRemote.framework/MediaRemote")
         guard let library = unsafe dlopen(path, RTLD_NOW),
-            let symbol = unsafe dlsym(library, #Interned("MRMediaRemoteSendCommand"))
+            let symbol = unsafe dlsym(library, #Obfuscated("MRMediaRemoteSendCommand"))
         else { return nil }
         return unsafe unsafeBitCast(symbol, to: Send.self)
     }()

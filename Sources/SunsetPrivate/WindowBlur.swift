@@ -1,5 +1,5 @@
 internal import Darwin
-internal import InternedStrings
+internal import Obfuscation
 
 /// The blur behind a window with a radius of your choosing (the public materials, `NSVisualEffectView` and the glass view, have a fixed one). The window
 /// server has a call for it that macOS does not document: it is the one iTerm2, Ghostty and other terminals use for a blurred translucent background. It
@@ -19,8 +19,8 @@ public enum WindowBlur {
     }
 
     private static let calls: Calls? = {
-        let connectionName = #Interned("CGSMainConnectionID")
-        let radiusName = #Interned("CGSSetWindowBackgroundBlurRadius")
+        let connectionName = #Obfuscated("CGSMainConnectionID")
+        let radiusName = #Obfuscated("CGSSetWindowBackgroundBlurRadius")
         guard let connection = unsafe dlsym(unsafe UnsafeMutableRawPointer(bitPattern: -2), connectionName),
             let radius = unsafe dlsym(unsafe UnsafeMutableRawPointer(bitPattern: -2), radiusName)
         else { return nil }

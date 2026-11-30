@@ -1,13 +1,13 @@
 public import Foundation
-internal import InternedStrings
+internal import Obfuscation
 
 /// One of WebKit's features by its key, among the preferences' features (not public API): set on or off; nothing happens
 /// when the key is not there.
 public enum WebFeature {
     @MainActor
     public static func set(_ key: String, enabled: Bool, on preferences: NSObject) {
-        let list = #Interned("_features")
-        let setter = NSSelectorFromString(#Interned("_setEnabled:forFeature:"))
+        let list = #Obfuscated("_features")
+        let setter = NSSelectorFromString(#Obfuscated("_setEnabled:forFeature:"))
         guard let type = type(of: preferences) as AnyObject as? NSObject,
             type.responds(to: NSSelectorFromString(list)),
             preferences.responds(to: setter),

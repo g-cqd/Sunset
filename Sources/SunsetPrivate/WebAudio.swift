@@ -1,5 +1,5 @@
 public import Foundation
-internal import InternedStrings
+internal import Obfuscation
 
 /// Whether a page plays sound, and muting it. Not public API: `WKWebView` says it plays sound by a key-value observable
 /// property, and takes a muted state; both are looked up by name, and where WebKit no longer has them a page is never shown
@@ -18,18 +18,18 @@ public enum WebAudio {
     }
 
     public static func isMuted(_ view: NSObject) -> Bool {
-        let key = #Interned("_mediaMutedState")
+        let key = #Obfuscated("_mediaMutedState")
         guard view.responds(to: NSSelectorFromString(key)) else { return false }
         return ((view.value(forKey: key) as? UInt) ?? 0) & audio != 0
     }
 
     /// Mutes the page's sound (not its camera or microphone).
     public static func setMuted(_ muted: Bool, on view: NSObject) {
-        PrivateSetter.set(#Interned("_setPageMuted:"), to: muted ? audio : 0, on: view)
+        PrivateSetter.set(#Obfuscated("_setPageMuted:"), to: muted ? audio : 0, on: view)
     }
 
     private static var playingKey: String {
-        #Interned("_isPlayingAudio")
+        #Obfuscated("_isPlayingAudio")
     }
     /// WebKit's muted state for sound (its other bits are the capture devices).
     private static let audio: UInt = 1

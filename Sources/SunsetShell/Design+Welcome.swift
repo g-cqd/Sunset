@@ -1,4 +1,4 @@
-package import AemiSDR
+package import AemiFX
 package import SwiftUI
 
 extension Design {

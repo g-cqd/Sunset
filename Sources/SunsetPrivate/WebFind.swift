@@ -1,5 +1,5 @@
 public import Foundation
-internal import InternedStrings
+internal import Obfuscation
 internal import ObjectiveC
 
 /// WebKit's own find in page, the one Safari uses: every match highlighted, their count and the index of the current one. Not public API: the
@@ -31,9 +31,9 @@ public final class WebFind: NSObject {
 
     private weak var view: NSObject?
 
-    private static let findName = #Interned("_findString:options:maxCount:")
-    private static let hideName = #Interned("_hideFindUI")
-    private static let delegateName = #Interned("_setFindDelegate:")
+    private static let findName = #Obfuscated("_findString:options:maxCount:")
+    private static let hideName = #Obfuscated("_hideFindUI")
+    private static let delegateName = #Obfuscated("_setFindDelegate:")
 
     /// Whether `view` (a `WKWebView`) answers WebKit's private find.
     public static func isAvailable(on view: NSObject) -> Bool {
@@ -96,9 +96,9 @@ public final class WebFind: NSObject {
         let failed: @convention(block) (WebFind, AnyObject, NSString) -> Void = { finder, _, _ in
             MainActor.assumeIsolated { finder.answered(count: 0, index: nil) }
         }
-        add(#Interned("_webView:didFindMatches:forString:withMatchIndex:"), found, types: "v@:@Q@q")
-        add(#Interned("_webView:didCountMatches:forString:"), counted, types: "v@:@Q@")
-        add(#Interned("_webView:didFailToFindString:"), failed, types: "v@:@@")
+        add(#Obfuscated("_webView:didFindMatches:forString:withMatchIndex:"), found, types: "v@:@Q@q")
+        add(#Obfuscated("_webView:didCountMatches:forString:"), counted, types: "v@:@Q@")
+        add(#Obfuscated("_webView:didFailToFindString:"), failed, types: "v@:@@")
     }
 
     private static func add(_ name: String, _ block: Any, types: String) {

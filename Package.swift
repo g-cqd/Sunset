@@ -41,26 +41,27 @@ let package = Package(
         .executable(name: "sunset-app", targets: ["SunsetAppMain"]),
         .library(name: "SunsetAppLibrary", targets: ["SunsetApp"]),
         .executable(name: "sunset-render", targets: ["SunsetRenderTool"]),
-        .executable(name: "sunset", targets: ["SunsetControlTool"])
+        .executable(name: "Sunset", targets: ["SunsetControlTool"])
     ],
     dependencies: [
-        .package(url: "https://github.com/Aemi-Studio/aemi.git", revision: "7aca98cb8cccc833cbfd19f0fee50d29c69df163"),
-        .package(url: "https://github.com/g-cqd/TerminalKit.git", revision: "8e34b86da0ad2c98f6c4fc951af20ab84a5bed0d"),
+        .package(url: "https://github.com/g-cqd/Obfuscation.git", revision: "753af44cd26fa07dfc83f2dfa781fb0ad2fd07f7"),
+        .package(url: "https://github.com/g-cqd/Aemi.git", revision: "3086356640a9d5128a5fb460058c84c8ef1e7530"),
+        .package(url: "https://github.com/g-cqd/TerminalKit.git", revision: "df05457feee7c89e822cd93d8f2517a60a0aa8a2"),
         .package(
             url: "https://github.com/g-cqd/AemiMarkdown.git",
-            revision: "c2d5ba523d3b66a123afe37be4ec411beca433e4"
+            revision: "9aaad90577820e9afaf794deb6073156081b0fbc"
         ),
-        .package(url: "https://github.com/g-cqd/AemiJSON.git", revision: "4d3fd43b02889f186178801dc599fdb5615bc4ad"),
+        .package(url: "https://github.com/g-cqd/AemiJSON.git", revision: "b0a21e0f42ee2490931fa12fd0f8e2c78ed3e127"),
         .package(
             url: "https://github.com/g-cqd/AemiMCP.git",
-            revision: "1a5d31c6d388ee0ffc221a605e816004969afd1d",
+            revision: "8c065dc00dcc47c0ae1047bc587845af11c7a894",
             traits: []
         ),
-        .package(url: "https://github.com/g-cqd/AemiRegex.git", revision: "8ab37203ae3d2155c0a5543508365042dfe20d4b"),
-        .package(url: "https://github.com/g-cqd/CSVCoder.git", revision: "14e7260902a258ff16a17d454bbaa53caf4d8c0b"),
+        .package(url: "https://github.com/g-cqd/AemiRegex.git", revision: "40377392114d22be1af942a03b4fb8d235026363"),
+        .package(url: "https://github.com/g-cqd/AemiCSV.git", revision: "9a62bc2b6ff94f223ab8ce29271235c4fb9fe64b"),
         .package(
-            url: "https://github.com/Aemi-Studio/AemiSDR.git",
-            revision: "304c86b36b7ff2ddabafda1279eb06f44cda88d1"
+            url: "https://github.com/g-cqd/AemiFX.git",
+            revision: "050e23b905aeaa2bee1af56d99862e93a6a7b3e1"
         )
     ],
     targets: [
@@ -68,7 +69,7 @@ let package = Package(
             name: "SunsetCore",
             dependencies: [
                 .product(name: "TerminalKitText", package: "TerminalKit"),
-                .product(name: "AemiKernel", package: "aemi"),
+                .product(name: "AemiKernel", package: "Aemi"),
                 .product(name: "AemiRegex", package: "AemiRegex"),
                 "CSunsetKernels"
             ],
@@ -83,11 +84,11 @@ let package = Package(
         module("SunsetRender", ["SunsetCore", "CSunsetKernels"], settings: workSettings),
         tests(
             "SunsetRuntimeTests",
-            ["SunsetRuntime", .product(name: "AemiTestKit", package: "aemi")]
+            ["SunsetRuntime", .product(name: "AemiTestKit", package: "Aemi")]
         ),
         tests(
             "SunsetRenderTests",
-            ["SunsetTestSupport", .product(name: "AemiTestKit", package: "aemi"), "SunsetRender", "SunsetCore"],
+            ["SunsetTestSupport", .product(name: "AemiTestKit", package: "Aemi"), "SunsetRender", "SunsetCore"],
             settings: workSettings
         ),
         module("SunsetRenderMac", ["SunsetRuntime", "SunsetRender"], settings: workSettings),
@@ -99,7 +100,7 @@ let package = Package(
         tests(
             "SunsetRenderMacTests",
             [
-                "SunsetTestSupport", .product(name: "AemiTestKit", package: "aemi"), "SunsetRenderMac", "SunsetRender",
+                "SunsetTestSupport", .product(name: "AemiTestKit", package: "Aemi"), "SunsetRenderMac", "SunsetRender",
                 "SunsetCore"
             ]
         ),
@@ -117,7 +118,7 @@ let package = Package(
                 "SunsetPrivate", "SunsetRender", "SunsetStorage", "SunsetDocuments", "SunsetRenderMac",
                 "SunsetRenderMetal", "SunsetShell", "SunsetShellBridge", "SunsetTerminal", "SunsetWeb",
                 "SunsetMarkdown", "SunsetMetrics", "SunsetImport", "SunsetCredentials", "SunsetSiteData",
-                "SunsetUpdate", "SunsetControl", .product(name: "AemiSDR", package: "AemiSDR"),
+                "SunsetUpdate", "SunsetControl", .product(name: "AemiFX", package: "AemiFX"),
                 .product(name: "MarkdownLookKit", package: "AemiMarkdown")
             ]
         ),
@@ -143,11 +144,11 @@ let package = Package(
         ),
         .target(
             name: "SunsetTestSupport",
-            dependencies: ["SunsetRuntime", .product(name: "AemiTestKit", package: "aemi")],
+            dependencies: ["SunsetRuntime", .product(name: "AemiTestKit", package: "Aemi")],
             path: "Tests/SunsetTestSupport",
             swiftSettings: strictSettings
         ),
-        module("SunsetRuntime", [.product(name: "AemiRuntime", package: "aemi")]),
+        module("SunsetRuntime", [.product(name: "AemiRuntime", package: "Aemi")]),
         module("SunsetMetrics", []),
         .target(
             name: "SunsetQuickLookKit",
@@ -160,7 +161,7 @@ let package = Package(
                 "SunsetRuntime",
                 "SunsetStorage", "SunsetHost", .product(name: "MarkdownLookKit", package: "AemiMarkdown"),
                 .product(name: "AemiMarkdown", package: "AemiMarkdown"),
-                .product(name: "AemiIO", package: "aemi"), .product(name: "AemiJSONCore", package: "AemiJSON")
+                .product(name: "AemiIO", package: "Aemi"), .product(name: "AemiJSONCore", package: "AemiJSON")
             ],
             path: "Sources/SunsetDocuments",
             swiftSettings: strictSettings
@@ -170,33 +171,33 @@ let package = Package(
             [
                 "SunsetDocuments", "SunsetStorage", "SunsetTestSupport",
                 .product(name: "MarkdownLookKit", package: "AemiMarkdown"),
-                .product(name: "AemiTestKit", package: "aemi")
+                .product(name: "AemiTestKit", package: "Aemi")
             ]
         ),
-        module("SunsetStorage", ["SunsetRuntime", .product(name: "AemiIO", package: "aemi")]),
+        module("SunsetStorage", ["SunsetRuntime", .product(name: "AemiIO", package: "Aemi")]),
         tests("SunsetStorageTests", ["SunsetTestSupport", "SunsetStorage"]),
         module(
             "SunsetCredentials",
             [
-                "SunsetStorage", "SunsetRuntime", .product(name: "AemiArgon2", package: "aemi"),
-                .product(name: "CSVCoder", package: "CSVCoder"), .product(name: "AemiJSONCore", package: "AemiJSON")
+                "SunsetStorage", "SunsetRuntime", .product(name: "AemiArgon2", package: "Aemi"),
+                .product(name: "CSV", package: "AemiCSV"), .product(name: "AemiJSONCore", package: "AemiJSON")
             ]
         ),
         tests(
             "SunsetCredentialsTests",
             [
                 "SunsetCredentials", "SunsetStorage", "SunsetTestSupport", "SunsetRuntime",
-                .product(name: "AemiTestKit", package: "aemi"), .product(name: "AemiJSON", package: "AemiJSON")
+                .product(name: "AemiTestKit", package: "Aemi"), .product(name: "AemiJSON", package: "AemiJSON")
             ]
         ),
         module("SunsetConfig", [.product(name: "AemiJSONCore", package: "AemiJSON"), "SunsetMetrics"]),
         tests(
             "SunsetConfigTests",
-            ["SunsetTestSupport", "SunsetConfig", "SunsetMetrics", .product(name: "AemiColor", package: "aemi")]
+            ["SunsetTestSupport", "SunsetConfig", "SunsetMetrics", .product(name: "AemiColor", package: "Aemi")]
         ),
         .target(
             name: "SunsetPrivate",
-            dependencies: ["SunsetRuntime", .product(name: "InternedStrings", package: "aemi")],
+            dependencies: ["SunsetRuntime", .product(name: "Obfuscation", package: "Obfuscation")],
             path: "Sources/SunsetPrivate",
             swiftSettings: strictSettings
         ),
@@ -208,21 +209,21 @@ let package = Package(
         module("SunsetHelp", []),
         module(
             "SunsetShellModel",
-            ["SunsetRuntime", "SunsetPane", "SunsetMetrics", "SunsetHelp", .product(name: "AemiColor", package: "aemi")]
+            ["SunsetRuntime", "SunsetPane", "SunsetMetrics", "SunsetHelp", .product(name: "AemiColor", package: "Aemi")]
         ),
         module(
             "SunsetShell",
             [
                 "SunsetShellModel", "SunsetRuntime", "SunsetPane", "SunsetMetrics", "SunsetHelp",
-                .product(name: "AemiColor", package: "aemi"),
-                .product(name: "AemiSDR", package: "AemiSDR")
+                .product(name: "AemiColor", package: "Aemi"),
+                .product(name: "AemiFX", package: "AemiFX")
             ]
         ),
         tests(
             "SunsetShellTests",
             [
                 "SunsetTestSupport", "SunsetShell", "SunsetShellModel", "SunsetPane", "SunsetMetrics", "SunsetHelp",
-                "SunsetConfig", .product(name: "AemiTestKit", package: "aemi")
+                "SunsetConfig", .product(name: "AemiTestKit", package: "Aemi")
             ]
         ),
         module(
@@ -252,7 +253,7 @@ let package = Package(
                 "SunsetTestSupport",
                 "SunsetMarkdown", "SunsetPane", "SunsetShell", "SunsetDocuments",
                 .product(name: "MarkdownLookKit", package: "AemiMarkdown"),
-                .product(name: "AemiTestKit", package: "aemi")
+                .product(name: "AemiTestKit", package: "Aemi")
             ]
         ),
         module("SunsetWebModel", ["SunsetRuntime", "SunsetPane", "SunsetShellModel", "SunsetStorage"]),
@@ -275,14 +276,14 @@ let package = Package(
             "SunsetWeb",
             [
                 "SunsetWebModel", "SunsetRuntime", "SunsetPane", "SunsetShell", "SunsetPrivate", "SunsetMetrics",
-                "SunsetStorage", .product(name: "AemiSDR", package: "AemiSDR")
+                "SunsetStorage", .product(name: "AemiFX", package: "AemiFX")
             ]
         ),
         tests(
             "SunsetWebTests",
             [
                 "SunsetTestSupport", "SunsetWeb", "SunsetWebModel", "SunsetPane", "SunsetShell", "SunsetShellModel",
-                "SunsetMetrics", "SunsetStorage", .product(name: "AemiTestKit", package: "aemi")
+                "SunsetMetrics", "SunsetStorage", .product(name: "AemiTestKit", package: "Aemi")
             ]
         ),
         module(
@@ -297,7 +298,7 @@ let package = Package(
             [
                 "SunsetTestSupport", "SunsetAppCore", "SunsetConfig", "SunsetPane", "SunsetWeb", "SunsetHost",
                 "SunsetShellModel", "SunsetStorage", "SunsetWebModel", "SunsetDocuments", "SunsetCredentials",
-                "SunsetApp", .product(name: "AemiTestKit", package: "aemi")
+                "SunsetApp", .product(name: "AemiTestKit", package: "Aemi")
             ]
         ),
         module("SunsetShellBridge", ["SunsetShell", "SunsetConfig", "SunsetMetrics"]),
@@ -319,14 +320,14 @@ let package = Package(
         tests(
             "SunsetHostTests",
             [
-                "SunsetTestSupport", .product(name: "AemiTestKit", package: "aemi"), "SunsetHost", "SunsetConfig",
+                "SunsetTestSupport", .product(name: "AemiTestKit", package: "Aemi"), "SunsetHost", "SunsetConfig",
                 "SunsetMetrics"
             ]
         ),
         tests(
             "SunsetCoreTests",
             [
-                "SunsetTestSupport", .product(name: "AemiTestKit", package: "aemi"), "SunsetCore",
+                "SunsetTestSupport", .product(name: "AemiTestKit", package: "Aemi"), "SunsetCore",
                 .product(name: "TerminalKitCodecs", package: "TerminalKit")
             ]
         )

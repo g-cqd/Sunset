@@ -1,5 +1,5 @@
 import AemiColor
-import AemiSDR
+import AemiFX
 package import SwiftUI
 
 /// Text that takes its ink from what is really behind it (t439): a reader of the backdrop's luma (AemiSDR's

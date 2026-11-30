@@ -1,5 +1,5 @@
 public import Foundation
-internal import InternedStrings
+internal import Obfuscation
 
 /// WebKit's private hand-overs from its page menu (probed 2026-11-20 on macOS 27.2):
 /// - Download Image and Download Linked File make a download and give it to the navigation delegate,
@@ -31,7 +31,7 @@ public enum WebDownloadHooks {
         let block: @convention(block) (AnyObject, AnyObject, AnyObject) -> Void = { delegate, webView, download in
             MainActor.assumeIsolated { contextMenuDownload(delegate, webView, download) }
         }
-        ClassHooks.add(#Interned("_webView:contextMenuDidCreateDownload:"), block, "v@:@@", to: delegateClass)
+        ClassHooks.add(#Obfuscated("_webView:contextMenuDidCreateDownload:"), block, "v@:@@", to: delegateClass)
         let save: @convention(block) (AnyObject, AnyObject, NSData, NSString, NSString, NSURL?) -> Void = {
             delegate,
             webView,
@@ -43,7 +43,7 @@ public enum WebDownloadHooks {
             MainActor.assumeIsolated { saveData(delegate, webView, file) }
         }
         ClassHooks.add(
-            #Interned("_webView:saveDataToFile:suggestedFilename:mimeType:originatingURL:"),
+            #Obfuscated("_webView:saveDataToFile:suggestedFilename:mimeType:originatingURL:"),
             save,
             "v@:@@@@@",
             to: delegateClass

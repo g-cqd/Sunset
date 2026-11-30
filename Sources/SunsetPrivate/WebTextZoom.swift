@@ -1,11 +1,11 @@
 public import Foundation
-internal import InternedStrings
+internal import Obfuscation
 
 /// WebKit's text-only zoom (`web.textOnlyZoom`): macOS has no public call for it. Set by name when the page answers to it; `isAvailable`
 /// tells Settings whether to offer it.
 public enum WebTextZoom {
     private typealias SetFactor = @convention(c) (AnyObject, Selector, Double) -> Void
-    private static let setterName = #Interned("_setTextZoomFactor:")
+    private static let setterName = #Obfuscated("_setTextZoomFactor:")
 
     @MainActor
     public static func isAvailable(on view: NSObject) -> Bool {

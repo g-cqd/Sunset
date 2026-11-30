@@ -1,4 +1,4 @@
-import AemiSDR
+import AemiFX
 import SwiftUI
 
 /// The look of `View.barGroupBlurs()`: the blurs of the bar groups inside, all beneath all of them.

@@ -1,4 +1,4 @@
-import AemiSDR
+import AemiFX
 import SwiftUI
 
 /// The reader itself, in SwiftUI: the level it last saw.
