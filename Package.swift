@@ -45,23 +45,23 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/g-cqd/Obfuscation.git", revision: "753af44cd26fa07dfc83f2dfa781fb0ad2fd07f7"),
-        .package(url: "https://github.com/g-cqd/Aemi.git", revision: "3086356640a9d5128a5fb460058c84c8ef1e7530"),
-        .package(url: "https://github.com/g-cqd/TerminalKit.git", revision: "e7f352884c95f667e03ef5542625e8654dc95cb6"),
+        .package(url: "https://github.com/g-cqd/Aemi.git", revision: "3fe29ff30e77d8e0e98e6ff45b72f46a21673220"),
+        .package(url: "https://github.com/g-cqd/TerminalKit.git", revision: "3428f80cd5c0ad9dc683c40feffbc6fed17477f4"),
         .package(
             url: "https://github.com/g-cqd/AemiMarkdown.git",
-            revision: "731cff16422150f5cf72f8888bc9606ce918a469"
+            revision: "014e296d4f28cb6cf0514b77b64d69e9f567b282"
         ),
-        .package(url: "https://github.com/g-cqd/AemiJSON.git", revision: "1889f9e4697a39df43ef8c1ddaae66b60d008e02"),
+        .package(url: "https://github.com/g-cqd/AemiJSON.git", revision: "9e446f742b2c449e62fe2bb34121c42ab9b008a5"),
         .package(
             url: "https://github.com/g-cqd/AemiMCP.git",
-            revision: "6c2f0bc0747498a7adae192aa42101883740bc72",
+            revision: "9cd54c16ff016e73fac8d1eb266edde847b36c4c",
             traits: []
         ),
-        .package(url: "https://github.com/g-cqd/AemiRegex.git", revision: "40377392114d22be1af942a03b4fb8d235026363"),
-        .package(url: "https://github.com/g-cqd/AemiCSV.git", revision: "b19cd62445294f55bba90683215e60ea7b6b3ad8"),
+        .package(url: "https://github.com/g-cqd/AemiRegex.git", revision: "04d19c031608ad97e18b0ee0011b055cb735312c"),
+        .package(url: "https://github.com/g-cqd/AemiCSV.git", revision: "e457375596d1950e9f1fae9146dd2f990d25f20b"),
         .package(
             url: "https://github.com/g-cqd/AemiFX.git",
-            revision: "050e23b905aeaa2bee1af56d99862e93a6a7b3e1"
+            revision: "58a70085ff3837e59563d63310ed8d979288ba9a"
         )
     ],
     targets: [
