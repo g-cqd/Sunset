@@ -5,6 +5,8 @@ public import Foundation
 /// as GitHub lists them. Drafts and releases whose assets say no build are left out (ADR-0122).
 public enum ReleaseFeed {
     /// Where Sunset's releases are listed: its own repository, without an account.
+    /// Kept lowercase (`g-cqd/sunset`) so older installed builds' case-sensitive `UpdateURLPolicy` also accepts it
+    /// (GitHub repository URLs are case-insensitive, and `UpdateURLPolicy` now matches case-insensitively).
     public static let address = URL(string: "https://api.github.com/repos/g-cqd/Sunset/releases?per_page=30")
 
     /// The releases in `data`; throws when it is not a list of releases (GitHub's error objects included).

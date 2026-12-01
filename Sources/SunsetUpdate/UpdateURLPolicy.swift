@@ -16,7 +16,7 @@ public enum UpdateURLPolicy {
     public static func isAllowed(_ url: URL) -> Bool {
         guard url.scheme?.lowercased() == "https", let host = url.host()?.lowercased() else { return false }
         if allowedAssetHosts.contains(host) { return true }
-        let full = url.absoluteString
+        let full = url.absoluteString.lowercased()
         return allowedRepoPrefixes.contains { full.hasPrefix($0) }
     }
 }
