@@ -1,5 +1,7 @@
 #include "csunset_kernels.h"
 
+#include <string.h>
+
 #if defined(__ARM_NEON)
 #include <arm_neon.h>
 #endif
@@ -23,44 +25,102 @@ void sunset_blend_coverage_premul_scalar(uint32_t *destination, const uint8_t *c
 }
 
 #if defined(__ARM_NEON)
-/// Exactly t / 255 for t = x + 127 with x at most 65025: (t + 1 + (t >> 8)) >> 8.
-static inline uint8x8_t div255_premul(uint16x8_t x) {
-    uint16x8_t t = vaddq_u16(x, vdupq_n_u16(127));
-    uint16x8_t u = vaddq_u16(vaddq_u16(t, vdupq_n_u16(1)), vshrq_n_u16(t, 8));
-    return vshrn_n_u16(u, 8);
+/// Exact `(x + 127) / 255` for all `x = c * a + d * (255 - a)` in `0...65025` (verified across all 256^3 triples):
+/// `t = x + 128; (t + (t >> 8)) >> 8` compiles to 3 NEON ops (`add`, `usra`, `shrn`).
+static inline uint8x8_t div255_premul_u8x8(uint16x8_t x) {
+    uint16x8_t t = vaddq_u16(x, vdupq_n_u16(128));
+    return vshrn_n_u16(vsraq_n_u16(t, t, 8), 8);
 }
 
-static inline void blend8_premul(uint32_t *destination, uint8x8_t alpha, uint8x8_t cr, uint8x8_t cg, uint8x8_t cb) {
+static inline uint8x16_t blend16_premul_channel(
+    uint8x16_t c, uint8x16_t d, uint8x16_t alpha, uint8x16_t inverse
+) {
+    uint16x8_t lo = vmlal_u8(vmull_u8(vget_low_u8(c), vget_low_u8(alpha)), vget_low_u8(d), vget_low_u8(inverse));
+    uint16x8_t hi = vmlal_high_u8(vmull_high_u8(c, alpha), d, inverse);
+    return vcombine_u8(div255_premul_u8x8(lo), div255_premul_u8x8(hi));
+}
+
+/// Sixteen pixels at once: full 128-bit `vld4q_u8` / `vst4q_u8` deinterleaving across R, G, B, A.
+static inline void blend16_premul(
+    uint32_t *destination, uint8x16_t alpha, uint8x16_t cr, uint8x16_t cg, uint8x16_t cb, uint8x16_t v255
+) {
+    uint8x16x4_t pixel = vld4q_u8((const uint8_t *)destination);
+    uint8x16_t inverse = vsubq_u8(v255, alpha);
+    uint8x16x4_t out;
+    out.val[0] = blend16_premul_channel(cr, pixel.val[0], alpha, inverse);
+    out.val[1] = blend16_premul_channel(cg, pixel.val[1], alpha, inverse);
+    out.val[2] = blend16_premul_channel(cb, pixel.val[2], alpha, inverse);
+    out.val[3] = blend16_premul_channel(v255, pixel.val[3], alpha, inverse);
+    vst4q_u8((uint8_t *)destination, out);
+}
+
+static inline void blend8_premul(
+    uint32_t *destination, uint8x8_t alpha, uint8x8_t cr, uint8x8_t cg, uint8x8_t cb, uint8x8_t v255
+) {
     uint8x8x4_t pixel = vld4_u8((const uint8_t *)destination);
-    uint8x8_t inverse = vsub_u8(vdup_n_u8(255), alpha);
+    uint8x8_t inverse = vsub_u8(v255, alpha);
     uint8x8x4_t out;
-    out.val[0] = div255_premul(vaddq_u16(vmull_u8(cr, alpha), vmull_u8(pixel.val[0], inverse)));
-    out.val[1] = div255_premul(vaddq_u16(vmull_u8(cg, alpha), vmull_u8(pixel.val[1], inverse)));
-    out.val[2] = div255_premul(vaddq_u16(vmull_u8(cb, alpha), vmull_u8(pixel.val[2], inverse)));
+    out.val[0] = div255_premul_u8x8(vmlal_u8(vmull_u8(cr, alpha), pixel.val[0], inverse));
+    out.val[1] = div255_premul_u8x8(vmlal_u8(vmull_u8(cg, alpha), pixel.val[1], inverse));
+    out.val[2] = div255_premul_u8x8(vmlal_u8(vmull_u8(cb, alpha), pixel.val[2], inverse));
     // The alpha lane takes the same formula with the colour's alpha, 255: 255 * a + da * (255 - a).
-    out.val[3] = div255_premul(vaddq_u16(vmull_u8(vdup_n_u8(255), alpha), vmull_u8(pixel.val[3], inverse)));
+    out.val[3] = div255_premul_u8x8(vmlal_u8(vmull_u8(v255, alpha), pixel.val[3], inverse));
     vst4_u8((uint8_t *)destination, out);
 }
 
 void sunset_blend_coverage_premul(uint32_t *destination, const uint8_t *coverage, size_t count, uint32_t color) {
-    uint8x8_t cr = vdup_n_u8((uint8_t)(color & 0xFF));
-    uint8x8_t cg = vdup_n_u8((uint8_t)((color >> 8) & 0xFF));
-    uint8x8_t cb = vdup_n_u8((uint8_t)((color >> 16) & 0xFF));
+    uint8x16_t cr16 = vdupq_n_u8((uint8_t)(color & 0xFF));
+    uint8x16_t cg16 = vdupq_n_u8((uint8_t)((color >> 8) & 0xFF));
+    uint8x16_t cb16 = vdupq_n_u8((uint8_t)((color >> 16) & 0xFF));
+    uint8x16_t v255 = vdupq_n_u8(255);
+    uint32x4_t solid_color = vdupq_n_u32(0xFF000000u | (color & 0x00FFFFFFu));
+
     size_t i = 0;
-    for (; i + 8 <= count; i += 8) {
-        uint8x8_t alpha = vld1_u8(coverage + i);
-        if (vmaxv_u8(alpha) == 0) continue;
-        blend8_premul(destination + i, alpha, cr, cg, cb);
+    for (; i + 16 <= count; i += 16) {
+        uint64_t a0, a1;
+        memcpy(&a0, coverage + i, sizeof(a0));
+        memcpy(&a1, coverage + i + 8, sizeof(a1));
+        if ((a0 | a1) == 0) continue;
+        if ((a0 & a1) == ~0ULL) {
+            vst1q_u32(destination + i, solid_color);
+            vst1q_u32(destination + i + 4, solid_color);
+            vst1q_u32(destination + i + 8, solid_color);
+            vst1q_u32(destination + i + 12, solid_color);
+            continue;
+        }
+        blend16_premul(destination + i, vld1q_u8(coverage + i), cr16, cg16, cb16, v255);
     }
+
+    uint8x8_t cr = vget_low_u8(cr16);
+    uint8x8_t cg = vget_low_u8(cg16);
+    uint8x8_t cb = vget_low_u8(cb16);
+    uint8x8_t v255_8 = vget_low_u8(v255);
+
+    if (i + 8 <= count) {
+        uint64_t a0;
+        memcpy(&a0, coverage + i, sizeof(a0));
+        if (a0 == ~0ULL) {
+            vst1q_u32(destination + i, solid_color);
+            vst1q_u32(destination + i + 4, solid_color);
+        } else if (a0 != 0) {
+            blend8_premul(destination + i, vld1_u8(coverage + i), cr, cg, cb, v255_8);
+        }
+        i += 8;
+    }
+
     size_t rest = count - i;
     if (rest != 0) {
         // The tail on a padded copy: coverage 0 in the padding leaves it alone (also its alpha: da * 255 / 255 = da).
         uint8_t padded_coverage[8] = {0, 0, 0, 0, 0, 0, 0, 0};
         uint32_t padded[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-        for (size_t k = 0; k < rest; k++) { padded_coverage[k] = coverage[i + k]; padded[k] = destination[i + k]; }
-        uint8x8_t alpha = vld1_u8(padded_coverage);
-        if (vmaxv_u8(alpha) != 0) {
-            blend8_premul(padded, alpha, cr, cg, cb);
+        for (size_t k = 0; k < rest; k++) {
+            padded_coverage[k] = coverage[i + k];
+            padded[k] = destination[i + k];
+        }
+        uint64_t a0;
+        memcpy(&a0, padded_coverage, sizeof(a0));
+        if (a0 != 0) {
+            blend8_premul(padded, vld1_u8(padded_coverage), cr, cg, cb, v255_8);
             for (size_t k = 0; k < rest; k++) destination[i + k] = padded[k];
         }
     }
