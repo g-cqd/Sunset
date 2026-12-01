@@ -1,3 +1,4 @@
+internal import AemiJSON
 public import Foundation
 
 /// Single range-addressed incremental update archive (`SSDLTA2`, ADR-0125): one `.deltas` file per flavour per release.
@@ -120,7 +121,9 @@ public enum DeltaArchive {
         } catch {
             throw .malformed
         }
-        guard let toc = try? JSONDecoder().decode(TOC.self, from: raw), toc.formatVersion == 2 else { throw .malformed }
+        guard let toc = try? AemiJSON.JSONDecoder().decode(TOC.self, from: raw), toc.formatVersion == 2 else {
+            throw .malformed
+        }
         try validate(toc)
         return toc
     }

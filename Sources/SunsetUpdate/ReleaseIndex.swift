@@ -1,3 +1,4 @@
+internal import AemiJSON
 internal import CryptoKit
 public import Foundation
 
@@ -103,7 +104,7 @@ public struct ReleaseIndex: Equatable, Sendable, Codable {
             return key.isValidSignature(signature, for: data)
         }
         guard valid else { throw .untrustedSignature }
-        guard let decoded = try? JSONDecoder().decode(Self.self, from: data) else { throw .malformed }
+        guard let decoded = try? AemiJSON.JSONDecoder().decode(Self.self, from: data) else { throw .malformed }
         if let now, let expiresAt = decoded.expiresAt {
             let nowSeconds = Int64(now.timeIntervalSince1970)
             guard nowSeconds <= expiresAt else { throw .expired }

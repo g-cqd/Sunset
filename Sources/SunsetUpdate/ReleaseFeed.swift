@@ -1,14 +1,15 @@
+internal import AemiJSON
 public import Foundation
 
 /// GitHub's list of releases (`api.github.com/repos/<owner>/<repo>/releases`) read into `PublishedRelease`s, newest first
 /// as GitHub lists them. Drafts and releases whose assets say no build are left out (ADR-0122).
 public enum ReleaseFeed {
     /// Where Sunset's releases are listed: its own repository, without an account.
-    public static let address = URL(string: "https://api.github.com/repos/g-cqd/sunset/releases?per_page=30")
+    public static let address = URL(string: "https://api.github.com/repos/g-cqd/Sunset/releases?per_page=30")
 
     /// The releases in `data`; throws when it is not a list of releases (GitHub's error objects included).
     public static func decode(_ data: Data) throws -> [PublishedRelease] {
-        let decoder = JSONDecoder()
+        var decoder = AemiJSON.JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         return try decoder.decode([Listed].self, from: data)
             .compactMap { listed in

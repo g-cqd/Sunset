@@ -1,3 +1,4 @@
+internal import AemiJSON
 package import Foundation
 
 /// An extension named by a store's page: the Chrome Web Store's (its 32-letter id), Firefox Add-ons' (its slug). Sunset
@@ -62,7 +63,7 @@ package enum ExtensionStoreLink: Equatable, Sendable {
             }
             let current_version: Version
         }
-        guard let url = try? JSONDecoder().decode(Answer.self, from: data).current_version.file.url,
+        guard let url = try? AemiJSON.JSONDecoder().decode(Answer.self, from: data).current_version.file.url,
             ExtensionPackage.isTrustedFirefoxDownload(url)
         else { return nil }
         return url

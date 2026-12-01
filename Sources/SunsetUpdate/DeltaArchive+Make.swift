@@ -1,3 +1,4 @@
+internal import AemiJSON
 internal import CryptoKit
 public import Foundation
 
@@ -70,8 +71,8 @@ extension DeltaArchive {
             targetManifest: manifest,
             sources: sourceMap
         )
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.sortedKeys]
+        var encoder = AemiJSON.JSONEncoder()
+        encoder.options.keyOrder = .sorted
         let tocBytes = try BoundedLZMA.compress(try encoder.encode(toc))
         let tocDigest = SHA256.hash(data: tocBytes)
         let tocHex = tocDigest.map { String(format: "%02x", $0) }.joined()

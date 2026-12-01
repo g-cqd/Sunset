@@ -1,3 +1,4 @@
+internal import AemiJSON
 public import Foundation
 public import SunsetRuntime
 import SunsetStorage
@@ -92,9 +93,9 @@ public enum VaultBackup {
             factorSlots: portable,
             recordCount: rawRecords.count
         )
-        let encoder = JSONEncoder()
+        var encoder = AemiJSON.JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
-        encoder.outputFormatting = [.sortedKeys]
+        encoder.options.keyOrder = .sorted
         guard let headerBytes = try? encoder.encode(rawHeader), headerBytes.count <= maxHeaderBytes else {
             throw .writeFailed
         }

@@ -1,3 +1,4 @@
+internal import AemiJSON
 package import Foundation
 
 /// A blocking list in Adblock Plus syntax (EasyList, EasyPrivacy) as WebKit's content rules. What WebKit cannot do (a
@@ -84,8 +85,7 @@ package enum BlockingRules {
 
     /// The rules as the JSON WebKit compiles.
     package static func json(_ rules: [Rule]) throws -> Data {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.withoutEscapingSlashes]
+        let encoder = AemiJSON.JSONEncoder()
         return try encoder.encode(rules)
     }
 }

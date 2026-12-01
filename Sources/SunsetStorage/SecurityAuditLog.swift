@@ -1,3 +1,4 @@
+internal import AemiJSON
 public import Foundation
 import Synchronization
 
@@ -67,8 +68,8 @@ public final class SecurityAuditLog: Sendable {
         let iso = ISO8601DateFormatter().string(from: timestamp)
         let bounded = attributes.mapValues { Self.sanitize($0) }
         let entry = Entry(timestamp: iso, kind: kind, outcome: Self.sanitize(outcome), attributes: bounded)
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        var encoder = AemiJSON.JSONEncoder()
+        encoder.options.keyOrder = .sorted
         guard var line = try? encoder.encode(entry) else { return }
         line.append(0x0A)
         lock.withLock { _ in
@@ -80,7 +81,7 @@ public final class SecurityAuditLog: Sendable {
     public func readEntries() -> [Entry] {
         lock.withLock { _ in
             guard let data = try? Data(contentsOf: fileURL) else { return [] }
-            let decoder = JSONDecoder()
+            let decoder = AemiJSON.JSONDecoder()
             return data.split(separator: 0x0A)
                 .compactMap { slice in
                     try? decoder.decode(Entry.self, from: Data(slice))

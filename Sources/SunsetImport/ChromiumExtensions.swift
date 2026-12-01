@@ -1,3 +1,4 @@
+internal import AemiJSON
 public import Foundation
 
 /// The extensions of a Chromium profile, from its `Extensions` folder.
@@ -29,7 +30,8 @@ public enum ChromiumExtensions {
                 }
                 let root = folder.appending(path: id).appending(path: newest)
                 guard let data = try? Data(contentsOf: root.appending(path: "manifest.json")),
-                    let manifest = try? JSONDecoder().decode(Manifest.self, from: data), let written = manifest.name
+                    let manifest = try? AemiJSON.JSONDecoder().decode(Manifest.self, from: data),
+                    let written = manifest.name
                 else { return nil }
                 let name = localized(written, in: root, locale: manifest.defaultLocale)
                 return BrowserExtension(
@@ -63,7 +65,7 @@ public enum ChromiumExtensions {
         let key = name.dropFirst(6).dropLast(2).lowercased()
         let file = root.appending(path: "_locales").appending(path: locale).appending(path: "messages.json")
         guard let data = try? Data(contentsOf: file),
-            let messages = try? JSONDecoder().decode([String: Message].self, from: data),
+            let messages = try? AemiJSON.JSONDecoder().decode([String: Message].self, from: data),
             let found = messages.first(where: { $0.key.lowercased() == key })
         else { return name }
         return found.value.message

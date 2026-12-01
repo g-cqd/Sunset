@@ -1,3 +1,4 @@
+internal import AemiJSON
 public import Foundation
 import SunsetStorage
 import Synchronization
@@ -12,7 +13,7 @@ public final class VaultCryptoSession: Sendable {
 
     /// Unwraps `wrappedBlob` with `factorKey` and retains the resulting vault key inside `SecretBuffer`.
     public func unlock(wrappedBlob: Data, factorKey: Data, factor: String, vaultID: UUID) -> Bool {
-        guard let wrapped = try? JSONDecoder().decode(WrappedKey.self, from: wrappedBlob),
+        guard let wrapped = try? AemiJSON.JSONDecoder().decode(WrappedKey.self, from: wrappedBlob),
             let key = try? wrapped.unwrap(with: factorKey, vault: vaultID)
         else { return false }
         let bytes = key.bytes

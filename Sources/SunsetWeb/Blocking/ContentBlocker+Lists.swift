@@ -1,3 +1,4 @@
+internal import AemiJSON
 import CryptoKit
 import Foundation
 import WebKit
@@ -120,10 +121,10 @@ extension ContentBlocker {
     }
 
     private func readKept(_ key: String) -> Kept? {
-        (try? Data(contentsOf: keptFile(key))).flatMap { try? JSONDecoder().decode(Kept.self, from: $0) }
+        (try? Data(contentsOf: keptFile(key))).flatMap { try? AemiJSON.JSONDecoder().decode(Kept.self, from: $0) }
     }
 
     private func writeKept(_ key: String, _ kept: Kept) {
-        try? JSONEncoder().encode(kept).write(to: keptFile(key), options: .atomic)
+        try? AemiJSON.JSONEncoder().encode(kept).write(to: keptFile(key), options: .atomic)
     }
 }

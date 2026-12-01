@@ -1,3 +1,4 @@
+internal import AemiJSON
 internal import AppKit
 package import Foundation
 package import Observation
@@ -163,7 +164,7 @@ package final class DownloadCenter: NSObject {
     /// Keeps the list as it is now: one record per download, in the list's order. A private page's are never kept.
     func save() {
         guard let table else { return }
-        let encoder = JSONEncoder()
+        var encoder = AemiJSON.JSONEncoder()
         encoder.dateEncodingStrategy = .secondsSince1970
         let records = items.filter { !$0.isPrivate }.map(\.record)
         table.transaction {
@@ -178,7 +179,7 @@ package final class DownloadCenter: NSObject {
     private func load() {
         items = []
         guard let table else { return }
-        let decoder = JSONDecoder()
+        var decoder = AemiJSON.JSONDecoder()
         decoder.dateDecodingStrategy = .secondsSince1970
         adopt(table.all().rows.compactMap { try? decoder.decode(DownloadItem.Record.self, from: $0.payload) })
     }
@@ -197,7 +198,7 @@ package final class DownloadCenter: NSObject {
     /// held, or nil when there is none.
     package func importLegacy(at path: String) -> Int? {
         guard let data = FileManager.default.contents(atPath: path) else { return nil }
-        let decoder = JSONDecoder()
+        var decoder = AemiJSON.JSONDecoder()
         decoder.dateDecodingStrategy = .secondsSince1970
         guard let records = try? decoder.decode([DownloadItem.Record].self, from: data) else { return nil }
         if items.isEmpty {

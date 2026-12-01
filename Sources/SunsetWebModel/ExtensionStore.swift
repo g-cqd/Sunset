@@ -1,3 +1,4 @@
+internal import AemiJSON
 package import Foundation
 import SunsetPane
 
@@ -24,7 +25,7 @@ package struct ExtensionStore {
     package init(root: URL, profile: UUID?) {
         folder = root.appending(path: profile?.uuidString ?? "default")
         let index = folder.appending(path: "index.json")
-        installed = (try? JSONDecoder().decode([Installed].self, from: Data(contentsOf: index))) ?? []
+        installed = (try? AemiJSON.JSONDecoder().decode([Installed].self, from: Data(contentsOf: index))) ?? []
     }
 
     /// Where WebKit loads it from.
@@ -91,7 +92,7 @@ package struct ExtensionStore {
     }
 
     private func save() {
-        guard let data = try? JSONEncoder().encode(installed) else { return }
+        guard let data = try? AemiJSON.JSONEncoder().encode(installed) else { return }
         try? data.write(to: folder.appending(path: "index.json"), options: .atomic)
     }
 }

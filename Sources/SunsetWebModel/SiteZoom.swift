@@ -1,3 +1,4 @@
+internal import AemiJSON
 package import Foundation
 package import SunsetStorage
 
@@ -73,7 +74,7 @@ package final class SiteZoom {
     /// Takes in the levels of the file of before the database (`site-zoom.json`); says how many, or nil when there is none.
     package func importLegacy(at path: String) -> Int? {
         guard let data = FileManager.default.contents(atPath: path),
-            let read = try? JSONDecoder().decode([String: Double].self, from: data)
+            let read = try? AemiJSON.JSONDecoder().decode([String: Double].self, from: data)
         else { return nil }
         for (host, level) in read where levels[host] == nil {
             levels[host] = level

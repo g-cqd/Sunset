@@ -1,20 +1,36 @@
 {
-  "originHash" : "defcbd298fb0e74b9a27b52e9501e5ea89a1d429615c72d749d06553e8e4f639",
+  "originHash" : "8278bcd79426122e6b5d4c100a38951066f745765fe063056f7762e63c7a576b",
   "pins" : [
     {
       "identity" : "abysm",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/g-cqd/Abysm.git",
       "state" : {
-        "revision" : "8f836bc59e98def9e563c18f656efdacc2f3e386"
+        "revision" : "4c52bc7112d64a2ed43a59a5093600583771db16"
       }
     },
     {
       "identity" : "aemi",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/Aemi-Studio/aemi.git",
+      "location" : "https://github.com/g-cqd/Aemi.git",
       "state" : {
-        "revision" : "7aca98cb8cccc833cbfd19f0fee50d29c69df163"
+        "revision" : "3086356640a9d5128a5fb460058c84c8ef1e7530"
+      }
+    },
+    {
+      "identity" : "aemicsv",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/g-cqd/AemiCSV.git",
+      "state" : {
+        "revision" : "b19cd62445294f55bba90683215e60ea7b6b3ad8"
+      }
+    },
+    {
+      "identity" : "aemifx",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/g-cqd/AemiFX.git",
+      "state" : {
+        "revision" : "050e23b905aeaa2bee1af56d99862e93a6a7b3e1"
       }
     },
     {
@@ -22,7 +38,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/g-cqd/AemiHMMML.git",
       "state" : {
-        "revision" : "73133b4c583f3d172f0da6c2303bd1ae46c0176d"
+        "revision" : "6c6c82510de5f34eac271b2b30a495c74c1dd8ce"
       }
     },
     {
@@ -30,7 +46,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/g-cqd/AemiJSON.git",
       "state" : {
-        "revision" : "4d3fd43b02889f186178801dc599fdb5615bc4ad"
+        "revision" : "1889f9e4697a39df43ef8c1ddaae66b60d008e02"
       }
     },
     {
@@ -38,7 +54,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/g-cqd/AemiMarkdown.git",
       "state" : {
-        "revision" : "c2d5ba523d3b66a123afe37be4ec411beca433e4"
+        "revision" : "731cff16422150f5cf72f8888bc9606ce918a469"
       }
     },
     {
@@ -46,7 +62,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/g-cqd/AemiMCP.git",
       "state" : {
-        "revision" : "1a5d31c6d388ee0ffc221a605e816004969afd1d"
+        "revision" : "6c2f0bc0747498a7adae192aa42101883740bc72"
       }
     },
     {
@@ -54,7 +70,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/g-cqd/AemiMermaid.git",
       "state" : {
-        "revision" : "513b05233fa9849c6740b76bc6c6cae75949d595"
+        "revision" : "b99de9b9676674b901a4267dd7959592efe46ad8"
       }
     },
     {
@@ -62,15 +78,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/g-cqd/AemiRegex.git",
       "state" : {
-        "revision" : "8ab37203ae3d2155c0a5543508365042dfe20d4b"
-      }
-    },
-    {
-      "identity" : "aemisdr",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/Aemi-Studio/AemiSDR.git",
-      "state" : {
-        "revision" : "304c86b36b7ff2ddabafda1279eb06f44cda88d1"
+        "revision" : "40377392114d22be1af942a03b4fb8d235026363"
       }
     },
     {
@@ -82,11 +90,11 @@
       }
     },
     {
-      "identity" : "csvcoder",
+      "identity" : "obfuscation",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/g-cqd/CSVCoder.git",
+      "location" : "https://github.com/g-cqd/Obfuscation.git",
       "state" : {
-        "revision" : "14e7260902a258ff16a17d454bbaa53caf4d8c0b"
+        "revision" : "753af44cd26fa07dfc83f2dfa781fb0ad2fd07f7"
       }
     },
     {
@@ -114,15 +122,6 @@
       "state" : {
         "revision" : "b0b1963823fe828065ef49c09c8c9489f43cf7be",
         "version" : "5.2.0"
-      }
-    },
-    {
-      "identity" : "swift-log",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/apple/swift-log.git",
-      "state" : {
-        "revision" : "c7413d967b97aae67c46452bf7645bdb7b200e8e",
-        "version" : "1.17.2"
       }
     },
     {
@@ -157,7 +156,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/g-cqd/TerminalKit.git",
       "state" : {
-        "revision" : "8e34b86da0ad2c98f6c4fc951af20ab84a5bed0d"
+        "revision" : "e7f352884c95f667e03ef5542625e8654dc95cb6"
       }
     }
   ],

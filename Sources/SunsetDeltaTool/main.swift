@@ -1,3 +1,4 @@
+internal import AemiJSON
 import Foundation
 import SunsetUpdate
 
@@ -114,8 +115,9 @@ func makeIndex(_ words: [String]) throws -> String? {
         expiresAt: expiresAt,
         variants: variants
     )
-    let encoder = JSONEncoder()
-    encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+    var encoder = AemiJSON.JSONEncoder()
+    encoder.prettyPrinted = true
+    encoder.options.keyOrder = .sorted
     let encoded = try encoder.encode(index)
     try encoded.write(to: output)
     return "\(output.path): \(encoded.count) bytes, \(variants.count) variant(s)"

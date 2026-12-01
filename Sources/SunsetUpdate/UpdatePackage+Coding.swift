@@ -1,3 +1,4 @@
+internal import AemiJSON
 public import Foundation
 
 extension UpdatePackage {
@@ -24,7 +25,7 @@ extension UpdatePackage {
             items.append(Item(entry: entry, copy: nil, base: base, offset: deltas.count, length: delta.count))
             deltas.append(delta)
         }
-        let header = try JSONEncoder().encode(Header(from: from, to: to, items: items))
+        let header = try AemiJSON.JSONEncoder().encode(Header(from: from, to: to, items: items))
         var package = magic
         package.append(littleEndian: Int64(header.count))
         package.append(header)
@@ -42,7 +43,7 @@ extension UpdatePackage {
             length <= data.count - Self.magic.count - 8
         else { throw .malformed }
         let start = data.startIndex + Self.magic.count + 8
-        guard let header = try? JSONDecoder().decode(Header.self, from: data[start ..< start + length]) else {
+        guard let header = try? AemiJSON.JSONDecoder().decode(Header.self, from: data[start ..< start + length]) else {
             throw .malformed
         }
         let deltas = data[(start + length)...]

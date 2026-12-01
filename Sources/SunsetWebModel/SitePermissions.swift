@@ -1,3 +1,4 @@
+internal import AemiJSON
 package import Foundation
 package import Observation
 package import SunsetStorage
@@ -125,7 +126,7 @@ package final class SitePermissions {
     /// there is none.
     package func importLegacy(at path: String) -> Int? {
         guard let data = FileManager.default.contents(atPath: path),
-            let read = try? JSONDecoder().decode([String: [String: PermissionAnswer]].self, from: data)
+            let read = try? AemiJSON.JSONDecoder().decode([String: [String: PermissionAnswer]].self, from: data)
         else { return nil }
         for (host, kept) in read where answers[host] == nil {
             answers[host] = Self.answers(kept)
@@ -143,7 +144,7 @@ package final class SitePermissions {
     private func load() {
         answers = [:]
         for row in table?.all().rows ?? [] {
-            guard let kept = try? JSONDecoder().decode(Kept.self, from: row.payload) else { continue }
+            guard let kept = try? AemiJSON.JSONDecoder().decode(Kept.self, from: row.payload) else { continue }
             answers[kept.host] = Self.answers(kept.answers)
         }
     }
@@ -154,7 +155,7 @@ package final class SitePermissions {
             return
         }
         let plain = Dictionary(uniqueKeysWithValues: kept.map { ($0.key.rawValue, $0.value) })
-        guard let data = try? JSONEncoder().encode(Kept(host: host, answers: plain)) else { return }
+        guard let data = try? AemiJSON.JSONEncoder().encode(Kept(host: host, answers: plain)) else { return }
         table?.put(host, payload: data)
     }
 }

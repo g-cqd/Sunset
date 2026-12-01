@@ -1,3 +1,4 @@
+internal import AemiJSON
 public import Foundation
 
 /// The containers of a Firefox profile, from its `containers.json`.
@@ -22,7 +23,7 @@ public enum FirefoxContainers {
 
     /// The person's containers (Firefox's own private ones left out), in the file's order; throws when it is not Firefox's.
     public static func read(_ data: Data) throws -> [BrowserContainer] {
-        try JSONDecoder().decode(File.self, from: data).identities
+        try AemiJSON.JSONDecoder().decode(File.self, from: data).identities
             .compactMap { identity in
                 guard identity.public != false else { return nil }
                 let name = identity.name ?? identity.l10nId.flatMap { shipped[$0] } ?? ""

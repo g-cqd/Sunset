@@ -1,10 +1,11 @@
+internal import AemiJSON
 public import Foundation
 
 /// The entries and the person's templates of a vault (roadmap 0092 A): each one sealed record under its id. Refused while
 /// the vault is locked.
 extension Vault {
     public func save(_ entry: VaultEntry) throws {
-        try put(JSONEncoder().encode(VaultRecord.entry(entry)), as: entry.id)
+        try put(AemiJSON.JSONEncoder().encode(VaultRecord.entry(entry)), as: entry.id)
     }
 
     /// Saves every entry of `entries` inside one atomic SQLite transaction (so bulk imports are all-or-nothing and pay
@@ -12,7 +13,7 @@ extension Vault {
     public func saveBatch(_ entries: [VaultEntry]) throws {
         guard !lock.isLocked else { throw Refused() }
         guard !entries.isEmpty else { return }
-        let encoder = JSONEncoder()
+        let encoder = AemiJSON.JSONEncoder()
         let encoded: [(UUID, Data)] = try entries.map { ($0.id, try encoder.encode(VaultRecord.entry($0))) }
         try file.transaction {
             for (id, payload) in encoded {
@@ -22,7 +23,7 @@ extension Vault {
     }
 
     public func save(_ template: EntryTemplate) throws {
-        try put(JSONEncoder().encode(VaultRecord.template(template)), as: template.id)
+        try put(AemiJSON.JSONEncoder().encode(VaultRecord.template(template)), as: template.id)
     }
 
     public func remove(entry id: UUID) throws {
@@ -37,7 +38,7 @@ extension Vault {
     }
 
     public func setNeverSave(_ sites: Set<String>) throws {
-        try put(JSONEncoder().encode(VaultRecord.neverSave(sites.sorted())), as: Self.neverSaveRecord)
+        try put(AemiJSON.JSONEncoder().encode(VaultRecord.neverSave(sites.sorted())), as: Self.neverSaveRecord)
     }
 
     /// The fixed id of the never-save record.
@@ -69,7 +70,7 @@ extension Vault {
     private func records() throws -> [VaultRecord] {
         guard !lock.isLocked else { throw Refused() }
         return try file.recordIDs.compactMap { id in
-            try record(id).map { try JSONDecoder().decode(VaultRecord.self, from: $0) }
+            try record(id).map { try AemiJSON.JSONDecoder().decode(VaultRecord.self, from: $0) }
         }
     }
 }

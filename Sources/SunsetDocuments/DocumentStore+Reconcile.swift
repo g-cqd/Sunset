@@ -1,3 +1,4 @@
+internal import AemiJSON
 import Foundation
 import SunsetStorage
 
@@ -10,7 +11,7 @@ extension DocumentStore {
     func reconcile() {
         var known: [UUID: StoredDocument] = [:]
         for row in index?.all().rows ?? [] {
-            if let document = try? JSONDecoder().decode(StoredDocument.self, from: row.payload) {
+            if let document = try? AemiJSON.JSONDecoder().decode(StoredDocument.self, from: row.payload) {
                 known[document.id] = document
             }
         }
@@ -24,7 +25,7 @@ extension DocumentStore {
             if let last, last.size == attributes?[.size] as? Int, last.stamp == stamp {
                 found.append(last)
             } else if let document = read(id, lastTitle: last?.title) {
-                if let data = try? JSONEncoder().encode(document) {
+                if let data = try? AemiJSON.JSONEncoder().encode(document) {
                     index?.put(id.uuidString, payload: data, sort: document.modified.timeIntervalSince1970)
                 }
                 found.append(document)

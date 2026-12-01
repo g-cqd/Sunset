@@ -1,3 +1,4 @@
+internal import AemiJSON
 import AppKit
 import Foundation
 import SunsetAppCore
@@ -60,7 +61,7 @@ enum TerminalHistoryRestore {
         let encrypted = config.storage.encryptTerminalHistory
         var activeIDs: Set<UUID> = []
         let models = allNonPrivateTerminals()
-        let encoder = JSONEncoder()
+        let encoder = AemiJSON.JSONEncoder()
         for model in models {
             activeIDs.insert(model.snapshotID)
             guard let snap = model.captureSnapshot(at: now),
@@ -80,7 +81,7 @@ enum TerminalHistoryRestore {
         guard !tabs.isPrivateWindow, config.tabs.restore, config.tabs.restoreTerminalHistory else { return }
         let store = SunsetStore.shared.terminalSnapshots
         let encrypted = config.storage.encryptTerminalHistory
-        let encoder = JSONEncoder()
+        let encoder = AemiJSON.JSONEncoder()
         for content in tabs.space.contents.values {
             guard let model = content as? TerminalModel, !model.isPrivate,
                 let snap = model.captureSnapshot(at: now),
@@ -98,7 +99,7 @@ enum TerminalHistoryRestore {
         }
         guard AppConfiguration.shared.configuration.tabs.restoreTerminalHistory,
             let data = SunsetStore.shared.terminalSnapshots.load(for: id),
-            let snap = try? JSONDecoder().decode(ScreenSnapshot.self, from: data),
+            let snap = try? AemiJSON.JSONDecoder().decode(ScreenSnapshot.self, from: data),
             snap.version == ScreenSnapshot.currentVersion
         else { return (id, []) }
         return (id, snap.replayBytes())

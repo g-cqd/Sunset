@@ -1,3 +1,4 @@
+internal import AemiJSON
 public import Foundation
 import Synchronization
 
@@ -34,7 +35,7 @@ public final class VaultXPCClient: Sendable {
     }
 
     public func unlock(wrapped: WrappedKey, factorKey: Data, factor: String, vaultID: UUID) -> Bool {
-        guard let blob = try? JSONEncoder().encode(wrapped) else { return false }
+        guard let blob = try? AemiJSON.JSONEncoder().encode(wrapped) else { return false }
         return call(default: false) { proxy, done in
             proxy.unlockWithFactorKey(
                 blob as NSData,

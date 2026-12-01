@@ -1,3 +1,4 @@
+internal import AemiJSON
 import Foundation
 import SunsetStorage
 
@@ -15,7 +16,8 @@ struct SealedDocument {
     var text: String
 
     func sealed(_ seal: Seal, id: UUID) throws(SealFailure) -> Data {
-        let head = (try? JSONEncoder().encode(Head(kind: kind, created: created.timeIntervalSince1970))) ?? Data()
+        let head =
+            (try? AemiJSON.JSONEncoder().encode(Head(kind: kind, created: created.timeIntervalSince1970))) ?? Data()
         return try seal.seal(head + [10] + Data(text.utf8), identity: id.uuidString)
     }
 
@@ -29,7 +31,7 @@ struct SealedDocument {
     init(_ sealed: Data, seal: Seal, id: UUID) throws(SealFailure) {
         let plain = try seal.open(sealed, identity: id.uuidString)
         guard let line = plain.firstIndex(of: 10),
-            let head = try? JSONDecoder().decode(Head.self, from: plain[..<line]), head.version == 1
+            let head = try? AemiJSON.JSONDecoder().decode(Head.self, from: plain[..<line]), head.version == 1
         else { throw .damaged }
         kind = head.kind
         created = Date(timeIntervalSince1970: head.created)

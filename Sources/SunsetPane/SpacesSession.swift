@@ -1,3 +1,4 @@
+internal import AemiJSON
 public import Foundation
 
 /// What the app had open, since Spaces: the Spaces in their one order, each with its tabs, the profiles with what is kept in each (the Pinned grid, the Favorites), and the windows
@@ -119,8 +120,9 @@ public struct SpacesSession: Sendable, Equatable {
     // MARK: The file
 
     public func encoded() throws -> Data {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.sortedKeys, .prettyPrinted]
+        var encoder = AemiJSON.JSONEncoder()
+        encoder.prettyPrinted = true
+        encoder.options.keyOrder = .sorted
         return try encoder.encode(
             File(
                 version: Self.version,
@@ -132,13 +134,17 @@ public struct SpacesSession: Sendable, Equatable {
     }
 
     public init?(data: Data, ownership: Ownership = Ownership()) {
-        guard let version = (try? JSONDecoder().decode(Versioned.self, from: data))?.version else { return nil }
+        guard let version = (try? AemiJSON.JSONDecoder().decode(Versioned.self, from: data))?.version else {
+            return nil
+        }
         if version < Self.version {
             guard let old = SavedSession(data: data) else { return nil }
             self.init(old, ownership: ownership)
             return
         }
-        guard version == Self.version, let file = try? JSONDecoder().decode(File.self, from: data) else { return nil }
+        guard version == Self.version, let file = try? AemiJSON.JSONDecoder().decode(File.self, from: data) else {
+            return nil
+        }
         self.init(
             spaces: file.spaces.compactMap(\.value),
             views: file.windows.compactMap(\.value),

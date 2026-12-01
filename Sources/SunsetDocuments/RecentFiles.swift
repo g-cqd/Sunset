@@ -1,3 +1,4 @@
+internal import AemiJSON
 public import Foundation
 public import Observation
 public import SunsetRuntime
@@ -33,7 +34,7 @@ public final class RecentFiles {
     public init(table: SealedTable?) {
         self.table = table
         guard let table else { return }
-        let decoder = JSONDecoder()
+        let decoder = AemiJSON.JSONDecoder()
         entries = table.all().rows
             .compactMap { row in
                 (try? decoder.decode(Kept.self, from: row.payload))
@@ -49,7 +50,7 @@ public final class RecentFiles {
         entries.removeAll { $0.path == path }
         entries.insert(Entry(path: path, opened: date), at: 0)
         let kept = Kept(path: path, opened: date.timeIntervalSince1970)
-        if let payload = try? JSONEncoder().encode(kept) {
+        if let payload = try? AemiJSON.JSONEncoder().encode(kept) {
             table?.put(path, payload: payload, sort: date.timeIntervalSince1970)
         }
         while entries.count > Self.limit {

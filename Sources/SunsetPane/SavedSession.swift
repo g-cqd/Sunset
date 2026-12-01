@@ -1,3 +1,4 @@
+internal import AemiJSON
 public import Foundation
 
 /// What the app had open: its windows, and the Favorites they all show. Written when it quits, read at launch. Reading never fails the launch: a file
@@ -26,14 +27,16 @@ public struct SavedSession: Sendable, Equatable {
     }
 
     public func encoded() throws -> Data {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.sortedKeys, .prettyPrinted]
+        var encoder = AemiJSON.JSONEncoder()
+        encoder.prettyPrinted = true
+        encoder.options.keyOrder = .sorted
         let file = File(version: Self.version, windows: windows.map(Lossy.init), favorites: Lossy(favorites))
         return try encoder.encode(file)
     }
 
     public init?(data: Data) {
-        guard let file = try? JSONDecoder().decode(File.self, from: data), (1 ... Self.version).contains(file.version)
+        guard let file = try? AemiJSON.JSONDecoder().decode(File.self, from: data),
+            (1 ... Self.version).contains(file.version)
         else { return nil }
         self.init(windows: file.windows.compactMap(\.value), favorites: file.favorites?.value ?? SavedFavorites())
     }

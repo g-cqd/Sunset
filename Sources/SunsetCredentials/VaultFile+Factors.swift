@@ -1,3 +1,4 @@
+internal import AemiJSON
 public import Foundation
 import SunsetStorage
 
@@ -31,12 +32,12 @@ extension VaultFile {
     /// The factors, in the order they were added; none for a vault made before any.
     public func factorSlots() throws(Failure) -> [FactorSlot] {
         guard let data = sql.column("SELECT value FROM vault WHERE name = 'factors'").first else { return [] }
-        guard let slots = try? JSONDecoder().decode([FactorSlot].self, from: data) else { throw .damaged }
+        guard let slots = try? AemiJSON.JSONDecoder().decode([FactorSlot].self, from: data) else { throw .damaged }
         return slots
     }
 
     public func setFactorSlots(_ slots: [FactorSlot]) throws(Failure) {
-        guard let data = try? JSONEncoder().encode(slots),
+        guard let data = try? AemiJSON.JSONEncoder().encode(slots),
             sql.run("INSERT OR REPLACE INTO vault VALUES ('factors', ?)", [.blob(data)])
         else { throw .cannotOpen }
     }

@@ -1,3 +1,4 @@
+internal import AemiJSON
 package import AppKit
 import Foundation
 package import Observation
@@ -77,7 +78,7 @@ package final class FaviconStore {
         let entry = Kept(host: key, source: source?.absoluteString, png: png, expires: expires.timeIntervalSince1970)
         kept[key] = entry
         images[key] = nil
-        if let payload = try? JSONEncoder().encode(entry) { table?.put(key, payload: payload) }
+        if let payload = try? AemiJSON.JSONEncoder().encode(entry) { table?.put(key, payload: payload) }
         return true
     }
 
@@ -141,7 +142,7 @@ package final class FaviconStore {
         kept = [:]
         images = [:]
         for row in table?.all().rows ?? [] {
-            guard let entry = try? JSONDecoder().decode(Kept.self, from: row.payload) else { continue }
+            guard let entry = try? AemiJSON.JSONDecoder().decode(Kept.self, from: row.payload) else { continue }
             kept[entry.host] = entry
         }
     }

@@ -1,3 +1,4 @@
+internal import AemiJSON
 public import Foundation
 
 /// The extensions of a Firefox profile, from its `extensions.json`.
@@ -21,7 +22,7 @@ public enum FirefoxExtensions {
     /// The person's extensions (Firefox's own, built in or from the system, and themes and dictionaries left out), with
     /// their add-ons page, in the file's order.
     public static func read(_ data: Data) throws -> [BrowserExtension] {
-        try JSONDecoder().decode(File.self, from: data).addons
+        try AemiJSON.JSONDecoder().decode(File.self, from: data).addons
             .compactMap { addon in
                 guard addon.type == "extension", addon.location == "app-profile" else { return nil }
                 let path = addon.id.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? addon.id

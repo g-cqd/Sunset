@@ -1,3 +1,4 @@
+internal import AemiJSON
 public import Foundation
 public import Observation
 public import SunsetRuntime
@@ -146,7 +147,7 @@ public final class DocumentStore {
         documents.removeAll { $0.id == document.id }
         let place = documents.firstIndex { $0.modified <= document.modified } ?? documents.count
         documents.insert(document, at: place)
-        if let data = try? JSONEncoder().encode(document) {
+        if let data = try? AemiJSON.JSONEncoder().encode(document) {
             index?.put(document.id.uuidString, payload: data, sort: document.modified.timeIntervalSince1970)
         }
     }

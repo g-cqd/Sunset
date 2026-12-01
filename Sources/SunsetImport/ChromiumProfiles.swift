@@ -1,3 +1,4 @@
+internal import AemiJSON
 public import Foundation
 
 /// The profiles a Chromium browser lists in its `Local State` file.
@@ -32,7 +33,7 @@ public enum ChromiumProfiles {
     /// The profiles of `Local State`, in the order the browser shows them (by folder when it keeps none); throws when it
     /// is not Chromium's.
     public static func read(_ data: Data) throws -> [BrowserProfile] {
-        let profiles = try JSONDecoder().decode(File.self, from: data).profile
+        let profiles = try AemiJSON.JSONDecoder().decode(File.self, from: data).profile
         let cache = (profiles?.cache ?? [:]).filter { !notThePersons.contains($0.key) && $0.value.isGuest != true }
         let ordered = (profiles?.order ?? []).filter { cache[$0] != nil }
         let rest = cache.keys.filter { !ordered.contains($0) }.sorted()

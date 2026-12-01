@@ -1,3 +1,4 @@
+internal import AemiJSON
 public import Foundation
 
 /// Apple's password-manager-resources (github.com/apple/password-manager-resources, MIT): per-site password rules, the
@@ -10,18 +11,30 @@ public struct PasswordManagerResources: Sendable {
     private let offered: [String: Set<String>]
     private let suffixes: PublicSuffixList
 
+    private struct PasswordRuleEntry: Decodable {
+        let passwordRules: String?
+        enum CodingKeys: String, CodingKey { case passwordRules = "password-rules" }
+    }
+
+    private struct SharedCredentialGroup: Decodable {
+        let shared: [String]?
+        let from: [String]?
+        let to: [String]?
+    }
+
     /// Reads the three files' JSON; a file that does not read gives nothing of its kind.
     public init(passwordRules: Data, sharedCredentials: Data, changePasswordURLs: Data, suffixes: PublicSuffixList) {
-        let rules = (try? JSONSerialization.jsonObject(with: passwordRules)) as? [String: [String: Any]] ?? [:]
-        self.rules = rules.compactMapValues { $0["password-rules"] as? String }
-        let pages = (try? JSONSerialization.jsonObject(with: changePasswordURLs)) as? [String: String] ?? [:]
+        let decoder = AemiJSON.JSONDecoder()
+        let decodedRules = (try? decoder.decode([String: PasswordRuleEntry].self, from: [UInt8](passwordRules))) ?? [:]
+        self.rules = decodedRules.compactMapValues(\.passwordRules)
+        let pages = (try? decoder.decode([String: String].self, from: [UInt8](changePasswordURLs))) ?? [:]
         changePages = pages.compactMapValues(URL.init(string:))
-        let groups = (try? JSONSerialization.jsonObject(with: sharedCredentials)) as? [[String: Any]] ?? []
+        let groups = (try? decoder.decode([SharedCredentialGroup].self, from: [UInt8](sharedCredentials))) ?? []
         var offered: [String: Set<String>] = [:]
         for group in groups {
-            if let shared = group["shared"] as? [String] {
+            if let shared = group.shared {
                 for site in shared { offered[site, default: []].formUnion(shared.filter { $0 != site }) }
-            } else if let from = group["from"] as? [String], let to = group["to"] as? [String] {
+            } else if let from = group.from, let to = group.to {
                 for site in to { offered[site, default: []].formUnion(from) }
             }
         }

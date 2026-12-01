@@ -1,3 +1,4 @@
+internal import AemiJSON
 import Foundation
 import SunsetStorage
 
@@ -13,7 +14,7 @@ extension VaultBackup {
         let headerSlice = data[cursor ..< cursor + headerLength]
         cursor += headerLength
 
-        let decoder = JSONDecoder()
+        var decoder = AemiJSON.JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         guard let rawHeader = try? decoder.decode(RawHeader.self, from: headerSlice) else { throw .damaged }
         guard rawHeader.recordCount >= 0, rawHeader.recordCount <= maxRecordCount else { throw .damaged }
@@ -43,7 +44,7 @@ extension VaultBackup {
         var entries: [VaultEntry] = []
         var templates: [EntryTemplate] = []
         var neverSave = Set<String>()
-        let decoder = JSONDecoder()
+        let decoder = AemiJSON.JSONDecoder()
 
         for (id, sealed) in parsed.records {
             let identity = "vault:\(vaultID.uuidString)/record:\(id.uuidString)"
