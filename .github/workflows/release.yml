@@ -120,6 +120,8 @@ jobs:
           grep -q "alive after 10 s" "$RUNNER_TEMP/smoke.txt"
       - name: Package · Update Packages From the Last Builds
         if: ${{ env.SIGNED == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
         # Roadmap 0122 F: what Sunset fetches to update itself from one of the last three builds (the zip otherwise).
         # ADR-0125: one .deltas archive per variant (the CI builds the native one).
         run: |

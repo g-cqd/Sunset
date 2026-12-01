@@ -46,8 +46,12 @@ if [ -n "$peer" ] && [ -f "$peer" ]; then
     fi
 fi
 
-# Last COUNT published releases of the same flavour before `build`
-curl -fsSL "https://api.github.com/repos/g-cqd/sunset/releases?per_page=30" |
+# Last COUNT published releases of the same flavour before `build` (pass GH_TOKEN if set to avoid GitHub Actions IP rate limits)
+auth_header=()
+if [ -n "${GH_TOKEN:-}" ]; then
+    auth_header=(-H "Authorization: Bearer $GH_TOKEN")
+fi
+curl -fsSL "${auth_header[@]}" "https://api.github.com/repos/g-cqd/Sunset/releases?per_page=30" |
     /usr/bin/python3 -c '
 import json, sys
 flavour, build, arch, count = sys.argv[1], int(sys.argv[2]), sys.argv[3], int(sys.argv[4])
