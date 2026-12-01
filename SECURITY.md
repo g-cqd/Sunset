@@ -6,7 +6,7 @@ as untrusted input.
 
 ## Reporting a vulnerability
 
-Report vulnerabilities privately through GitHub's **Report a vulnerability** button on the Security tab — never in
+Report vulnerabilities privately through [GitHub Security Advisories](https://github.com/g-cqd/Sunset/security/advisories/new) — never in
 public issues or pull requests. Please include:
 
 - The Sunset build number (`About Sunset` or `CFBundleVersion`) and variant (Sunset WebKit or System WebKit).
