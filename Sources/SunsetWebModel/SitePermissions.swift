@@ -94,10 +94,6 @@ package final class SitePermissions {
         answers(of: profile).map { ($0.key, $0.value.count) }.sorted { $0.host < $1.host }
     }
 
-    package var answeredSites: [(host: String, count: Int)] {
-        answeredSites()
-    }
-
     /// The sites answered for `permission`, by name; `profile`: its own (nil: all profiles').
     package func sites(for permission: SitePermission, profile: UUID? = nil) -> [(
         host: String, answer: PermissionAnswer
@@ -142,11 +138,12 @@ package final class SitePermissions {
     }
 
     private func load() {
-        answers = [:]
-        for row in table?.all().rows ?? [] {
-            guard let kept = try? AemiJSON.JSONDecoder().decode(Kept.self, from: row.payload) else { continue }
-            answers[kept.host] = Self.answers(kept.answers)
-        }
+        let rows = table?.all().rows ?? []
+        let decoded = rows.compactMap { try? AemiJSON.JSONDecoder().decode(Kept.self, from: $0.payload) }
+        answers = Dictionary(
+            decoded.map { ($0.host, Self.answers($0.answers)) },
+            uniquingKeysWith: { _, latest in latest }
+        )
     }
 
     private func keep(_ host: String) {
