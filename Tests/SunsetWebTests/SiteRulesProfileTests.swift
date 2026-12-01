@@ -51,7 +51,7 @@ extension SiteRulesProfileTests {
         mine.set(.allow, .camera, for: "meet.example")
         #expect(mine.answer(.camera, for: "meet.example") == .allow)
         #expect(shared.answer(.camera, for: "meet.example") == SitePermission.camera.defaultAnswer)
-        #expect(shared.answeredSites.isEmpty && shared.answeredSites(profile: work).map(\.host) == ["meet.example"])
+        #expect(shared.answeredSites().isEmpty && shared.answeredSites(profile: work).map(\.host) == ["meet.example"])
         let stores = SiteSummary.Stores(
             permissions: shared,
             agents: SiteAgents(),
