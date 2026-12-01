@@ -212,7 +212,7 @@ let package = Package(
         module("SunsetPane", [.product(name: "AemiJSON", package: "AemiJSON")]),
         tests("SunsetPaneTests", ["SunsetTestSupport", "SunsetPane"]),
         module("SunsetImport", ["SunsetPane", .product(name: "AemiJSON", package: "AemiJSON")]),
-        tests("SunsetImportTests", ["SunsetImport", "SunsetPane"]),
+        tests("SunsetImportTests", ["SunsetImport", "SunsetPane", .product(name: "AemiJSON", package: "AemiJSON")]),
         module("SunsetHelp", []),
         module(
             "SunsetShellModel",

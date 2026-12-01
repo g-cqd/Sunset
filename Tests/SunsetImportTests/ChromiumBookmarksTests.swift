@@ -1,3 +1,4 @@
+import AemiJSON
 import Foundation
 import Testing
 
@@ -59,7 +60,7 @@ struct ChromiumBookmarksTests {
 
     @Test func `a file that is not Chromium's is refused`() {
         #expect(throws: DecodingError.self) { try ChromiumBookmarks.read(Data("{\"roots\": 3}".utf8)) }
-        #expect(throws: DecodingError.self) { try ChromiumBookmarks.read(Data("not json".utf8)) }
+        #expect(throws: JSONError.self) { try ChromiumBookmarks.read(Data("not json".utf8)) }
     }
 
     @Test func `a node of a kind it does not know is left out, its siblings kept`() throws {
