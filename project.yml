@@ -16,6 +16,9 @@ configFiles:
 settings:
   base:
     SWIFT_VERSION: 6.0
+    # Apple silicon only: the bundled WebKit is built for arm64, and release archives, deltas and the signed index are
+    # named `macos-arm64` (Scripts/sign-release-index.sh).
+    ARCHS: arm64
     MARKETING_VERSION: "0.1"
     # The commit, given by Scripts/make-app.sh.
     CURRENT_PROJECT_VERSION: 0

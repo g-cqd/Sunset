@@ -27,6 +27,11 @@ for pair in "native:Sunset" "webkit:Sunset-WebKit"; do
     [ -f "$deltas" ] || deltas=""
     specs+=("${flavour}:arm64:${zip}:${deltas}")
 done
+# An index with no variant offers no update: refuse to sign one (alpha.31 shipped `macos-x86_64-arm64` archives and an empty index).
+if [ "${#specs[@]}" -eq 0 ]; then
+    echo "sign-release-index: no $dist/*-$tag-build$build-macos-arm64.zip to index (found: $(cd "$dist" && echo *.zip))" >&2
+    exit 1
+fi
 
 index="$dist/release-index.json"
 sig="$dist/release-index.json.sig"
