@@ -227,9 +227,10 @@ package final class WebContent: PaneContent, PaneViewMaking {
         shown = visible
     }
 
-    /// Its row is pointed at: a page not made yet is made and starts loading, drawn by the time it is shown.
+    /// Its row is pointed at: a page not made yet is made and starts loading, drawn by the time it is shown. An unloaded
+    /// page stays unloaded (n160): its preview is its last picture, and it loads when it is shown.
     package func prepare() {
-        if webView == nil { makeWebView(configuration: nil) }
+        if webView == nil, !isUnloaded { makeWebView(configuration: nil) }
     }
 
     package func stop() {

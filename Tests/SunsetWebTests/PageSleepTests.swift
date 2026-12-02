@@ -74,15 +74,34 @@ struct PageSleepTests {
         #expect(PageSleep.memoryIsShort(level: 4))
     }
 
-    /// A page back from the session is not loaded until it is shown or pointed at; its icon says so, as an unloaded
-    /// page's does.
-    @Test func `a page back from the session is unloaded until its view is made`() {
+    /// A page back from the session is not loaded until it is shown; its icon says so, as an unloaded page's does.
+    /// Pointed at, its preview shows and it stays unloaded (n160: the preview loaded the page).
+    @Test func `a page back from the session is unloaded until it is shown, not when it is pointed at`() {
         let saved = PaneDescriptor(kind: WebContent.kind, state: ["url": "https://example.org/", "title": "Example"])
         let page = WebContent(descriptor: saved, settings: settings)
         #expect(page.isUnloaded && page.webView == nil)
         page.prepare()
+        #expect(page.isUnloaded && page.webView == nil, "pointed at, it stays unloaded")
+        page.setState(focused: false, visible: true)
         #expect(!page.isUnloaded && page.webView != nil)
         page.stop()
+    }
+
+    /// n160: a page unloaded while hidden stays so when its row is pointed at; a page made and never shown gets ready.
+    @Test func `pointed at, an unloaded page stays unloaded and a page never shown starts loading`() {
+        let unloaded = WebContent(url: nil, settings: settings)
+        unloaded.setState(focused: false, visible: true)
+        unloaded.setState(focused: false, visible: false)
+        #expect(unloaded.unload())
+        unloaded.prepare()
+        #expect(unloaded.isUnloaded && unloaded.webView == nil)
+        unloaded.stop()
+
+        let fresh = WebContent(url: nil, settings: settings)
+        #expect(!fresh.isUnloaded && fresh.webView == nil)
+        fresh.prepare()
+        #expect(fresh.webView != nil)
+        fresh.stop()
     }
 
     @Test func `a page unloaded while it loads is said to load no more`() async throws {

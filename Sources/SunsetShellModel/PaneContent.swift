@@ -61,8 +61,8 @@ package import SunsetPane
     /// Its row is pointed at: a picture older than `age` is taken again, even while hidden (the owner's note n95); kinds
     /// without one ignore it.
     func refreshPicture(olderThan age: Duration)
-    /// Gets ready to be shown, without showing (its row is pointed at): a page not made yet starts loading. Kinds that
-    /// are ready at once ignore it.
+    /// Gets ready to be shown, without showing (its row is pointed at): a page not made yet starts loading, an unloaded one
+    /// does not. Kinds that are ready at once ignore it.
     func prepare()
     /// It let go of its memory while hidden and is made again when shown (a page, S-f): its icon is dimmed.
     var isUnloaded: Bool { get }
