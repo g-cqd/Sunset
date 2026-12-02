@@ -1,5 +1,6 @@
 import SunsetAppCore
 import SunsetConfig
+import SunsetCredentials
 import SunsetHost
 import SunsetMetrics
 import SunsetPrivate
@@ -115,9 +116,95 @@ extension TerminalScene {
         Color.clear.frame(width: configuration.sidebar.width + libraryWidth).frame(maxHeight: .infinity)
     }
 
+    /// The password entry currently shown in the narrow second sidebar depth (t461); nil when none or past the breakpoint.
+    var sidebarPasswordEntry: VaultEntry? {
+        guard AppPasswords.model.state == .unlocked,
+            let id = tabs.selectedPasswordID,
+            AppPasswords.usesSidebarColumn(in: tabs, configuration: configuration)
+        else { return nil }
+        return AppPasswords.model.entries.first { $0.id == id }
+    }
+
+    /// The narrow second sidebar depth hosting a selected password card beside the docked Passwords sidebar (t461).
+    @ViewBuilder var passwordSidebarColumn: some View {
+        if let entry = sidebarPasswordEntry {
+            PasswordSidebarColumn(tabs: tabs, configuration: configuration, entry: entry)
+                .padding(.top, configuration.sidebar.padding)
+                .transition(.move(edge: sidebarSide.moveEdge).combined(with: .opacity))
+        }
+    }
+
     /// How much wider the docked sidebar is while the Library is open: its rail.
     var libraryWidth: Double {
         LibrarySidebar.extraWidth(tabs, ShellSettings(configuration), floating: false)
+    }
+
+    /// The main layout stack: docked sidebar, optional second-depth password card column, panes, overlays, and tab bar.
+    var sceneContent: some View {
+        VStack(spacing: 0) {
+            sceneRow
+                .onGeometryChange(for: CGFloat.self, of: \.size.width) { width in
+                    tabs.windowWidth = Double(width)
+                    AppPasswords.reconcilePlacement(in: tabs, configuration: configuration)
+                }
+                .background(alignment: sidebarSide.alignment) {
+                    if configuration.sidebarDocked { dockedSidebar }
+                }
+                .overlay(alignment: sidebarSide.alignment) { resizeHandle }
+                .overlay(alignment: .top) { if floatsSidebar { dragHandle(height: configuration.window.dragStrip) } }
+                .overlay(alignment: sidebarSide.alignment) { floatingSidebar }
+                .overlay {
+                    if presentation.showsBuiltInBar, case .over(let hides) = BarPlacement(configuration.tabs.bar) {
+                        FloatingEdgeBar(
+                            atTop: configuration.tabs.bar.position == .top,
+                            hides: hides,
+                            typing: tabBarTyping
+                        ) { tabBar }
+                    }
+                }
+                .safeAreaInset(edge: configuration.tabs.bar.position == .top ? .top : .bottom, spacing: 0) {
+                    if presentation.showsBuiltInBar, BarPlacement(configuration.tabs.bar) == .toolbar { toolbarBar }
+                }
+                .overlay {
+                    PanePreviews(
+                        tabs: tabs,
+                        layout: configuration.layout,
+                        look: look,
+                        sidebarOnRight: configuration.sidebar.side == .right,
+                        kinds: ShellSettings(configuration).sidebar.previewKinds
+                    )
+                }
+        }
+    }
+
+    private var sceneRow: some View {
+        HStack(spacing: 0) {
+            if configuration.sidebarDocked, sidebarSide == .left {
+                sidebarSlot
+                passwordSidebarColumn
+            }
+            if tabs.showsHistory, sidebarSide == .right { historyPanel }
+            // Above the sidebar, whose blur bands reach under the panes so that they have no side.
+            terminal.zIndex(1)
+            if configuration.sidebarDocked, sidebarSide == .right {
+                passwordSidebarColumn
+                sidebarSlot
+            }
+            if tabs.showsHistory, sidebarSide == .left { historyPanel }
+        }
+    }
+
+    /// The built-in tab bar, over or beside the panes.
+    var tabBar: some View {
+        BuiltInTabBar(
+            tabs: tabs,
+            settings: ShellSettings(configuration).tabs.bar,
+            navigation: tabBarNavigation,
+            address: tabBarAddress,
+            capsules: addressInTabBar
+        )
+        .padding(.leading, noDecorations && configuration.tabs.bar.position == .top ? tabBarLightsClearance : 0)
+        .background { windowDragSurface }
     }
 
     /// The sidebar beside the terminal, on the side `sidebar.side` says: the margin is on the window's edge. Any empty area in it drags the window.

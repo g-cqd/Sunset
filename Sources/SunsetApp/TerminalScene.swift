@@ -48,9 +48,6 @@ struct TerminalScene: View {
     var noDecorations: Bool {
         configuration.window.decorations == .none
     }
-    private var barAtTop: Bool {
-        presentation.showsBuiltInBar && configuration.tabs.bar.position == .top
-    }
 
     /// The launch options win, then the configuration (the file, or the defaults).
     var font: FontSettings {
@@ -75,7 +72,7 @@ struct TerminalScene: View {
         return configuration.sidebarDocked ? Color(nsColor: look.opaqueColor) : .black
     }
     /// The window's look, tinted by the colour of the Space it shows.
-    private var look: WindowLook {
+    var look: WindowLook {
         WindowLook(configuration, light: config.isLight).tinted(by: tabs.space.space.tint(light: config.isLight))
     }
     var colors: DefaultColors {
@@ -87,130 +84,97 @@ struct TerminalScene: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                if configuration.sidebarDocked, sidebarSide == .left { sidebarSlot }
-                if tabs.showsHistory, sidebarSide == .right { historyPanel }
-                // Above the sidebar, whose blur bands reach under the panes so that they have no side.
-                terminal.zIndex(1)
-                if configuration.sidebarDocked, sidebarSide == .right { sidebarSlot }
-                if tabs.showsHistory, sidebarSide == .left { historyPanel }
-            }
-            // The docked sidebar is drawn under the row and the panes above it: its list ends' blur bands are not cut at its side,
-            // they go on under the panes.
-            .background(alignment: sidebarSide.alignment) {
-                if configuration.sidebarDocked { dockedSidebar }
-            }
-            .overlay(alignment: sidebarSide.alignment) { resizeHandle }
-            .overlay(alignment: .top) { if floatsSidebar { dragHandle(height: configuration.window.dragStrip) } }
-            .overlay(alignment: sidebarSide.alignment) { floatingSidebar }
-            // The built-in bar floats over the page at its edge, which keeps the whole height; or, shown always on a toolbar,
-            // it takes a band of its own and the page starts past it.
-            .overlay {
-                if presentation.showsBuiltInBar, case .over(let hides) = BarPlacement(configuration.tabs.bar) {
-                    FloatingEdgeBar(atTop: configuration.tabs.bar.position == .top, hides: hides, typing: tabBarTyping)
-                    {
-                        tabBar
-                    }
+        sceneContent
+            .overlay(alignment: .bottom) { PendingKeysHint() }
+            .background(rootColor)
+            .environment(\.webAddressRow, addressPlace == .pane)
+            // Docked, the sidebar asks the pages' questions under its field.
+            .environment(\.permissionsInSidebar, configuration.sidebarDocked)
+            .environment(\.addressTyping, addressTyping)
+            .modifier(
+                WindowDialogs(tabs: tabs, layout: configuration.layout) { card in AnyView(windowAddressBar(card: card))
                 }
-            }
-            .safeAreaInset(edge: configuration.tabs.bar.position == .top ? .top : .bottom, spacing: 0) {
-                if presentation.showsBuiltInBar, BarPlacement(configuration.tabs.bar) == .toolbar { toolbarBar }
-            }
-            .overlay {
-                PanePreviews(
-                    tabs: tabs,
-                    layout: configuration.layout,
-                    look: look,
-                    sidebarOnRight: configuration.sidebar.side == .right,
-                    kinds: ShellSettings(configuration).sidebar.previewKinds
-                )
-            }
-        }
-        .overlay(alignment: .bottom) { PendingKeysHint() }
-        .background(rootColor)
-        .environment(\.webAddressRow, addressPlace == .pane)
-        // Docked, the sidebar asks the pages' questions under its field.
-        .environment(\.permissionsInSidebar, configuration.sidebarDocked)
-        .environment(\.addressTyping, addressTyping)
-        .modifier(
-            WindowDialogs(tabs: tabs, layout: configuration.layout) { card in AnyView(windowAddressBar(card: card)) }
-        )
-        // Outside the dialogs, so that the command bar and the sheets draw their surfaces the window's way too.
-        .environment(\.surfaceStyle, SurfaceStyle(configuration))
-        .onChange(of: SurfaceStyle(configuration), initial: true) { SunsetAlerts.apply() }
-        .environment(\.monospacedDetail, configuration.tabs.bar.monospacedDirectory)
-        .environment(\.savedPicture, savedPicture)
-        .environment(\.barBlur, configuredBarBlur)
-        .environment(\.fadesEnds, configuration.appearance.ends == .fade)
-        .environment(\.siteTint, configuration.tabs.siteColor.tintMode)
-        .accent(
-            configuration.appearance.accent.rawValue,
-            tint: configuration.appearance.tintColor,
-            site: Design.Accent.site(theme: focusedPage?.themeColor, icon: focusedPage?.iconColor)
-        )
-        .animation(configuration.layout.smooth, value: tabs.bar != nil)
-        .animation(configuration.layout.smooth, value: tabs.showsHistory)
-        .animation(configuration.layout.smooth, value: tabs.sections)
-        .ignoresSafeArea(edges: noDecorations ? .top : [])
-        .background(
-            WindowChrome(
-                settings: configuration.window,
-                look: look,
-                presentation: presentation,
-                lights: lights,
-                attached: { attach($0) },
-                obscuredTop: { obscured = $0 }
             )
-        )
-        .preferredColorScheme(configuration.appearance.scheme.colorScheme)
-        .environment(\.barTint, BarTint(rawValue: configuration.appearance.barTint.rawValue) ?? .scheme)
-        .background(WindowTitle(tabs: tabs))
-        .modifier(FocusedPanes(tabs: tabs))
-        .task { start() }
-        .animation(configuration.layout.smooth, value: configuration.sidebar.autoHide)
-        .animation(configuration.layout.smooth, value: configuration.sidebar.padding)
-        .onChange(of: configuration.sidebarDocked) { _, docked in
-            forEachModel { $0.holdResize(for: .milliseconds(350)) }
-            floatingShown = !docked
-            opensAtOnce = !docked
-        }
-        .onChange(of: font) { _, newFont in forEachModel { $0.apply(font: newFont) } }
-        .onChange(of: terminalSettings) { _, _ in forEachModel(configure) }
-        // A kept entry shown again takes what changed while it was not on screen (t459: it kept the colours of before).
-        .onChange(of: tabs.shownEntry?.id) { _, _ in
-            forEachModel(configure)
-            forEachModel { $0.apply(font: font) }
-        }
-        .onChange(of: configuration.tabs.confirmClose, initial: true) { _, confirm in tabs.confirmClose = confirm }
-        .onChange(of: configuration.sidebar, initial: true) { _, sidebar in
-            tabs.showOpenInCollapsedFolders = sidebar.showOpenInCollapsedFolders
-        }
-        // A scope of the app turned off, or on: what is open of it closes, in every window.
-        .onChange(of: configuration.features, initial: true) { _, _ in AppScopes.enforce() }
-        .onChange(of: configuration.tabs.closeWindowWithLastTab, initial: true) { _, closes in
-            tabs.closesWithLastTab = closes
-        }
-        .onChange(of: configuration.tabs.closeGoesBack, initial: true) { _, back in tabs.closeGoesBack = back }
-        .onChange(of: configuration.tabs.closeWithLastWindow, initial: true) { _, closes in
-            AppSpaces.all.keepTabs(!closes)
-        }
-        .onChange(of: configuration.documents, initial: true) { _, documents in AppDocuments.apply(documents) }
-        .modifier(PagesFollowSettings(tabs: tabs, web: configuration.web))
-        .modifier(StopsWithWindow(window: window, tabs: tabs))
-        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didEnterFullScreenNotification)) { note in
-            if note.object as? NSWindow === window { fullScreen = true }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didExitFullScreenNotification)) { note in
-            if note.object as? NSWindow === window { fullScreen = false }
-        }
-        .modifier(StorageProblemsBanner())
+            // Outside the dialogs, so that the command bar and the sheets draw their surfaces the window's way too.
+            .environment(\.surfaceStyle, SurfaceStyle(configuration))
+            .onChange(of: SurfaceStyle(configuration), initial: true) { SunsetAlerts.apply() }
+            .environment(\.monospacedDetail, configuration.tabs.bar.monospacedDirectory)
+            .environment(\.savedPicture, savedPicture)
+            .environment(\.barBlur, configuredBarBlur)
+            .environment(\.fadesEnds, configuration.appearance.ends == .fade)
+            .environment(\.siteTint, configuration.tabs.siteColor.tintMode)
+            .accent(
+                configuration.appearance.accent.rawValue,
+                tint: configuration.appearance.tintColor,
+                site: Design.Accent.site(theme: focusedPage?.themeColor, icon: focusedPage?.iconColor)
+            )
+            .animation(configuration.layout.smooth, value: tabs.bar != nil)
+            .animation(configuration.layout.smooth, value: tabs.showsHistory)
+            .animation(configuration.layout.smooth, value: tabs.sections)
+            .animation(configuration.layout.smooth, value: tabs.selectedPasswordID)
+            .onChange(of: tabs.sections) { _, _ in
+                AppPasswords.reconcilePlacement(in: tabs, configuration: configuration)
+            }
+            .ignoresSafeArea(edges: noDecorations ? .top : [])
+            .background(
+                WindowChrome(
+                    settings: configuration.window,
+                    look: look,
+                    presentation: presentation,
+                    lights: lights,
+                    attached: { attach($0) },
+                    obscuredTop: { obscured = $0 }
+                )
+            )
+            .preferredColorScheme(configuration.appearance.scheme.colorScheme)
+            .environment(\.barTint, BarTint(rawValue: configuration.appearance.barTint.rawValue) ?? .scheme)
+            .background(WindowTitle(tabs: tabs))
+            .modifier(FocusedPanes(tabs: tabs))
+            .task { start() }
+            .animation(configuration.layout.smooth, value: configuration.sidebar.autoHide)
+            .animation(configuration.layout.smooth, value: configuration.sidebar.padding)
+            .onChange(of: configuration.sidebarDocked) { _, docked in
+                forEachModel { $0.holdResize(for: .milliseconds(350)) }
+                floatingShown = !docked
+                opensAtOnce = !docked
+                AppPasswords.reconcilePlacement(in: tabs, configuration: configuration)
+            }
+            .onChange(of: font) { _, newFont in forEachModel { $0.apply(font: newFont) } }
+            .onChange(of: terminalSettings) { _, _ in forEachModel(configure) }
+            // A kept entry shown again takes what changed while it was not on screen (t459: it kept the colours of before).
+            .onChange(of: tabs.shownEntry?.id) { _, _ in
+                forEachModel(configure)
+                forEachModel { $0.apply(font: font) }
+            }
+            .onChange(of: configuration.tabs.confirmClose, initial: true) { _, confirm in tabs.confirmClose = confirm }
+            .onChange(of: configuration.sidebar, initial: true) { _, sidebar in
+                tabs.showOpenInCollapsedFolders = sidebar.showOpenInCollapsedFolders
+            }
+            // A scope of the app turned off, or on: what is open of it closes, in every window.
+            .onChange(of: configuration.features, initial: true) { _, _ in AppScopes.enforce() }
+            .onChange(of: configuration.tabs.closeWindowWithLastTab, initial: true) { _, closes in
+                tabs.closesWithLastTab = closes
+            }
+            .onChange(of: configuration.tabs.closeGoesBack, initial: true) { _, back in tabs.closeGoesBack = back }
+            .onChange(of: configuration.tabs.closeWithLastWindow, initial: true) { _, closes in
+                AppSpaces.all.keepTabs(!closes)
+            }
+            .onChange(of: configuration.documents, initial: true) { _, documents in AppDocuments.apply(documents) }
+            .modifier(PagesFollowSettings(tabs: tabs, web: configuration.web))
+            .modifier(StopsWithWindow(window: window, tabs: tabs))
+            .onReceive(NotificationCenter.default.publisher(for: NSWindow.didEnterFullScreenNotification)) { note in
+                if note.object as? NSWindow === window { fullScreen = true }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: NSWindow.didExitFullScreenNotification)) { note in
+                if note.object as? NSWindow === window { fullScreen = false }
+            }
+            .modifier(StorageProblemsBanner())
     }
 
     // MARK: Parts
 
     /// The panes of what is shown; with nothing shown, the pane area's hint while the window stays for its Favorites, and nothing while it goes.
-    @ViewBuilder private var terminal: some View {
+    @ViewBuilder var terminal: some View {
         // A window on one of the app's Spaces stays when the Space is empty: it says so, and lists nothing.
         if tabs.selectedContent != nil || !tabs.favorites.isEmpty || !tabs.workspace.isEmpty || tabs.spaces != nil {
             PaneArea(
@@ -231,17 +195,5 @@ struct TerminalScene: View {
         } else {
             Color.clear
         }
-    }
-
-    var tabBar: some View {
-        BuiltInTabBar(
-            tabs: tabs,
-            settings: ShellSettings(configuration).tabs.bar,
-            navigation: tabBarNavigation,
-            address: tabBarAddress,
-            capsules: addressInTabBar
-        )
-        .padding(.leading, noDecorations && barAtTop ? tabBarLightsClearance : 0)
-        .background { windowDragSurface }
     }
 }

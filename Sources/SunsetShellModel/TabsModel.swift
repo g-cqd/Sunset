@@ -127,6 +127,12 @@ package final class TabsModel {
     /// The panel opposite the tabs is shown (Cmd-Y); which section each sidebar is on.
     package var showsHistory = false
     package var sections = SidebarSections()
+    /// The password entry open in the narrow second sidebar column beside the Passwords list (t461); nil when none.
+    package var selectedPasswordID: UUID?
+    /// Whether the password entry opened in the second sidebar column starts in editing mode (a newly created entry).
+    package var editsSelectedPassword = false
+    /// The current width of this window, tracked for layout breakpoints such as the password card column (t461).
+    package var windowWidth = 0.0
     @ObservationIgnored package let shelf = DocumentShelf()
     /// A private window: the group its pages share by default, and whether they do (the window's selector).
     package var privateGroup: UUID?

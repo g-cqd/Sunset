@@ -13,6 +13,8 @@ import UniformTypeIdentifiers
 /// puts it back. A required field left empty keeps it from being saved.
 struct PasswordEntryPage: View {
     let model: PasswordsModel
+    /// True when hosted inside the narrow second sidebar column (`PasswordSidebarColumn`, t461).
+    let compact: Bool
     @State private var draft: EntryDraft
     @State private var editing = false
     @State private var keeping: Task<Void, Never>?
@@ -21,8 +23,9 @@ struct PasswordEntryPage: View {
     /// Whether the window is the key one: the edits are kept when it is no longer (the focus went elsewhere).
     @Environment(\.appearsActive) private var appearsActive
 
-    init(entry: VaultEntry, model: PasswordsModel, editing: Bool = false) {
+    init(entry: VaultEntry, model: PasswordsModel, editing: Bool = false, compact: Bool = false) {
         self.model = model
+        self.compact = compact
         var draft = EntryDraft(entry)
         if editing { draft.beginEditing() }
         _draft = State(initialValue: draft)
@@ -65,7 +68,7 @@ struct PasswordEntryPage: View {
         }
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
-        .frame(maxWidth: Design.Size.settingsPage)
+        .frame(maxWidth: compact ? .infinity : Design.Size.settingsPage)
         .frame(maxWidth: .infinity)
         .animation(.smooth, value: editing)
         // Edits are kept as they are made (n138: a card filled in and left without Done was lost): a moment after the

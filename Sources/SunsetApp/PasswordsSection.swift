@@ -61,10 +61,13 @@ struct PasswordsSection: View {
         ForEach(found) { entry in
             PasswordEntryRow(
                 entry: entry,
-                isSelected: tabs.flatMap(AppPasswords.content(in:))?.selected == entry.id,
+                isSelected: tabs.flatMap(AppPasswords.selectedEntry(in:)) == entry.id,
                 layout: layout,
                 open: { if let tabs { AppPasswords.show(entry.id, in: tabs) } },
-                remove: { try? model.remove(entry.id) }
+                remove: {
+                    if tabs?.selectedPasswordID == entry.id { tabs?.selectedPasswordID = nil }
+                    try? model.remove(entry.id)
+                }
             )
         }
     }
