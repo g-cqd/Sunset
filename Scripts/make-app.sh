@@ -44,6 +44,11 @@ if [ -n "$ours" ]; then
     exit 1
 fi
 built="$derived/Build/Products/$scheme_configuration/Sunset.app"
+actual_build="$(plutil -extract CFBundleVersion raw "$built/Contents/Info.plist" 2>/dev/null || true)"
+if [ "$actual_build" != "$build" ]; then
+    echo "make-app: expected CFBundleVersion $build but $built has '${actual_build:-missing}' (stale bundle or wrong scheme)" >&2
+    exit 1
+fi
 # The signature must hold what the app holds: an incremental build was seen running the phase that removes the iOS shader
 # libraries after signing (2026-11-23, alpha.11: notarisation refused "the signature of the binary is invalid").
 if ! codesign --verify --deep --strict "$built" 2>/dev/null; then

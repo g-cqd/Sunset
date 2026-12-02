@@ -291,3 +291,12 @@ targets:
         Release:
           CODE_SIGN_ENTITLEMENTS: ""
           PROVISIONING_PROFILE_SPECIFIER: ""
+schemes:
+  Sunset:
+    build:
+      targets:
+        Sunset: all
+    run:
+      config: Debug
+    archive:
+      config: Release
