@@ -60,8 +60,12 @@ struct AppSidebar: View {
                 if chosen == .settings { AppSettings.show(in: tabs) } else { tabs.sections.show(library: chosen) }
             }
         }
-        // Over a background that lets the desktop show through, the ink that reads on what is behind (t439).
-        .inkFromBackdrop(!configuration.windowOpaque)
+        // Over a background that lets the desktop show through, the ink that reads on what is behind (t439), changing
+        // as smoothly as the rest of the sidebar (n157).
+        .inkFromBackdrop(
+            !configuration.windowOpaque && configuration.appearance.inkFromBackdrop,
+            animation: ShellSettings(configuration).layout.smooth
+        )
     }
 
     private func tabList(_ settings: ShellSettings) -> some View {

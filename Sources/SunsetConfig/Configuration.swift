@@ -85,6 +85,9 @@ public struct Configuration: Sendable, Equatable {
         public var contentFollows = true
         /// macOS's Reduce Transparency and Increase Contrast change Sunset's look too.
         public var followsAccessibility = true
+        /// Over a window that lets what is behind it show through, the sidebar's text turns dark or light with what is
+        /// behind it (t439); off, it keeps the scheme's.
+        public var inkFromBackdrop = true
         public var glass = Glass.regular
         /// `#rrggbb`; nil for no tint (macOS's look). One tint for the window and the sidebar.
         public var tintColor: [UInt8]?

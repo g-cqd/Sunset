@@ -54,6 +54,8 @@ App sections first, then one section for each feature scope, listed only while i
   light one the dark one until changed.
 - `appearance.followsAccessibility` (on): macOS's Reduce Transparency makes the window the window's own color and the
   terminal opaque; Increase Contrast makes the terminal's text black or white (`ShownConfiguration`).
+- `appearance.inkFromBackdrop` (on): through a window that is not opaque, the sidebar's text is dark or light with what
+  is behind the window (`BackdropInk`), the change eased over the layout's animation time; off, it keeps the scheme's.
 - With the app's scheme forced and `appearance.contentFollows` off, documents (and HTML documents) are drawn in the
   system's scheme, as pages are.
 

@@ -9,6 +9,8 @@ package import SwiftUI
 /// reading comes (or with no private API), the scheme it had.
 struct BackdropInk: ViewModifier {
     let enabled: Bool
+    /// How a change of ink is drawn: the text's colours move from one to the other (n157); nil, at once.
+    var animation: Animation?
     @Environment(\.colorScheme) private var inherited
 
     @State private var level: LumaLevel?
@@ -17,6 +19,7 @@ struct BackdropInk: ViewModifier {
         if enabled {
             content
                 .environment(\.colorScheme, scheme)
+                .animation(animation, value: level)
                 .background { BackdropLumaReader(level: $level).allowsHitTesting(false) }
         } else {
             content

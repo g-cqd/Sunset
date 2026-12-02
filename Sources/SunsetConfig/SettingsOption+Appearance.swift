@@ -8,6 +8,9 @@ extension SettingsOption {
     static let contentFollowsKey = "appearance.contentFollows"
     static let followsAccessibilityKey = "appearance.followsAccessibility"
     private static let accessibilityWords = "reduce transparency increase contrast accessibility opaque readable follow"
+    static let inkFromBackdropKey = "appearance.inkFromBackdrop"
+    private static let inkWords =
+        "ink text dark light backdrop behind desktop wallpaper contrast readable adaptive automatic sidebar"
 
     /// Sunset's scheme and its icon.
     static let appearance: [Self] =
@@ -46,6 +49,16 @@ extension SettingsOption {
             )
             .noted(
                 "Auto follows the time of day while Sunset runs; Finder and a Dock kept icon show Sunset's own when it is not running."
+            ),
+            toggle(
+                inkFromBackdropKey,
+                "Text over the desktop",
+                Self.inkWords,
+                \.appearance.inkFromBackdrop,
+                label: "Dark or light with what is behind the window"
+            )
+            .noted(
+                "Through a see-through window, the sidebar's text turns dark over a bright desktop and light over a dark one."
             )
         ]
 
