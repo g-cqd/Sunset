@@ -14,7 +14,7 @@ set (two seconds, the UI process's), so one that never settles does not hold the
 Measured (release, 300 requests, 10 runs, the same machine load): blocking 346 ms with this patch, 342 ms without.
 
 diff --git a/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm b/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm
-index e675ffaad..d17febcbd 100644
+index f742b1400..40d3c41c7 100644
 --- a/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm
 +++ b/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm
 @@ -307,17 +307,78 @@ static NSMutableDictionary *headersReceivedDetails(const ResourceLoadInfo& resou

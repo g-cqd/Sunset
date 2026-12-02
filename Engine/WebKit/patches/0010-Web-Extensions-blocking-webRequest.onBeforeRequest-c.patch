@@ -50,10 +50,10 @@ index 8a50b9ac5..49708b54e 100644
  
      bool linkPreconnectEarlyHintsEnabled;
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-index 94d5cfbba..86a64e75e 100644
+index bebdc8028..23a3d4261 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-@@ -551,6 +551,26 @@ void NetworkResourceLoader::continueStartNetworkLoad(ResourceRequest&& request,
+@@ -548,6 +548,26 @@ void NetworkResourceLoader::continueStartNetworkLoad(ResourceRequest&& request,
          return;
      }
  
@@ -81,10 +81,10 @@ index 94d5cfbba..86a64e75e 100644
          std::optional<IPC::FormDataReference> httpBody;
          if (RefPtr formData = request.httpBody()) {
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-index 354b93787..514168301 100644
+index 23d9f9445..458277637 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-@@ -392,6 +392,9 @@ private:
+@@ -393,6 +393,9 @@ private:
      std::unique_ptr<NetworkCache::Entry> m_cacheEntryForValidation;
      std::unique_ptr<NetworkCache::Entry> m_cacheEntryForMaxAgeCapValidation;
      bool m_isWaitingContinueWillSendRequestForCachedRedirect { false };
@@ -177,10 +177,10 @@ index d8075345b..14bc16b2a 100644
          return;
  
 diff --git a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
-index 8f45c8111..cb0016297 100644
+index 71c315b70..fd1036f1f 100644
 --- a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
 +++ b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
-@@ -1941,6 +1941,40 @@ void WebExtensionContext::resourceLoadDidSendRequest(WebPageProxyIdentifier page
+@@ -1940,6 +1940,40 @@ void WebExtensionContext::resourceLoadDidSendRequest(WebPageProxyIdentifier page
      });
  }
  
@@ -291,7 +291,7 @@ index 4ffa4b7a2..da09ae38e 100644
  }
  
 diff --git a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
-index 796dadbc0..684bf6a7b 100644
+index 0421a60e9..c72fd553f 100644
 --- a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
 +++ b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
 @@ -182,6 +182,45 @@ struct WebExtensionMessageTargetParameters;
@@ -391,10 +391,10 @@ index 47c00c580..0d4790193 100644
      WebPageProxySet m_pages;
      WebProcessPoolSet m_processPools;
 diff --git a/Source/WebKit/UIProcess/Network/NetworkProcessProxy.cpp b/Source/WebKit/UIProcess/Network/NetworkProcessProxy.cpp
-index 983c2d0c2..dbef13701 100644
+index eceab9306..815ed3468 100644
 --- a/Source/WebKit/UIProcess/Network/NetworkProcessProxy.cpp
 +++ b/Source/WebKit/UIProcess/Network/NetworkProcessProxy.cpp
-@@ -741,6 +741,17 @@ void NetworkProcessProxy::logDiagnosticMessageWithValue(WebPageProxyIdentifier p
+@@ -744,6 +744,17 @@ void NetworkProcessProxy::logDiagnosticMessageWithValue(WebPageProxyIdentifier p
          page->logDiagnosticMessageWithValue(message, description, value, significantFigures, shouldSample);
  }
  
@@ -437,10 +437,10 @@ index b84b85dc8..5fb2fd5b9 100644
      ResourceLoadDidReceiveChallenge(WebKit::WebPageProxyIdentifier pageIdentifier, struct WebKit::ResourceLoadInfo resourceLoadInfo, WebCore::AuthenticationChallenge challenge)
      ResourceLoadDidReceiveResponse(WebKit::WebPageProxyIdentifier pageIdentifier, struct WebKit::ResourceLoadInfo resourceLoadInfo, WebCore::ResourceResponse response)
 diff --git a/Source/WebKit/UIProcess/WebPageProxy.cpp b/Source/WebKit/UIProcess/WebPageProxy.cpp
-index 3caedd6ec..759963724 100644
+index b9f82109a..08ac91d67 100644
 --- a/Source/WebKit/UIProcess/WebPageProxy.cpp
 +++ b/Source/WebKit/UIProcess/WebPageProxy.cpp
-@@ -14978,6 +14978,20 @@ static bool isParentFrameMainFrame(const ResourceLoadInfo& loadInfo, WebFramePro
+@@ -15007,6 +15007,20 @@ static bool isParentFrameMainFrame(const ResourceLoadInfo& loadInfo, WebFramePro
  }
  #endif
  
@@ -462,7 +462,7 @@ index 3caedd6ec..759963724 100644
  {
  #if ENABLE(WK_WEB_EXTENSIONS) && PLATFORM(COCOA)
 diff --git a/Source/WebKit/UIProcess/WebPageProxy.h b/Source/WebKit/UIProcess/WebPageProxy.h
-index 9d477b98d..27b1bfdb4 100644
+index 18a3cb8eb..3e49aa758 100644
 --- a/Source/WebKit/UIProcess/WebPageProxy.h
 +++ b/Source/WebKit/UIProcess/WebPageProxy.h
 @@ -942,6 +942,7 @@ public:
@@ -474,7 +474,7 @@ index 9d477b98d..27b1bfdb4 100644
      void resourceLoadDidReceiveChallenge(ResourceLoadInfo&&, WebCore::AuthenticationChallenge&&);
      void resourceLoadDidReceiveResponse(ResourceLoadInfo&&, WebCore::ResourceResponse&&);
 diff --git a/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm b/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm
-index 39459c795..80451ec1b 100644
+index 8f9586b45..6ba0ada08 100644
 --- a/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm
 +++ b/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm
 @@ -33,6 +33,7 @@
@@ -650,10 +650,10 @@ index 0fcc609ad..5b967ecb4 100644
      ResourceLoadDidBlockBeforeRequest(WebKit::WebExtensionTabIdentifier tabIdentifier, WebKit::WebExtensionWindowIdentifier windowIdentifier, struct WebKit::ResourceLoadInfo resourceLoadInfo)
      ResourceLoadDidPerformHTTPRedirection(WebKit::WebExtensionTabIdentifier tabIdentifier, WebKit::WebExtensionWindowIdentifier windowIdentifier, WebCore::ResourceResponse response, struct WebKit::ResourceLoadInfo resourceLoadInfo, WebCore::ResourceRequest newRequest)
 diff --git a/Source/WebKit/WebProcess/Extensions/WebExtensionControllerProxy.cpp b/Source/WebKit/WebProcess/Extensions/WebExtensionControllerProxy.cpp
-index 99d432b50..da700bc09 100644
+index 58cdfc7e1..0962256da 100644
 --- a/Source/WebKit/WebProcess/Extensions/WebExtensionControllerProxy.cpp
 +++ b/Source/WebKit/WebProcess/Extensions/WebExtensionControllerProxy.cpp
-@@ -149,6 +149,15 @@ RefPtr<WebExtensionContextProxy> WebExtensionControllerProxy::extensionContext(W
+@@ -164,6 +164,15 @@ RefPtr<WebExtensionContextProxy> WebExtensionControllerProxy::extensionContext(W
      return extensionContext(frame.url());
  }
  
@@ -666,9 +666,9 @@ index 99d432b50..da700bc09 100644
 +    return false;
 +}
 +
- } // namespace WebKit
- 
- #endif // ENABLE(WK_WEB_EXTENSIONS)
+ void WebExtensionControllerProxy::globalObjectIsAvailableForFrame(WebPage& page, WebFrame& frame, DOMWrapperWorld& world)
+ {
+     RefPtr extension = extensionContext(frame, world);
 diff --git a/Source/WebKit/WebProcess/Extensions/WebExtensionControllerProxy.h b/Source/WebKit/WebProcess/Extensions/WebExtensionControllerProxy.h
 index edb19e7d8..f9fb2351b 100644
 --- a/Source/WebKit/WebProcess/Extensions/WebExtensionControllerProxy.h

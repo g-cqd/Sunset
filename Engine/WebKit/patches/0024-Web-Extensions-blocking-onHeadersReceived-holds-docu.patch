@@ -41,10 +41,10 @@ index 49708b54e..07ca6c4e5 100644
  
      bool linkPreconnectEarlyHintsEnabled;
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-index c0d78e268..c30525a44 100644
+index b79d51287..36465ae19 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-@@ -760,7 +760,7 @@ ResourceLoadInfo NetworkResourceLoader::resourceLoadInfo()
+@@ -757,7 +757,7 @@ ResourceLoadInfo NetworkResourceLoader::resourceLoadInfo()
          return ResourceLoadInfo::Type::Other;
      };
  
@@ -53,7 +53,7 @@ index c0d78e268..c30525a44 100644
          m_resourceLoadID,
          m_parameters.webFrameID,
          m_parameters.parentFrameID,
-@@ -771,6 +771,10 @@ ResourceLoadInfo NetworkResourceLoader::resourceLoadInfo()
+@@ -768,6 +768,10 @@ ResourceLoadInfo NetworkResourceLoader::resourceLoadInfo()
          loadedFromCache(m_response),
          resourceType(originalRequest().requester(), m_parameters.options.destination)
      };
@@ -64,7 +64,7 @@ index c0d78e268..c30525a44 100644
  }
  
  void NetworkResourceLoader::cleanup(LoadResult result)
-@@ -1470,15 +1474,18 @@ void NetworkResourceLoader::startPreconnectTaskIgnoringContentRuleLists(NetworkL
+@@ -1467,15 +1471,18 @@ void NetworkResourceLoader::startPreconnectTaskIgnoringContentRuleLists(NetworkL
  }
  
  #if ENABLE(WK_WEB_EXTENSIONS)
@@ -88,7 +88,7 @@ index c0d78e268..c30525a44 100644
          return false;
      if (m_cacheEntryForValidation && receivedResponse.httpStatusCode() == httpStatus304NotModified)
          return false;
-@@ -1506,6 +1513,7 @@ bool NetworkResourceLoader::askWebRequestListenersAboutResponse(ResourceResponse
+@@ -1503,6 +1510,7 @@ bool NetworkResourceLoader::askWebRequestListenersAboutResponse(ResourceResponse
              response.setHTTPHeaderFields(WTF::move(*responseHeaders));
  
          protectedThis->m_webRequestListenersAnsweredResponse = true;
@@ -96,7 +96,7 @@ index c0d78e268..c30525a44 100644
          protectedThis->didReceiveResponse(WTF::move(response), privateRelayed, WTF::move(completionHandler));
      }, 0);
      return true;
-@@ -1517,7 +1525,7 @@ bool NetworkResourceLoader::askWebRequestListenersAboutCacheEntry(std::unique_pt
+@@ -1514,7 +1522,7 @@ bool NetworkResourceLoader::askWebRequestListenersAboutCacheEntry(std::unique_pt
  {
      if (std::exchange(m_webRequestListenersAnsweredResponse, false))
          return false;
@@ -105,7 +105,7 @@ index c0d78e268..c30525a44 100644
          return false;
  
      // A message holds references to its arguments, and is encoded after the reply handler has taken the entry.
-@@ -1541,6 +1549,7 @@ bool NetworkResourceLoader::askWebRequestListenersAboutCacheEntry(std::unique_pt
+@@ -1538,6 +1546,7 @@ bool NetworkResourceLoader::askWebRequestListenersAboutCacheEntry(std::unique_pt
          }
  
          protectedThis->m_webRequestListenersAnsweredResponse = true;
@@ -114,10 +114,10 @@ index c0d78e268..c30525a44 100644
      }, 0);
      return true;
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-index 7cce2228d..3c7985fa8 100644
+index 6c2640ea4..13514a140 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-@@ -402,6 +402,7 @@ private:
+@@ -403,6 +403,7 @@ private:
      bool m_didAskWebRequestListeners { false };
      bool m_webRequestListenersAnsweredResponse { false };
      bool m_webRequestListenersChangedResponseHeaders { false };
@@ -174,10 +174,10 @@ index 890f42a66..26efa2282 100644
 +    bool blockingListenersWereAskedAboutResponse;
  };
 diff --git a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
-index e6cbae013..0bdd61e83 100644
+index ca5cbd919..cef07d942 100644
 --- a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
 +++ b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
-@@ -1944,15 +1944,20 @@ void WebExtensionContext::resourceLoadDidSendRequest(WebPageProxyIdentifier page
+@@ -1943,15 +1943,20 @@ void WebExtensionContext::resourceLoadDidSendRequest(WebPageProxyIdentifier page
  
  bool WebExtensionContext::hasBlockingWebRequestListeners() const
  {
@@ -230,7 +230,7 @@ index da09ae38e..4696ba97c 100644
  }
  
 diff --git a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
-index 857bc2e24..70ebc4fbd 100644
+index c9786430e..805d82cf2 100644
 --- a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
 +++ b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
 @@ -638,6 +638,7 @@ public:
@@ -242,7 +242,7 @@ index 857bc2e24..70ebc4fbd 100644
      void blockingWebRequestListenersChanged();
      void resourceLoadDidPerformHTTPRedirection(WebPageProxyIdentifier, const ResourceLoadInfo&, const WebCore::ResourceResponse&, const WebCore::ResourceRequest&);
 diff --git a/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm b/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm
-index b649a2e00..a3a08a7dd 100644
+index 249acbee6..4c1e968bb 100644
 --- a/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm
 +++ b/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm
 @@ -33,9 +33,12 @@
@@ -379,10 +379,10 @@ index bf8d0311c..f1f8d6d36 100644
      ResourceLoadDidReceiveResponseHeaders(WebKit::WebExtensionTabIdentifier tabIdentifier, WebKit::WebExtensionWindowIdentifier windowIdentifier, WebCore::ResourceResponse response, struct WebKit::ResourceLoadInfo resourceLoadInfo) -> (bool cancel, std::optional<WebCore::HTTPHeaderMap> responseHeaders)
      ResourceLoadDidSendRequest(WebKit::WebExtensionTabIdentifier tabIdentifier, WebKit::WebExtensionWindowIdentifier windowIdentifier, WebCore::ResourceRequest request, struct WebKit::ResourceLoadInfo resourceLoadInfo, std::optional<IPC::FormDataReference> formData)
 diff --git a/Source/WebKit/WebProcess/Extensions/WebExtensionControllerProxy.cpp b/Source/WebKit/WebProcess/Extensions/WebExtensionControllerProxy.cpp
-index da700bc09..cdabf311c 100644
+index 0962256da..8012aa226 100644
 --- a/Source/WebKit/WebProcess/Extensions/WebExtensionControllerProxy.cpp
 +++ b/Source/WebKit/WebProcess/Extensions/WebExtensionControllerProxy.cpp
-@@ -158,6 +158,15 @@ bool WebExtensionControllerProxy::hasBlockingWebRequestListeners() const
+@@ -173,6 +173,15 @@ bool WebExtensionControllerProxy::hasBlockingWebRequestListeners() const
      return false;
  }
  
@@ -395,9 +395,9 @@ index da700bc09..cdabf311c 100644
 +    return false;
 +}
 +
- } // namespace WebKit
- 
- #endif // ENABLE(WK_WEB_EXTENSIONS)
+ void WebExtensionControllerProxy::globalObjectIsAvailableForFrame(WebPage& page, WebFrame& frame, DOMWrapperWorld& world)
+ {
+     RefPtr extension = extensionContext(frame, world);
 diff --git a/Source/WebKit/WebProcess/Extensions/WebExtensionControllerProxy.h b/Source/WebKit/WebProcess/Extensions/WebExtensionControllerProxy.h
 index f9fb2351b..c89af817c 100644
 --- a/Source/WebKit/WebProcess/Extensions/WebExtensionControllerProxy.h

@@ -19,10 +19,10 @@ Measured (release, 10 runs, against the base): 200 000 reads of browser.runtime 
 188.4 MB against 188.5.
 
 diff --git a/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.cpp b/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.cpp
-index 5f45d1a57..1239974ed 100644
+index f48321695..88426a277 100644
 --- a/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.cpp
 +++ b/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.cpp
-@@ -39,6 +39,7 @@
+@@ -40,6 +40,7 @@
  #include <JavaScriptCore/JSClassRef.h>
  #include <JavaScriptCore/JSLock.h>
  #include <JavaScriptCore/JSObjectRef.h>
@@ -30,7 +30,7 @@ index 5f45d1a57..1239974ed 100644
  #include <JavaScriptCore/JSStringRefCPP.h>
  #include <JavaScriptCore/JSWeakObjectMapRefPrivate.h>
  #include <WebCore/JSDOMExceptionHandling.h>
-@@ -533,6 +534,23 @@ static inline JSValueRef getCachedWrapper(JSContextRef context, JSWeakObjectMapR
+@@ -548,6 +549,23 @@ static inline JSValueRef getCachedWrapper(JSContextRef context, JSWeakObjectMapR
      return nullptr;
  }
  
@@ -55,7 +55,7 @@ index 5f45d1a57..1239974ed 100644
  {
      ASSERT(context);
 diff --git a/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.h b/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.h
-index b5be9cbc6..68425189f 100644
+index cd071fe49..8db831324 100644
 --- a/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.h
 +++ b/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.h
 @@ -59,10 +59,15 @@ class WebExtensionCallbackHandler;

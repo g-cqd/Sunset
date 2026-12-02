@@ -11,7 +11,7 @@ prefix that takes the place of com.apple.WebKit in the name looked up; the servi
 and its sandbox profile is the one of the name its Info.plist says.
 
 diff --git a/Source/WebKit/Shared/mac/AuxiliaryProcessMac.mm b/Source/WebKit/Shared/mac/AuxiliaryProcessMac.mm
-index 3212a908f..c3592a4e8 100644
+index 51c366359..096e3e326 100644
 --- a/Source/WebKit/Shared/mac/AuxiliaryProcessMac.mm
 +++ b/Source/WebKit/Shared/mac/AuxiliaryProcessMac.mm
 @@ -506,11 +506,22 @@ static inline const NSBundle *webKit2BundleSingleton()

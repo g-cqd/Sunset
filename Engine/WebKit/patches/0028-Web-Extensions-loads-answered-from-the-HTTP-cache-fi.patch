@@ -10,10 +10,10 @@ does, fromCache true, as in Chrome; no request-header events, since no
 request was sent. onCompleted for a cache hit now says fromCache too.
 
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-index c30525a44..6dcbcf163 100644
+index 36465ae19..bc1684d78 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-@@ -2808,6 +2808,19 @@ void NetworkResourceLoader::continueDidRetrieveCacheEntryAfterLocalNetworkAccess
+@@ -2807,6 +2807,19 @@ void NetworkResourceLoader::continueDidRetrieveCacheEntryAfterLocalNetworkAccess
          return;
      }
  
@@ -33,7 +33,7 @@ index c30525a44..6dcbcf163 100644
      bool needsContinueDidReceiveResponseMessage = isMainResource();
      LOADER_RELEASE_LOG("didRetrieveCacheEntry: Sending WebResourceLoader::DidReceiveResponse IPC (needsContinueDidReceiveResponseMessage=%d)", needsContinueDidReceiveResponseMessage);
      setIsFromPrevalentDomainIfNeeded(response);
-@@ -2839,8 +2852,12 @@ void NetworkResourceLoader::sendResultForCacheEntry(std::unique_ptr<NetworkCache
+@@ -2838,8 +2851,12 @@ void NetworkResourceLoader::sendResultForCacheEntry(std::unique_ptr<NetworkCache
          metrics.responseBodyDecodedSize = 0;
          send(Messages::WebResourceLoader::DidFinishResourceLoad(WTF::move(metrics)));
  
@@ -49,7 +49,7 @@ index c30525a44..6dcbcf163 100644
  
      LOADER_RELEASE_LOG("sendResultForCacheEntry:");
 diff --git a/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm b/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm
-index bf04ba5b3..1659ae270 100644
+index 8e05f1aa1..2b3057836 100644
 --- a/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm
 +++ b/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm
 @@ -553,6 +553,10 @@ void WebExtensionContextProxy::resourceLoadDidSendRequest(WebExtensionTabIdentif

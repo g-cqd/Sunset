@@ -46,7 +46,7 @@ index 662718096..79c8cab23 100644
      WebNavigationOnErrorOccurred,
      WebRequestOnAuthRequired,
 diff --git a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
-index f7be1b527..8f45c8111 100644
+index 9e915bef0..71c315b70 100644
 --- a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
 +++ b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
 @@ -61,6 +61,7 @@
@@ -107,7 +107,7 @@ index f7be1b527..8f45c8111 100644
  
  void WebExtensionContext::didCloseTab(WebExtensionTab& tab, WindowIsClosing windowIsClosing, SuppressEvents suppressEvents)
 diff --git a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
-index 5e0087996..796dadbc0 100644
+index a093a2921..0421a60e9 100644
 --- a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
 +++ b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
 @@ -555,6 +555,7 @@ public:
@@ -119,7 +119,7 @@ index 5e0087996..796dadbc0 100644
      void didFinishLoadForFrame(WebPageProxyIdentifier, const WebExtensionFrameParameters&, WallTime);
      void didFailLoadForFrame(WebPageProxyIdentifier, const WebExtensionFrameParameters&, WallTime);
 diff --git a/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebNavigationCocoa.mm b/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebNavigationCocoa.mm
-index c944361b3..93bd8556d 100644
+index bea8dd005..65cf4a323 100644
 --- a/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebNavigationCocoa.mm
 +++ b/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebNavigationCocoa.mm
 @@ -47,6 +47,8 @@ static NSString *documentIdKey = @"documentId";
@@ -167,14 +167,14 @@ index c944361b3..93bd8556d 100644
  {
      ASSERT(frameParameters.url);
 diff --git a/Source/WebKit/WebProcess/Extensions/API/WebExtensionAPIWebNavigation.h b/Source/WebKit/WebProcess/Extensions/API/WebExtensionAPIWebNavigation.h
-index 62f36e4a0..c95b5afc6 100644
+index 3d52f3add..59ed1c13a 100644
 --- a/Source/WebKit/WebProcess/Extensions/API/WebExtensionAPIWebNavigation.h
 +++ b/Source/WebKit/WebProcess/Extensions/API/WebExtensionAPIWebNavigation.h
 @@ -45,6 +45,7 @@ public:
-     WebExtensionAPIWebNavigationEvent& onDOMContentLoaded();
-     WebExtensionAPIWebNavigationEvent& onCompleted();
-     WebExtensionAPIWebNavigationEvent& onErrorOccurred();
-+    WebExtensionAPIWebNavigationEvent& onCreatedNavigationTarget();
+     WebExtensionAPIWebNavigationEvent& onDOMContentLoaded() LIFETIME_BOUND;
+     WebExtensionAPIWebNavigationEvent& onCompleted() LIFETIME_BOUND;
+     WebExtensionAPIWebNavigationEvent& onErrorOccurred() LIFETIME_BOUND;
++    WebExtensionAPIWebNavigationEvent& onCreatedNavigationTarget() LIFETIME_BOUND;
  
      void getAllFrames(NSDictionary *details, Ref<WebExtensionCallbackHandler>&&, NSString **outExceptionString);
      void getFrame(NSDictionary *details, Ref<WebExtensionCallbackHandler>&&, NSString **outExceptionString);

@@ -11,10 +11,10 @@ one). At most 20 calls in 10 minutes; past that a call does nothing.
 Needs the webRequest permission.
 
 diff --git a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
-index 0bdd61e83..6b9177a35 100644
+index cef07d942..9b0292bc1 100644
 --- a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
 +++ b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
-@@ -1942,6 +1942,36 @@ void WebExtensionContext::resourceLoadDidSendRequest(WebPageProxyIdentifier page
+@@ -1941,6 +1941,36 @@ void WebExtensionContext::resourceLoadDidSendRequest(WebPageProxyIdentifier page
      });
  }
  
@@ -52,7 +52,7 @@ index 0bdd61e83..6b9177a35 100644
  {
      return m_eventListenerFrames.contains({ WebExtensionEventListenerType::WebRequestOnBeforeRequestBlocking, WebExtensionContentWorldType::Main });
 diff --git a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
-index 70ebc4fbd..a7cf9ff93 100644
+index 805d82cf2..4869ba756 100644
 --- a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
 +++ b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
 @@ -1235,6 +1235,10 @@ private:
@@ -75,7 +75,7 @@ index 70ebc4fbd..a7cf9ff93 100644
      Deque<TestMessage> m_testStartedQueue;
      Deque<TestMessage> m_testFinishedQueue;
 diff --git a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.messages.in b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.messages.in
-index 35301be9d..018042d3d 100644
+index ccc53ee90..d65041bfe 100644
 --- a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.messages.in
 +++ b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.messages.in
 @@ -212,6 +212,8 @@ messages -> WebExtensionContext {
@@ -88,7 +88,7 @@ index 35301be9d..018042d3d 100644
  
      // Windows APIs
 diff --git a/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm b/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm
-index a3a08a7dd..bf04ba5b3 100644
+index 4c1e968bb..8e05f1aa1 100644
 --- a/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm
 +++ b/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm
 @@ -72,6 +72,15 @@ SUPPRESS_NODELETE NSDictionary *WebExtensionAPIWebRequest::resourceType()
@@ -104,11 +104,11 @@ index a3a08a7dd..bf04ba5b3 100644
 +    }, extensionContext().identifier());
 +}
 +
- WebExtensionAPIWebRequestEvent& WebExtensionAPIWebRequest::onBeforeRequest()
+ WebExtensionAPIWebRequestEvent& WebExtensionAPIWebRequest::onBeforeRequest() LIFETIME_BOUND
  {
      // Documentation: https://developer.mozilla.org/docs/Mozilla/Add-ons/WebExtensions/API/webRequest/onBeforeRequest
 diff --git a/Source/WebKit/WebProcess/Extensions/API/WebExtensionAPIWebRequest.h b/Source/WebKit/WebProcess/Extensions/API/WebExtensionAPIWebRequest.h
-index 445519c19..f8b3efb0f 100644
+index ee01be2ba..c5319c2c2 100644
 --- a/Source/WebKit/WebProcess/Extensions/API/WebExtensionAPIWebRequest.h
 +++ b/Source/WebKit/WebProcess/Extensions/API/WebExtensionAPIWebRequest.h
 @@ -42,6 +42,8 @@ public:
@@ -117,9 +117,9 @@ index 445519c19..f8b3efb0f 100644
  
 +    void handlerBehaviorChanged(Ref<WebExtensionCallbackHandler>&&);
 +
-     WebExtensionAPIWebRequestEvent& onBeforeRequest();
-     WebExtensionAPIWebRequestEvent& onBeforeSendHeaders();
-     WebExtensionAPIWebRequestEvent& onSendHeaders();
+     WebExtensionAPIWebRequestEvent& onBeforeRequest() LIFETIME_BOUND;
+     WebExtensionAPIWebRequestEvent& onBeforeSendHeaders() LIFETIME_BOUND;
+     WebExtensionAPIWebRequestEvent& onSendHeaders() LIFETIME_BOUND;
 diff --git a/Source/WebKit/WebProcess/Extensions/Interfaces/WebExtensionAPIWebRequest.idl b/Source/WebKit/WebProcess/Extensions/Interfaces/WebExtensionAPIWebRequest.idl
 index 9660e4862..cc7e94135 100644
 --- a/Source/WebKit/WebProcess/Extensions/Interfaces/WebExtensionAPIWebRequest.idl
