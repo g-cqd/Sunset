@@ -6,7 +6,7 @@ import Testing
 
 /// Text over a see-through background takes the ink that reads on what is behind it (t439): dark over light, light over
 /// dark, around WCAG's crossover, with a dead band so that it does not flicker.
-@Suite("Ink from the backdrop")
+@MainActor @Suite("Ink from the backdrop")
 struct BackdropInkTests {
     @Test func `the switch is where dark and light text read alike, with a dead band around it`() {
         let bounds = BackdropInk.boundaries
