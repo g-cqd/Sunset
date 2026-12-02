@@ -57,6 +57,9 @@ extension AppConfiguration {
         let drawnDark = ownScheme ? WebContent.systemIsDark : nil
         let look = SunsetStore.shared.openDocuments.look
         if look.drawnDark != drawnDark { look.drawnDark = drawnDark }
-        if next != shown { shown = next }
+        if next != shown {
+            shown = next
+            AppDocuments.apply(next.documents)
+        }
     }
 }

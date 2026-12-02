@@ -93,9 +93,9 @@ import SunsetWeb
         return settings
     }
 
-    /// A profile's page settings: its own values over all profiles'; nil: all profiles'.
+    /// A profile's page settings: its own values over the active scheme's look; nil: all profiles'.
     private static func webSettings(of own: Profile?) -> WebSettings {
-        maker.settings(app: AppConfiguration.shared.configuration, own: own)
+        maker.settings(app: AppConfiguration.shared.shown, own: own)
     }
 
     /// An empty private page (File > New Private Tab).

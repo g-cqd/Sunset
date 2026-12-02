@@ -26,7 +26,10 @@ import Testing
         #expect(wrong.configuration.documents == Configuration.Documents())
     }
 
-    @Test func `what is written reads back, and Settings have both under General`() throws {
+    @Test
+    func `what is written reads back, and editing stays under Documents while look settings sit in Look and feel`()
+        throws
+    {
         var configuration = Configuration()
         configuration.documents.saveAfter = 5
         configuration.documents.saveOnFocusLoss = true
@@ -34,18 +37,21 @@ import Testing
         #expect(back.issues.isEmpty && back.configuration.documents == configuration.documents)
         #expect(
             SettingsSection.topic("general.documents")?.topic.options.map(\.id) == [
-                "documents.saveAfter", "documents.saveOnFocusLoss", "documents.largerHeadings", "documents.linksOpen",
-                "documents.opensAs", "documents.pagesReachNetwork", "documents.quickLook", "documents.textSize",
-                "documents.fullWidth",
-                "documents.alignsLeft",
-                "documents.smartPunctuation", "documents.textFont", "documents.headingFont", "documents.codeFont",
-                "documents.diagramFont", "documents.fontFeatures", "documents.highlightsCode",
-                "documents.showsLanguage",
-                "documents.copyButton", "documents.tabSize", "documents.rowLines", "documents.columnLines",
-                "documents.outerBorder", "documents.scrollsTables", "documents.bleedsTables", "documents.drawsDiagrams",
-                "documents.opensFrontMatter"
+                "documents.saveAfter", "documents.saveOnFocusLoss", "documents.linksOpen",
+                "documents.opensAs", "documents.pagesReachNetwork", "documents.quickLook"
             ]
         )
+        #expect(
+            SettingsSection.topic("documents.look")?.topic.options.map(\.id) == [
+                "documents.largerHeadings", "documents.textSize", "documents.fullWidth", "documents.alignsLeft",
+                "documents.smartPunctuation", "documents.textFont", "documents.headingFont", "documents.codeFont",
+                "documents.diagramFont", "documents.fontFeatures", "documents.highlightsCode",
+                "documents.showsLanguage", "documents.copyButton", "documents.tabSize", "documents.rowLines",
+                "documents.columnLines", "documents.outerBorder", "documents.scrollsTables", "documents.bleedsTables",
+                "documents.drawsDiagrams", "documents.opensFrontMatter"
+            ]
+        )
+        #expect(SettingsSection.topic("documents.look")?.section.id == "appearance")
         #expect(
             SettingsSection.documents.topics.map(\.id) == ["general.documents", "documents.library"]
         )
@@ -62,7 +68,7 @@ import Testing
         let back = try ConfigurationParser.parse(ConfigurationWriter.text(for: configuration))
         #expect(back.issues.isEmpty && back.configuration.documents == configuration.documents)
         #expect(
-            SettingsSection.topic("general.documents")?.topic.options.map(\.id).contains("documents.largerHeadings")
+            SettingsSection.topic("documents.look")?.topic.options.map(\.id).contains("documents.largerHeadings")
                 == true
         )
     }

@@ -1,4 +1,4 @@
-/// Look and feel › Terminal colors: the theme, the terminal's colors and how much of the window shows through it.
+/// Look and feel › Terminal: the theme, colors, opacity, typeface, padding, and cursor (design 0009, t460, t452).
 extension SettingsOption {
     /// The keys of the terminal's colours, whose light values are not their dark ones by default (`nativeLight`).
     static let foregroundKey = "colors.foreground"
@@ -38,4 +38,5 @@ extension SettingsOption {
             .inBothSchemes
             .noted("How opaque the terminal screen's own background is; the sidebar follows the window's settings.")
         ]
+        .map { $0.grouped("Colors") }
 }

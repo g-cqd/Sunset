@@ -11,18 +11,22 @@ App sections first, then one section for each feature scope, listed only while i
 | Section | Topics |
 |---|---|
 | General | Features · Startup and quitting · Updates · Keyboard shortcuts · Control from outside · Configuration file |
-| Look and feel | Appearance (the app's scheme, app icon) · Accent and tint · Materials · Feedback (haptics) |
+| Look and feel | Appearance (the app's scheme, content follows, app icon) · Accent and tint · Materials · Feedback (haptics) · Terminal (colors, theme, typeface, padding, cursor) · Documents (source headings, Markdown rendering) · Web (site tab tint, tab icon, page zoom) |
 | Windows and tabs | Window · Tabs and sidebar · Tab labels · Previews and Library · New tabs · Floating sidebar · Spaces |
 | Privacy and storage | What is kept · Key and recovery · Export |
-| Terminal | Text · Colors · Cursor · Scrolling and history · Shell · Programs · Advanced |
+| Terminal | Scrolling and history · Shell · Programs · Advanced |
 | Web | Address and bars · Search · Pages · Downloads · Websites · Each site · Profiles · Privacy · Blocking · Extensions · Memory · Proxy · Advanced |
 | Documents | Editing · Library |
 | Passwords | Locking · Filling in pages · Backups |
 
-- What a scope owns is in its section and nowhere else: the terminal's colors, padding and opacity in Terminal; the
-  web's protection, history and site data in Web; the vault in Passwords.
-- "Look and feel" holds what the whole app looks and feels like; a scope's own look (the terminal's colors) stays in the
-  scope, so that turning the scope off takes it away.
+- **Look and feel** puts app-wide appearance topics first (Appearance, Accent and tint, Materials, Feedback), followed
+  by one per-feature look topic per active scope — **Terminal**, **Documents**, and **Web** — each feature-gated via
+  `SettingsSection.shows` so turning a scope off hides its look topic along with its section.
+- Terminal appearance settings (colors, theme, opacity, typeface, padding, and cursor) live in **Look and feel ›
+  Terminal** rather than in the **Terminal** section; **Terminal** holds behavior (scrolling, shell, programs, advanced).
+- Document rendering and source-heading appearance live in **Look and feel › Documents**; **Documents** holds editing
+  behavior (autosave, link opening, opening mode, local page network access, Quick Look) and Library sort.
+- Web visual appearance (site tab color, page tab icon, page zoom) lives in **Look and feel › Web**.
 
 ## Light and dark
 
@@ -31,9 +35,14 @@ App sections first, then one section for each feature scope, listed only while i
   system's. It replaces `web.pageScheme`: `app` reads as on, `system` as off, `light` or `dark` as on when it is the app's
   scheme, else off with a word.
 - The look settings have a value in light and one in dark (`SettingsOption.inBothSchemes`, `Configuration.schemeKeys`):
-  the window background, its material thickness, glass style, blur, tint and tint strength, the accent, the terminal's
-  colors (the 16 ANSI colors too) and its background opacity. Each is macOS's until changed in that scheme; the other
-  keeps macOS's. Bars and the sidebar's lists are one value for both.
+  the window background, its material thickness, glass style, blur, tint and tint strength, the accent, bar appearance
+  and under-bar blur, the terminal's colors (the 16 ANSI colors too) and its background opacity, document source headings
+  and Markdown text size, and Web site tab color and page tab icon. Each app-wide look topic and each per-feature look
+  topic (Terminal, Documents, Web) exposes the Light | Dark switch. Each setting is macOS's (or its default) until
+  changed in that scheme; the other keeps its own.
+- `AppConfiguration.shown` resolves the active scheme's values (`ShownConfiguration.make`) and updates window materials,
+  terminal colors, document look (`AppDocuments.apply`), tab site tint, and page settings (`PaneContentKinds`) live when
+  the scheme changes.
 - macOS's values, measured on macOS 27 (`NSColor` and the layers of `NSVisualEffectView` and `NSGlassEffectView`): a
   material background (the sidebar's: blur 30, saturation ×2.2 light and ×2.4 dark, `#f6f6f6` at 84% or `#282828` at
   80%), no tint, no extra blur, the system accent; the terminal on the text background (`#ffffff` and `#1e1e1e`) in the

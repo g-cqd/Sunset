@@ -60,6 +60,46 @@ extension SettingsOption {
             .grouped("Suggestions")
         ]
 
+    /// Look and feel › Web: site colors and icons on tabs, and page zoom, with Light and Dark support (t460).
+    static let webLook: [Self] =
+        [
+            choice(
+                "tabs.siteColor",
+                "Color tabs by their site",
+                "tab colour color site theme icon tint accent favicon",
+                \.tabs.siteColor,
+                [(.off, "Off"), (.selected, "Selected tab"), (.every, "Every tab")]
+            )
+            .inBothSchemes
+            .noted(
+                "From the site's own theme color, else its icon's, when it stands out. Every tab: faint, the selected one more."
+            ),
+            choice(
+                "web.tabIcon",
+                "Page tab icon",
+                "icon globe letter favicon",
+                \.web.tabIcon,
+                [(.favicon, "Site icon"), (.initial, "First letter of the title"), (.globe, "Globe")]
+            )
+            .inBothSchemes
+        ]
+        .map { $0.grouped("Tabs") }
+        + [
+            choice(
+                "web.zoomScope",
+                "Page zoom",
+                "zoom site scale",
+                \.web.zoomScope,
+                [
+                    (.site, "Per site"), (.session, "Per site until Sunset quits"),
+                    (.page, "Per page")
+                ]
+            )
+            .noted("Per page, the zoom is saved with the page's tab."),
+            custom("web.textOnlyZoom", "Zoom text only", "zoom text font", .textOnlyZoom)
+        ]
+        .map { $0.grouped("Zoom") }
+
     /// Pages.
     static let pages: [Self] =
         [
@@ -116,18 +156,6 @@ extension SettingsOption {
             .noted(
                 "A pop-up window has no sidebar; Open in moves its page to a Space as a tab. A link to a new tab stays a tab."
             )
-            .grouped("New pages"),
-            choice(
-                "web.zoomScope",
-                "Page zoom",
-                "zoom site scale",
-                \.web.zoomScope,
-                [
-                    (.site, "Per site"), (.session, "Per site until Sunset quits"),
-                    (.page, "Per page")
-                ]
-            )
-            .noted("Per page, the zoom is saved with the page's tab."),
-            custom("web.textOnlyZoom", "Zoom text only", "zoom text font", .textOnlyZoom)
+            .grouped("New pages")
         ]
 }

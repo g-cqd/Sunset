@@ -31,9 +31,59 @@ import Testing
         #expect(Set(placed).count == placed.count, "an option is in two topics")
     }
 
-    @Test func `the cursor's colour is with the terminal's colours, in light and dark; its shape and blinking apart`() {
-        #expect(options("terminal.cursor") == ["cursor.shape", "cursor.blink", "cursor.blinkTimeout"])
-        #expect(options("terminal.colors").contains("colors.cursor"))
+    @Test func `Look and feel orders app-wide topics first then per-feature scopes, each with Light and Dark`() {
+        #expect(
+            SettingsSection.look.topics.map(\.id) == [
+                "appearance.theme", "appearance.tint", "appearance.materials", "appearance.feedback",
+                "terminal.colors", "documents.look", "web.look"
+            ]
+        )
+        for scope in ["terminal.colors", "documents.look", "web.look"] {
+            let topic = SettingsSection.topic(scope)?.topic
+            #expect(topic?.options.contains(where: \.perScheme) == true, "\(scope) must offer Light and Dark")
+        }
+        var onlyTerminal = Configuration.Features()
+        onlyTerminal.documents = false
+        onlyTerminal.web = false
+        #expect(
+            SettingsSection.sections(for: onlyTerminal).first { $0.id == "appearance" }?.topics.map(\.id) == [
+                "appearance.theme", "appearance.tint", "appearance.materials", "appearance.feedback",
+                "terminal.colors"
+            ]
+        )
+        var onlyWeb = Configuration.Features()
+        onlyWeb.terminal = false
+        onlyWeb.documents = false
+        #expect(
+            SettingsSection.sections(for: onlyWeb).first { $0.id == "appearance" }?.topics.map(\.id) == [
+                "appearance.theme", "appearance.tint", "appearance.materials", "appearance.feedback",
+                "web.look"
+            ]
+        )
+        var onlyDocuments = Configuration.Features()
+        onlyDocuments.terminal = false
+        onlyDocuments.web = false
+        #expect(
+            SettingsSection.sections(for: onlyDocuments).first { $0.id == "appearance" }?.topics.map(\.id) == [
+                "appearance.theme", "appearance.tint", "appearance.materials", "appearance.feedback",
+                "documents.look"
+            ]
+        )
+    }
+
+    @Test func `the terminal's colors, typeface, padding, and cursor are together under Look and feel › Terminal`() {
+        let terminal = options("terminal.colors")
+        #expect(SettingsSection.topic("terminal.colors")?.section.id == "appearance")
+        #expect(terminal.contains("colors.cursor"))
+        #expect(terminal.contains("cursor.shape") && terminal.contains("cursor.blink"))
+        #expect(terminal.contains("cursor.blinkTimeout"))
+        #expect(terminal.contains("font.family") && terminal.contains("window.padding"))
+        #expect(SettingsSection.topic("terminal.text") == nil && SettingsSection.topic("terminal.cursor") == nil)
+        #expect(
+            SettingsSection.terminal.topics.map(\.id) == [
+                "terminal.scrolling", "terminal.shell", "privacy.programs", "terminal.advanced"
+            ]
+        )
     }
 
     @Test func `what a program may copy is under Terminal, with the terminal's own`() {
@@ -57,7 +107,7 @@ import Testing
         let all = SettingsSection.all.flatMap(\.topics).flatMap { $0.first + $0.further }.map(\.id)
         let measures = all.filter { $0.hasPrefix("layout.") || $0 == "sidebar.padding" }
         #expect(measures == ["layout.hideDelay", "layout.revealStripWidth"], "\(measures)")
-        #expect(options("terminal.text").contains("window.padding"))
+        #expect(options("terminal.colors").contains("window.padding"))
         #expect(SettingsSection.topic("window.spacing") == nil && SettingsSection.topic("tabs.metrics") == nil)
     }
 
@@ -73,7 +123,9 @@ import Testing
         #expect(options("window.titleBar") == ["window.dragStrip"], "n115")
         #expect(options("appearance.feedback") == ["appearance.haptics"])
         #expect(SettingsSection.topic("tabs.placement")?.section.title == "Windows and tabs")
-        #expect(SettingsSection.heading(of: "terminal.cursor") == "Terminal \u{203A} Cursor")
+        #expect(SettingsSection.heading(of: "terminal.colors") == "Look and feel \u{203A} Terminal")
+        #expect(SettingsSection.heading(of: "documents.look") == "Look and feel \u{203A} Documents")
+        #expect(SettingsSection.heading(of: "web.look") == "Look and feel \u{203A} Web")
         #expect(SettingsSection.topic("nowhere") == nil && SettingsSection.heading(of: "nowhere") == "nowhere")
     }
 

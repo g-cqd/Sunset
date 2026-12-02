@@ -19,8 +19,8 @@ extension SettingsSection {
         ]
     )
 
-    /// What the whole app looks and feels like, in light and in dark: the terminal's colors too (shown while the terminal
-    /// is on).
+    /// What the whole app looks and feels like, in light and in dark: app-wide settings first, then one look topic per
+    /// active feature scope (Terminal, Documents, Web), each with Light and Dark (design 0009, t460, t452).
     static let look = Self(
         id: "appearance",
         title: "Look and feel",
@@ -29,8 +29,14 @@ extension SettingsSection {
             SettingsTopic("appearance.theme", "Appearance", SettingsOption.appearance),
             SettingsTopic("appearance.tint", "Accent and tint", SettingsOption.tint),
             SettingsTopic("appearance.materials", "Materials", SettingsOption.materials),
-            SettingsTopic("terminal.colors", "Terminal colors", SettingsOption.terminalColors),
-            SettingsTopic("appearance.feedback", "Feedback", SettingsOption.feedback)
+            SettingsTopic("appearance.feedback", "Feedback", SettingsOption.feedback),
+            SettingsTopic(
+                "terminal.colors",
+                "Terminal",
+                SettingsOption.terminalColors + SettingsOption.text + SettingsOption.spacing + SettingsOption.cursor
+            ),
+            SettingsTopic("documents.look", "Documents", SettingsOption.documentsLook),
+            SettingsTopic("web.look", "Web", SettingsOption.webLook)
         ]
     )
 
@@ -71,8 +77,6 @@ extension SettingsSection {
         title: "Terminal",
         symbol: "terminal",
         topics: [
-            SettingsTopic("terminal.text", "Text", SettingsOption.text + SettingsOption.spacing),
-            SettingsTopic("terminal.cursor", "Cursor", SettingsOption.cursor),
             SettingsTopic("terminal.scrolling", "Scrolling and history", SettingsOption.scrolling),
             SettingsTopic("terminal.shell", "Shell", SettingsOption.shell),
             SettingsTopic("privacy.programs", "Programs", SettingsOption.programs),

@@ -25,7 +25,7 @@ extension SettingsOption {
             .noted("For the whole app."),
             toggle(
                 contentFollowsKey,
-                "Content follows",
+                "Pages and documents follow scheme",
                 "pages web documents dark light mode scheme appearance sites",
                 \.appearance.contentFollows,
                 label: "Pages and documents use this scheme too"
@@ -85,6 +85,7 @@ extension SettingsOption {
                 \.appearance.barTint,
                 [(.scheme, "Follow the color scheme"), (.dark, "Dark"), (.light, "Light")]
             )
+            .inBothSchemes
         ]
 
     /// What the window and its surfaces are made of.
@@ -148,6 +149,7 @@ extension SettingsOption {
                 \.appearance.barBlur,
                 [(.variable, "Fading blur"), (.surface, "Bar surface"), (.none, "Nothing")]
             )
+            .inBothSchemes
             .grouped("Bar appearance")
         ]
 

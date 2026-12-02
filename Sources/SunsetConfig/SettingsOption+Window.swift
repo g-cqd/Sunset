@@ -33,5 +33,6 @@ extension SettingsOption {
                 step: 1
             )
             .noted("Between the edge of the terminal's card and its text. Beside a docked sidebar it is at least 6 pt.")
+            .grouped("Layout")
         ]
 }

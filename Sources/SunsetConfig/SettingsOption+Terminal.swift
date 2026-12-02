@@ -1,6 +1,6 @@
 /// The options of Terminal.
 extension SettingsOption {
-    /// The font.
+    /// Look and feel › Terminal: the theme, colors, opacity, typeface, padding, and cursor (design 0009, t460, t452).
     static let text: [Self] =
         [
             Self(
@@ -32,7 +32,7 @@ extension SettingsOption {
             .grouped("OpenType")
         ] + fontStyling
 
-    /// The cursor: its shape, its colour, its blinking.
+    /// The cursor: its shape, its colour, its blinking (shown in Look and feel › Terminal).
     static let cursor: [Self] =
         [
             choice(
@@ -45,13 +45,11 @@ extension SettingsOption {
             .noted(
                 "What programs get unless they choose their own cursor (an editor often does); they get it back when they "
                     + "ask for the default."
-            )
-            .grouped("Shape and color"),
-            toggle("cursor.blink", "Cursor blinks", "blink steady caret", \.cursorBlinks)
-                .grouped("Blinking"),
+            ),
+            toggle("cursor.blink", "Cursor blinks", "blink steady caret", \.cursorBlinks),
             custom("cursor.blinkTimeout", "Stop blinking after", "blink caret idle seconds for ever", .blinkTimeout)
-                .grouped("Blinking")
         ]
+        .map { $0.grouped("Cursor") }
 
     /// Scrolling and the history.
     static let scrolling: [Self] =

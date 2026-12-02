@@ -44,18 +44,20 @@ final class ChromeView: NSView {
         guard let window else { return }
         keeper = WindowLights(window: window)
         styleObservations = [
-            window.observe(\.titleVisibility) { [weak self] _, _ in MainActor.assumeIsolated { self?.apply() } },
-            window.observe(\.titlebarAppearsTransparent) { [weak self] _, _ in
-                MainActor.assumeIsolated { self?.apply() }
-            },
+            observeStyle(window, \.titleVisibility),
+            observeStyle(window, \.titlebarAppearsTransparent),
+            observeStyle(window, \.styleMask),
             window.observe(\.contentLayoutRect, options: [.new]) { [weak self] _, _ in
                 MainActor.assumeIsolated { self?.reportObscured() }
-            },
-            window.observe(\.styleMask) { [weak self] _, _ in MainActor.assumeIsolated { self?.apply() } }
+            }
         ]
         attached(window)
         apply()
         reportObscured()
+    }
+
+    private func observeStyle<Value>(_ window: NSWindow, _ path: KeyPath<NSWindow, Value>) -> NSKeyValueObservation {
+        window.observe(path) { [weak self] _, _ in MainActor.assumeIsolated { self?.apply() } }
     }
 
     /// SwiftUI puts the window's style back (the title shows again) when the content around us changes: asserted again on every layout, which is cheap

@@ -1,6 +1,6 @@
-/// The options of Documents > Editing.
+/// The options of Documents › Editing, Documents › Library, and Look and feel › Documents.
 extension SettingsOption {
-    /// Saving, source appearance, Quick Look integration, and Markdown rendering (brought over from MarkdownLook).
+    /// Saving, links, opening behaviour, pages, and Quick Look integration (non-appearance document settings).
     static let documents: [Self] =
         [
             number(
@@ -27,13 +27,6 @@ extension SettingsOption {
                 "When another pane takes the keyboard, or another app comes to the front. A document that has no file is "
                     + "always kept by Sunset, whatever these say."
             ),
-            toggle(
-                "documents.largerHeadings",
-                "Show headings larger in the source",
-                "markdown source editor heading size font page look rendered",
-                \.documents.largerHeadings
-            )
-            .noted("A heading's text is at the size the page gives it; off, every line of the source has one height."),
             choice(
                 "documents.linksOpen",
                 "Open links from documents",
@@ -69,6 +62,21 @@ extension SettingsOption {
             )
             .setting([])
             .grouped("Quick Look")
+        ]
+
+    /// Look and feel › Documents: source headings and Markdown rendering (fonts, layout, code blocks, tables, diagrams),
+    /// with Light and Dark support (t460).
+    static let documentsLook: [Self] =
+        [
+            toggle(
+                "documents.largerHeadings",
+                "Show headings larger in the source",
+                "markdown source editor heading size font page look rendered",
+                \.documents.largerHeadings
+            )
+            .inBothSchemes
+            .noted("A heading's text is at the size the page gives it; off, every line of the source has one height.")
+            .grouped("Source")
         ] + markdownOptions
 
     /// Documents › Library: how the Library lists documents.
@@ -94,6 +102,7 @@ extension SettingsOption {
             unit: "pt",
             digits: 0
         )
+        .inBothSchemes
         .grouped("Markdown text")
         let tabSize = number(
             "documents.tabSize",
