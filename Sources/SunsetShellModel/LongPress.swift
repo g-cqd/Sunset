@@ -26,15 +26,19 @@ package struct LongPress: Equatable, Sendable {
         live = false
     }
 
-    /// Whether its menu opens now, by holding: true once.
-    package mutating func isDue(at now: Duration) -> Bool {
+    /// Whether its menu opens now, by holding, the pointer at `pointer`: true once. The pointer is read when the press
+    /// falls due: a drag under way takes the moves in its own loop, where they are not seen, so a drag begun within the
+    /// slop and longer than the hold opened the menu mid-drag, which ended it (the owner, 2026-12-02).
+    package mutating func isDue(at now: Duration, pointer: CGPoint) -> Bool {
+        moved(to: pointer)
         guard live, now - time >= Self.hold else { return false }
         live = false
         return true
     }
 
-    /// Pressed deep: whether its menu opens (once).
-    package mutating func deepPressed() -> Bool {
+    /// Pressed deep, the pointer at `pointer`: whether its menu opens (once); not once the pointer has moved away.
+    package mutating func deepPressed(pointer: CGPoint) -> Bool {
+        moved(to: pointer)
         guard live else { return false }
         live = false
         return true

@@ -31,7 +31,9 @@ public enum LongPressMenus {
             case .leftMouseUp:
                 end()
             case .pressure where event.stage >= 2:
-                guard press?.deepPressed() == true, let down = pressEvent else { return false }
+                guard let down = pressEvent, press?.deepPressed(pointer: pointer(in: down)) == true else {
+                    return false
+                }
                 end()
                 openMenu(like: down)
                 return true
@@ -55,8 +57,8 @@ public enum LongPressMenus {
             MainActor.assumeIsolated {
                 // Still held: a control that runs its own loop (a pop-up's menu, a slider) swallows the release, so it
                 // is not seen here (n128: a click on a picker opened a menu half a second later).
-                guard NSEvent.pressedMouseButtons & 1 == 1, !MenuTracking.shared.isOpen,
-                    press?.isDue(at: Runtime.live.uptime()) == true, let down = pressEvent
+                guard NSEvent.pressedMouseButtons & 1 == 1, !MenuTracking.shared.isOpen, let down = pressEvent,
+                    press?.isDue(at: Runtime.live.uptime(), pointer: pointer(in: down)) == true
                 else {
                     end()
                     return
@@ -66,6 +68,13 @@ public enum LongPressMenus {
                 openMenu(like: down)
             }
         }
+    }
+
+    /// Where the pointer is now, in the coordinates of `down`'s window: read from the system, which a drag's own loop does
+    /// not hide.
+    private static func pointer(in down: NSEvent) -> CGPoint {
+        guard let window = down.window else { return down.locationInWindow }
+        return window.convertPoint(fromScreen: NSEvent.mouseLocation)
     }
 
     private static func end() {
