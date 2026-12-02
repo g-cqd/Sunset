@@ -40,7 +40,7 @@ extension TabSidebar {
                     // moving do not take the drop from under the pointer.
                     GapDrop(tabs: tabs, layout: layout, place: .today(at: index), between: index > 0, line: false) {
                         targeted in
-                        if targeted { gapRoom = index } else if gapRoom == index { gapRoom = nil }
+                        if targeted { gapRoom = item.id } else if gapRoom == item.id { gapRoom = nil }
                     }
                 }
                 row(item)
@@ -49,6 +49,13 @@ extension TabSidebar {
         }
         .padding(.horizontal, layout.tabSideInset)
         .frame(maxWidth: .infinity)
+        // A drag that ended leaves no room made: a gap or a row it was over may have gone without being told.
+        .onChange(of: tabs.dragTargets == nil) { _, ended in
+            if ended {
+                gapRoom = nil
+                rowDrop = nil
+            }
+        }
     }
 
     /// The list of the Space the window is sliding to, beside this one's: a column of its own from the top, so that its

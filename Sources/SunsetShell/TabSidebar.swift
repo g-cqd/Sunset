@@ -37,8 +37,8 @@ package struct TabSidebar: View {
     @State var footerHeight = 0.0
     /// The row a drag is over, and what a drop there would do.
     @State var rowDrop: (owner: Workspace.ItemID, place: TabDropAction)?
-    /// The gap between tabs a drag is over (before the tab at this index): the rows beside it move apart.
-    @State var gapRoom: Int?
+    /// The gap between tabs a drag is over, named by the tab under it: the rows beside it move apart.
+    @State var gapRoom: Workspace.ItemID?
     @State private var rowSizes: [Workspace.ItemID: CGSize] = [:]
     @State private var rowFrames: [Workspace.ItemID: CGRect] = [:]
     /// Index of the row whose close button was just clicked, while the pointer remains inside the sidebar.

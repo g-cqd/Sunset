@@ -28,17 +28,17 @@ package enum RowMakingRoom {
         return 0
     }
 
-    /// The same for a drag over the gap `gap` (a drop before the row under it) or, when over none, a drop `drop` on a row.
+    /// The same for a drag over the gap above the row `gap` (a drop before it) or, when over none, a drop `drop` on a row.
+    /// The gap is named by its row, not its place (t450): a drop that moved the rows above it changed its place, so the
+    /// gap was not forgotten and two rows stayed apart, each over its neighbour, until the sidebar was made again.
     package static func offset<ID: Equatable>(
         of row: ID,
         rows: [ID],
-        gap: Int?,
+        gap: ID?,
         drop: (owner: ID, place: TabDropAction)?,
         room: CGFloat
     ) -> CGFloat {
-        let overGap = gap.flatMap { index in
-            rows.indices.contains(index) ? (rows[index], TabDropAction.moveBefore) : nil
-        }
+        let overGap = gap.flatMap { below in rows.contains(below) ? (below, TabDropAction.moveBefore) : nil }
         guard let (owner, action) = overGap ?? drop.map({ ($0.owner, $0.place) }) else { return 0 }
         return offset(of: row, rows: rows, owner: owner, action: action, room: room)
     }

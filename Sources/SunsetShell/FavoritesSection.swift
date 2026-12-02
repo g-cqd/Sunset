@@ -12,13 +12,20 @@ struct FavoritesSection: View {
     /// The row a drag is over, and whether it would land after it.
     @State private var drop: (owner: Favorites.NodeID, place: TabDropAction)?
     @State private var sizes: [Favorites.NodeID: CGSize] = [:]
-    /// The gap a dragged tab is over: the rows beside it make room, as Today's do.
-    @State private var gapRoom: Int?
+    /// The gap a dragged tab is over, named by the row under it: the rows beside it make room, as Today's do.
+    @State private var gapRoom: Favorites.NodeID?
 
     /// One view: the rows, then their line. As two, a modifier on the section (a measure) laid them over each other, the
     /// line across the rows.
     var body: some View {
         VStack(spacing: layout.tabSpacing) { rowsAndLine }
+            // A drag that ended leaves no room made: a gap or a row it was over may have gone without being told.
+            .onChange(of: tabs.dragTargets == nil) { _, ended in
+                if ended {
+                    gapRoom = nil
+                    drop = nil
+                }
+            }
     }
 
     @ViewBuilder private var rowsAndLine: some View {
@@ -44,7 +51,7 @@ struct FavoritesSection: View {
                         between: index > 0,
                         line: false
                     ) { targeted in
-                        if targeted { gapRoom = index } else if gapRoom == index { gapRoom = nil }
+                        if targeted { gapRoom = row.id } else if gapRoom == row.id { gapRoom = nil }
                     }
                     Group {
                         switch favorites.node(row.id) {
