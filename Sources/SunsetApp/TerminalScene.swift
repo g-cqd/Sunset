@@ -175,12 +175,12 @@ struct TerminalScene: View {
             opensAtOnce = !docked
         }
         .onChange(of: font) { _, newFont in forEachModel { $0.apply(font: newFont) } }
-        .onChange(of: configuration.scroll) { _, _ in forEachModel(configure) }
-        .onChange(of: configuration.renderer) { _, _ in forEachModel(configure) }
-        .onChange(of: configuration.terminalPadding) { _, _ in forEachModel(configure) }
-        .onChange(of: configuration.backgroundAlpha) { _, _ in forEachModel(configure) }
-        .onChange(of: colors) { _, _ in forEachModel(configure) }
-        .onChange(of: blinkSchedule) { _, _ in forEachModel(configure) }
+        .onChange(of: terminalSettings) { _, _ in forEachModel(configure) }
+        // A kept entry shown again takes what changed while it was not on screen (t459: it kept the colours of before).
+        .onChange(of: tabs.shownEntry?.id) { _, _ in
+            forEachModel(configure)
+            forEachModel { $0.apply(font: font) }
+        }
         .onChange(of: configuration.tabs.confirmClose, initial: true) { _, confirm in tabs.confirmClose = confirm }
         .onChange(of: configuration.sidebar, initial: true) { _, sidebar in
             tabs.showOpenInCollapsedFolders = sidebar.showOpenInCollapsedFolders

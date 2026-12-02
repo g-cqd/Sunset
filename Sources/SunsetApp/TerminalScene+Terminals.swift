@@ -14,14 +14,20 @@ import SwiftUI
 
 /// The window's settings given to its terminals.
 extension TerminalScene {
+    var terminalSettings: TerminalSettings {
+        TerminalSettings(
+            colors: colors,
+            padding: configuration.terminalPadding,
+            backgroundAlpha: configuration.backgroundAlpha,
+            scroll: configuration.scroll,
+            renderer: configuration.renderer,
+            blink: blinkSchedule
+        )
+    }
+
+    /// Gives `model` the window's settings; nothing is done when it has them already.
     func configure(_ model: TerminalModel) {
-        model.blinkSchedule = blinkSchedule
-        model.defaultColors = colors
-        model.paddingPoints = configuration.terminalPadding
-        model.backgroundAlpha = configuration.backgroundAlpha
-        model.scroll = configuration.scroll
-        model.rendererChoice = configuration.renderer
-        model.applyLayout()
+        model.apply(terminalSettings)
     }
 
     func forEachModel(_ body: (TerminalModel) -> Void) {

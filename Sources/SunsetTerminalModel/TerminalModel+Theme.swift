@@ -39,6 +39,35 @@ extension TerminalModel {
         requestFrame()
     }
 
+    /// The window's settings it has now.
+    package var settings: TerminalSettings {
+        TerminalSettings(
+            colors: defaultColors,
+            padding: paddingPoints,
+            backgroundAlpha: backgroundAlpha,
+            scroll: scroll,
+            renderer: rendererChoice,
+            blink: blinkSchedule
+        )
+    }
+
+    /// Takes a window's settings, and sets itself up again only when they differ from its own: a window gives them to its
+    /// terminals each time one comes back on screen (t459: a kept entry shown again kept the colours from before a switch
+    /// to light).
+    /// - Returns: whether it took them.
+    @discardableResult
+    package func apply(_ new: TerminalSettings) -> Bool {
+        guard new != settings else { return false }
+        defaultColors = new.colors
+        paddingPoints = new.padding
+        backgroundAlpha = new.backgroundAlpha
+        scroll = new.scroll
+        rendererChoice = new.renderer
+        blinkSchedule = new.blink
+        applyLayout()
+        return true
+    }
+
     /// The model's settings (colours, padding, alpha, inset) were set directly: bring the renderer, the grid and the colours in line with them.
     package func applyLayout() {
         if renderer != nil {
