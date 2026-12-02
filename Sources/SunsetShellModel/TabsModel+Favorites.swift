@@ -72,11 +72,12 @@ extension TabsModel {
         show: Bool
     ) -> Favorites.NodeID? {
         guard let taken = workspace.take(item: item) else { return nil }
-        var moved: [PaneID: any PaneContent] = [:]
-        for pane in taken.panes { moved[pane] = contents.removeValue(forKey: pane) }
-        guard let id = keeper.keep(taken, contents: moved, in: parent, at: index) else { return nil }
-        keeper.openedProfile[id] = space.space.profile
-        for (pane, content) in moved { content.onExit = { [weak keeper] in keeper?.close(pane: pane) } }
+        let extracted = takeContentsAndPending(for: taken.panes)
+        guard
+            let id = keeper.keep(taken, contents: extracted.contents, pending: extracted.pending, in: parent, at: index)
+        else { return nil }
+        if !extracted.contents.isEmpty { keeper.openedProfile[id] = space.space.profile }
+        for (pane, content) in extracted.contents { content.onExit = { [weak keeper] in keeper?.close(pane: pane) } }
         if show {
             showEntry(id)
         } else {

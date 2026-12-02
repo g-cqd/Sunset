@@ -183,4 +183,30 @@ import Testing
         #expect(shown.contains { $0 === harness.tabs.selectedContent }, "the one shown")
         #expect(shown.count == 2)
     }
+
+    /// t466: an unloaded or restored tab dragged into Favorites (or kept there) lost its folder/address and came back as
+    /// a bare shell called "Terminal", because `hand(item:to:...)` only moved live `contents` and dropped `space.pending`.
+    @Test func `an unloaded tab dragged into Favorites keeps its folder as home and opens there`() throws {
+        var saved = Workspace()
+        let first = saved.addTab(at: 0, show: true)
+        let waiting = saved.addTab(at: 1, show: false)
+        let waitingItem = try #require(saved.item(containing: waiting)?.id)
+        let harness = TabsHarness()
+        harness.tabs.space.restore(
+            SavedSpace(
+                space: Space(),
+                tabs: saved,
+                contents: [first: .terminal(directory: "/first"), waiting: .terminal(directory: "/System")]
+            )
+        )
+        #expect(harness.tabs.space.contents[waiting] == nil && harness.tabs.space.pending[waiting] != nil)
+        _ = harness.tabs.itemProvider(for: .item(waitingItem))
+        #expect(harness.tabs.dropDragged(in: .favorites(in: nil, at: 0)))
+        let entry = try #require(harness.tabs.favorites.favorites.entries.first)
+        #expect(!entry.isOpen, "an unloaded tab kept in Favorites stays closed until opened")
+        #expect(entry.home.contents[waiting] == .terminal(directory: "/System"))
+        harness.tabs.select(entry: entry.id)
+        let pane = try #require(harness.tabs.shownPane)
+        #expect(harness.content(pane)?.descriptor == .terminal(directory: "/System"))
+    }
 }

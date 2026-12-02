@@ -130,16 +130,30 @@ package final class FavoritesModel {
         if favorites != before { onChange() }
     }
 
-    /// Keeps a tab of a window, with its content, as an entry that is open.
+    /// Keeps a tab of a window, with its live content and any waiting panes (`waiting`, from a restored or unloaded tab:
+    /// t466). When every pane was waiting (not loaded yet), the entry starts closed with those descriptors as its home;
+    /// otherwise it is open with its live contents and any waiting panes kept to start on open.
     package func keep(
         _ item: Workspace.Item,
         contents moved: [PaneID: any PaneContent],
+        pending waiting: [PaneID: PaneDescriptor] = [:],
         in parent: Favorites.NodeID? = nil,
         at index: Int? = nil
     ) -> Favorites.NodeID? {
+        var descriptors = waiting
+        for (pane, content) in moved { descriptors[pane] = content.descriptor }
         var id: Favorites.NodeID?
-        edit { id = $0.keep(item, contents: moved.mapValues(\.descriptor), in: parent, at: index) }
+        if moved.isEmpty, !waiting.isEmpty {
+            let home = Favorites.Home(layout: item.layout, focused: item.focused, contents: descriptors)
+            edit {
+                id = $0.addEntry(home: home, title: item.customTitle, icon: item.customIcon, in: parent, at: index)
+            }
+            return id
+        }
+        edit { id = $0.keep(item, contents: descriptors, in: parent, at: index) }
+        guard let id else { return nil }
         for (pane, content) in moved { contents[pane] = content }
+        for (pane, descriptor) in waiting where moved[pane] == nil { pending[pane] = descriptor }
         return id
     }
 
@@ -195,8 +209,12 @@ package final class FavoritesModel {
         edit { result = $0.release(id) }
         guard let result else { return nil }
         var live: [PaneID: any PaneContent] = [:]
-        for pane in result.item.panes { live[pane] = contents.removeValue(forKey: pane) }
+        var home = result.home ?? [:]
+        for pane in result.item.panes {
+            live[pane] = contents.removeValue(forKey: pane)
+            if let waiting = pending.removeValue(forKey: pane), home[pane] == nil { home[pane] = waiting }
+        }
         openedProfile[id] = nil
-        return (result.item, live, result.home ?? [:])
+        return (result.item, live, home)
     }
 }
