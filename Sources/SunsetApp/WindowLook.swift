@@ -30,12 +30,16 @@ struct WindowLook: Equatable {
 
     /// The tint as a colour (sRGB, with its alpha), or nil for none.
     var tintColor: NSColor? {
-        guard let tint, tint.count == 3, tintAlpha > 0 else { return nil }
+        Self.tintNSColor(rgb: tint, alpha: tintAlpha)
+    }
+
+    static func tintNSColor(rgb: [UInt8]?, alpha: Double) -> NSColor? {
+        guard let rgb, rgb.count == 3, alpha > 0 else { return nil }
         return NSColor(
-            srgbRed: Double(tint[0]) / 255,
-            green: Double(tint[1]) / 255,
-            blue: Double(tint[2]) / 255,
-            alpha: tintAlpha
+            srgbRed: Double(rgb[0]) / 255,
+            green: Double(rgb[1]) / 255,
+            blue: Double(rgb[2]) / 255,
+            alpha: alpha
         )
     }
 

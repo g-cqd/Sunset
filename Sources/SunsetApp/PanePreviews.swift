@@ -7,6 +7,7 @@ import SwiftUI
 struct PanePreviews: View {
     let tabs: TabsModel
     let layout: Configuration.Layout
+    let look: WindowLook
     let sidebarOnRight: Bool
     let kinds: PreviewKinds
 
@@ -14,9 +15,16 @@ struct PanePreviews: View {
         GeometryReader { proxy in
             if let area = tabs.paneAreaFrame {
                 let here = proxy.frame(in: .global)
-                TabPreviewHost(tabs: tabs, layout: layout, area: area, sidebarOnRight: sidebarOnRight, kinds: kinds)
-                    .frame(width: area.width, height: area.height)
-                    .offset(x: area.minX - here.minX, y: area.minY - here.minY)
+                TabPreviewHost(
+                    tabs: tabs,
+                    layout: layout,
+                    look: look,
+                    area: area,
+                    sidebarOnRight: sidebarOnRight,
+                    kinds: kinds
+                )
+                .frame(width: area.width, height: area.height)
+                .offset(x: area.minX - here.minX, y: area.minY - here.minY)
             }
         }
     }

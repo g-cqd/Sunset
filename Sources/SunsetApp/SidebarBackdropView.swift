@@ -15,6 +15,7 @@ final class SidebarBackdropView: NSView {
         }
     }
     private var content: NSView?
+    private var tintOverlay: NSView?
     private var observer: CFRunLoopObserver?
 
     override init(frame frameRect: NSRect) {
@@ -42,6 +43,7 @@ final class SidebarBackdropView: NSView {
     override func layout() {
         super.layout()
         content?.frame = bounds
+        tintOverlay?.frame = bounds
         applyWithinWindowIfNeeded()
     }
 
@@ -71,6 +73,8 @@ final class SidebarBackdropView: NSView {
     private func rebuild() {
         content?.removeFromSuperview()
         content = nil
+        tintOverlay?.removeFromSuperview()
+        tintOverlay = nil
         updateObserver()
         guard let look else { return }
         let view = makeMaterialView(for: look)
@@ -84,49 +88,56 @@ final class SidebarBackdropView: NSView {
         {
             view.addSubview(blur)
         }
-        if let tint = look.tint, tint.count == 3, look.tintAlpha > 0 {
+        // On dark glass, `NSGlassEffectView.tintColor` applies the tint natively (matching `WindowBackdrop`); on light
+        // glass (or material/colour), lay the tint over as a view.
+        let needsOverlay = look.material != .glass || look.light
+        if needsOverlay, let tintColor = tintNSColor(for: look) {
             let overlay = NSView(frame: bounds)
             overlay.autoresizingMask = [.width, .height]
             overlay.wantsLayer = true
-            overlay.layer?.backgroundColor =
-                NSColor(
-                    srgbRed: Double(tint[0]) / 255,
-                    green: Double(tint[1]) / 255,
-                    blue: Double(tint[2]) / 255,
-                    alpha: look.tintAlpha
-                )
-                .cgColor
+            overlay.layer?.backgroundColor = tintColor.cgColor
             addSubview(overlay)
+            tintOverlay = overlay
         }
         content = view
         applyWithinWindowIfNeeded()
     }
 
+    private func tintNSColor(for look: SidebarLook) -> NSColor? {
+        WindowLook.tintNSColor(rgb: look.tint, alpha: look.tintAlpha)
+    }
+
     private func makeMaterialView(for look: SidebarLook) -> NSView {
         switch look.material {
-            // A colour: the tint (laid over by `apply`), or with none the window's own colour, raised.
+            // A colour: the tint (laid over by `rebuild`), or with none the window's own colour, raised for sidebar cards
+            // and exact for window-matched surfaces.
             case .color:
                 let view = NSView()
                 guard look.tint == nil else { return view }
                 view.wantsLayer = true
-                var raised = NSColor.windowBackgroundColor.cgColor
+                var fill = NSColor.windowBackgroundColor.cgColor
                 effectiveAppearance.performAsCurrentDrawingAppearance {
-                    raised =
-                        (NSColor.windowBackgroundColor.blended(withFraction: Design.Raised.lighten, of: .white)
-                        ?? .windowBackgroundColor)
-                        .cgColor
+                    if look.sidebarMaterial {
+                        fill =
+                            (NSColor.windowBackgroundColor.blended(withFraction: Design.Raised.lighten, of: .white)
+                            ?? .windowBackgroundColor)
+                            .cgColor
+                    } else {
+                        fill = NSColor.windowBackgroundColor.cgColor
+                    }
                 }
-                view.layer?.backgroundColor = raised
+                view.layer?.backgroundColor = fill
                 return view
             case .material:
                 return Self.effect(
-                    look.thickness.systemMaterial(sidebar: true),
+                    look.thickness.systemMaterial(sidebar: look.sidebarMaterial),
                     withinWindow: look.withinWindow
                 )
             case .glass:
                 let glass = NSGlassEffectView()
                 glass.style = look.glass == .clear ? .clear : .regular
                 glass.cornerRadius = 0
+                glass.tintColor = tintNSColor(for: look)
                 return glass
         }
     }

@@ -9,17 +9,25 @@ package struct FolderPreviewCard: View {
     let entries: [Favorites.Entry]
     let kept: FavoritesModel
     let layout: ShellSettings.Layout
+    /// Window-matched backdrop (material, tint, blur) supplied by the app shell (t458); falls back to `.surface` when nil.
+    let surface: AnyView?
 
     package static let width = 260.0
     static let limit = 8
     private static let row = 24.0
     private static let header = 30.0
 
-    package init(folder: Favorites.Folder, kept: FavoritesModel, layout: ShellSettings.Layout) {
+    package init(
+        folder: Favorites.Folder,
+        kept: FavoritesModel,
+        layout: ShellSettings.Layout,
+        surface: AnyView? = nil
+    ) {
         self.folder = folder
         self.entries = kept.previewEntries(in: folder.id)
         self.kept = kept
         self.layout = layout
+        self.surface = surface
     }
 
     /// Its height: the folder's name, a row a tab, and one for how many more.
@@ -30,7 +38,7 @@ package struct FolderPreviewCard: View {
 
     package var body: some View {
         let shape = RoundedRectangle(cornerRadius: Design.Radius.small(layout) + Design.Space.s, style: .continuous)
-        VStack(alignment: .leading, spacing: 0) {
+        let card = VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: GlyphSpacing.toText) {
                 FolderGlyph(folder: folder, open: !folder.isCollapsed)
                 Text(folder.name).font(Design.Text.title).lineLimit(1)
@@ -47,7 +55,11 @@ package struct FolderPreviewCard: View {
         .padding(.horizontal, Design.Space.l)
         .padding(.vertical, Design.Space.m)
         .frame(width: Self.width, alignment: .leading)
-        .surface(shape, shadow: .popover, shaded: true)
+        if let surface {
+            card.backdropSurface(shape, layout: layout, shadow: .popover) { surface }
+        } else {
+            card.surface(shape, shadow: .popover, shaded: true)
+        }
     }
 
     /// A tab of the folder: its icon and name; one not open is dimmed, as its row is.

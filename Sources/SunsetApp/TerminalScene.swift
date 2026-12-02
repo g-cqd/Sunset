@@ -121,6 +121,7 @@ struct TerminalScene: View {
                 PanePreviews(
                     tabs: tabs,
                     layout: configuration.layout,
+                    look: look,
                     sidebarOnRight: configuration.sidebar.side == .right,
                     kinds: ShellSettings(configuration).sidebar.previewKinds
                 )

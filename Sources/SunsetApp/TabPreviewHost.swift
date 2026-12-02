@@ -14,6 +14,8 @@ struct TabPreviewHost: View {
 
     let tabs: TabsModel
     let layout: Configuration.Layout
+    /// The window's look (material, thickness, glass, Space-aware tint, and blur) so previews match the window (t458).
+    let look: WindowLook
     /// The pane area, in the window.
     let area: CGRect
     let sidebarOnRight: Bool
@@ -33,8 +35,9 @@ struct TabPreviewHost: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
+            let previewLook = SidebarLook(look)
             if let shown, let id = shown.item, let item = tabs.previewItem(id) {
-                let card = TabPreviewCard(item: item, tabs: tabs, layout: layout)
+                let card = TabPreviewCard(item: item, tabs: tabs, layout: layout, look: previewLook)
                 placed(
                     card,
                     size: CGSize(
@@ -47,7 +50,12 @@ struct TabPreviewHost: View {
                     selectPreviewedItem(id)
                 }
             } else if let shown, let id = shown.folder, let folder = tabs.favorites.favorites.folder(id) {
-                let card = FolderPreviewCard(folder: folder, kept: tabs.favorites, layout: ShellSettings.Layout(layout))
+                let card = FolderPreviewCard(
+                    folder: folder,
+                    kept: tabs.favorites,
+                    layout: ShellSettings.Layout(layout),
+                    surface: AnyView(SidebarBackdrop(look: previewLook))
+                )
                 placed(card, size: CGSize(width: FolderPreviewCard.width, height: card.height), row: shown.row) {
                     tabs.favorites.edit { $0.setCollapsed(!folder.isCollapsed, for: folder.id) }
                 }

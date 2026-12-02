@@ -12,6 +12,8 @@ struct TabPreviewCard: View {
     let item: Workspace.Item
     let tabs: TabsModel
     let layout: Configuration.Layout
+    /// The window's material, tint, and blur (t458).
+    let look: SidebarLook
 
     static let width = 280.0
     private static let gap = 3.0
@@ -38,10 +40,12 @@ struct TabPreviewCard: View {
             style: .continuous
         )
         let custom = tabs.custom(for: item)
+        let shellLayout = ShellSettings.Layout(layout)
         // One card for every tab: this tab's content fades over the last one's while the card moves and takes its height.
+        // Uses the window's exact material, tint, and blur via `SidebarBackdrop` (t458).
         return ZStack(alignment: .topLeading) { content(custom).id(item.id).transition(.opacity) }
             .frame(width: Self.width + 2 * Design.Space.s)
-            .surface(shape, shadow: .popover, shaded: true)
+            .backdropSurface(shape, layout: shellLayout, shadow: .popover) { SidebarBackdrop(look: look) }
             .animation(Design.Preview.swap, value: item.id)
     }
 
