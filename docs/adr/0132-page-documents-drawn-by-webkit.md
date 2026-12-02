@@ -39,5 +39,8 @@ can.
 
 ## Consequences
 
+- On Sunset's own WebKit, a store that keeps nothing (`nonPersistent`) has empty folders, which its network process took
+  as paths no file may be read under, and an empty path holds every path: from the first page document on, every file
+  load of that process failed (`WebKitErrorDomain` 300), so pages often drew nothing. Patch 0038 leaves empty paths out.
 - A link that opens a window (`target="_blank"`) or a script that does is not followed yet.
 - In-place writes to a file of the folder (not saved as a new file) may not be seen by the folder's watch.

@@ -1,0 +1,47 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Gigi <42325924+g-cqd@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 13:30:26 +0100
+Subject: [PATCH] Networking: a store with no folders no longer blocks every
+ local file load (Sunset t451)
+
+A non-persistent website data store has no cache, IndexedDB or cookie folder: the paths it adds to the list of paths
+blocked for sandbox extensions are empty. An empty path is an ancestor of every absolute path (FileSystem::isAncestor),
+so once such a store was in the network process, every file: load of every store failed (WebKitErrorDomain 300, "a
+sandbox extension is not provided"): a page opened from a file, a document drawn as a page. Empty paths are no longer
+added.
+
+diff --git a/Source/WebKit/Shared/Cocoa/PathsBlockedForSandboxExtensions.mm b/Source/WebKit/Shared/Cocoa/PathsBlockedForSandboxExtensions.mm
+index 265dc4f6f..06893c721 100644
+--- a/Source/WebKit/Shared/Cocoa/PathsBlockedForSandboxExtensions.mm
++++ b/Source/WebKit/Shared/Cocoa/PathsBlockedForSandboxExtensions.mm
+@@ -45,12 +45,22 @@ static Vector<String>& subPathsBlockedForSandboxExtension()
+     return subPathsBlocked;
+ }
+ 
++// A website data store with no folders (a non-persistent one) gives empty paths: an empty path is an ancestor of every
++// path (FileSystem::isAncestor), so one kept would block every local file load of the process from then on.
++static void removeEmptyPaths(Vector<String>& paths)
++{
++    paths.removeAllMatching([](auto& path) {
++        return path.isEmpty();
++    });
++}
++
+ void addPathsBlockedForSandboxExtension(Vector<String>&& paths)
+ {
+     for (auto& path : borrow(paths)) {
+         String normalizedPath = FileSystem::realPath(path);
+         path = FileSystem::lexicallyNormal(normalizedPath);
+     }
++    removeEmptyPaths(paths);
+     pathsBlockedForSandboxExtension().appendVector(WTF::move(paths));
+ }
+ 
+@@ -60,6 +70,7 @@ void addSubPathsBlockedForSandboxExtension(Vector<String>&& paths)
+         String normalizedPath = FileSystem::realPath(path);
+         path = FileSystem::lexicallyNormal(normalizedPath);
+     }
++    removeEmptyPaths(paths);
+     subPathsBlockedForSandboxExtension().appendVector(WTF::move(paths));
+ }
+ 
