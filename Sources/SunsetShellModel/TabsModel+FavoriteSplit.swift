@@ -27,8 +27,7 @@ extension TabsModel {
                                 && (keeper(ofPane: pane)?.favorites.entry(containing: pane)?.open?.panes.count ?? 0) > 1)
                     case .entry(let id):
                         guard id != target else { return false }
-                        let origin = Self.dragOrigin ?? self
-                        return origin.keeper(of: id).favorites.entry(id) != nil
+                        return isAnyDraggedEntry(id)
                     case nil:
                         return false
                 }

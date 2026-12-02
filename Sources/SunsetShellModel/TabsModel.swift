@@ -77,6 +77,9 @@ package final class TabsModel {
     @ObservationIgnored package var onEmpty: () -> Void = {}
     /// The tabs changed (added, closed, moved, split, selected): the session is to be saved.
     @ObservationIgnored package var onChange: () -> Void = {}
+    /// Where the drag started: the Space that still holds the dragged item/entry/pane while this window may have
+    /// stepped to another Space mid-drag (t457). Cleared when the drag ends.
+    @ObservationIgnored package weak var dragSourceSpace: SpaceModel?
     /// What a drag in this window carries, from its start (`beginDrag`) until it is dropped.
     @ObservationIgnored package var dragged: PaneDragPayload? {
         didSet {

@@ -136,6 +136,8 @@ package struct TabSidebar: View {
         }
         // The neighbour's list, a column of its own from the top.
         .overlay(alignment: .top) { besideColumn }
+        // Holding a dragged tab at the sidebar's leading or trailing edge slides to the adjacent Space (t457).
+        .overlay { SpaceDragEdges(tabs: tabs) }
         // Swiping between Spaces, cut and faded at the sidebar's sides, not under the panes; the fade comes and goes in
         // its own time.
         .mask { LateralFade(sliding: tabs.slide.masks || tabs.slide.beside != nil || tabs.slide.shift != 0) }

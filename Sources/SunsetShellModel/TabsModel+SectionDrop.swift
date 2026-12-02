@@ -20,6 +20,9 @@ extension TabsModel {
             case .item(let id): return .tab(id)
             case .pane(let pane):
                 if let item = workspace.item(containing: pane) { return .tab(item.id) }
+                if let source = dragSourceSpace, source !== space, let item = source.tabs.item(containing: pane) {
+                    return .tab(item.id)
+                }
                 return keeper(ofPane: pane)?.favorites.entry(containing: pane)
                     .map { isPinned($0.id) ? .tile($0.id) : .favorite($0.id) }
             case .entry(let id):
@@ -28,10 +31,15 @@ extension TabsModel {
                     case .entry: return .favorite(id)
                     case .folder: return .folder(id)
                     case nil:
-                        guard let origin = Self.dragOrigin, origin !== self,
+                        if let origin = Self.dragOrigin, origin !== self,
                             origin.keeper(of: id).favorites.entry(id) != nil
-                        else { return nil }
-                        return .foreignEntry(id)
+                        {
+                            return .foreignEntry(id)
+                        }
+                        if let source = dragSourceSpace, source !== space, isAnyDraggedEntry(id) {
+                            return .foreignEntry(id)
+                        }
+                        return nil
                 }
             case .document: return .document
             case nil: return nil
@@ -102,6 +110,16 @@ extension TabsModel {
         guard let index else { return Int.max }
         guard let from = tree.location(of: id), from.parent == parent, from.index < index else { return index }
         return index - 1
+    }
+
+    /// Whether `id` is a kept entry in the current Space, in `dragOrigin`, or in `dragSourceSpace` (after stepping
+    /// Spaces mid-drag, t457).
+    func isAnyDraggedEntry(_ id: Favorites.NodeID) -> Bool {
+        let origin = Self.dragOrigin ?? self
+        if origin.keeper(of: id).favorites.entry(id) != nil { return true }
+        guard let source = dragSourceSpace, source !== space else { return false }
+        return source.favorites.favorites.entry(id) != nil
+            || spaces?.profiles.profile(of: source.space).pinned.favorites.entry(id) != nil
     }
 
     /// Whether `node` holds the folder `id`, at any depth.

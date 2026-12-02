@@ -9,17 +9,13 @@ extension TabsModel {
         dragWatch?.cancel()
         dragWatch = nil
         guard dragged != nil else {
+            dragSourceSpace = nil
             dragTargets = nil
             // Dropped, here or in another window: the gaps stop taking drops.
             if Self.dragOrigin === self { Self.dragOrigin = nil }
             return
         }
-        dragTargets = DragTargets(
-            pinned: canPinDragged,
-            favorites: canDropOnFavoritesLine,
-            panes: (shownItem?.panes ?? []).contains { canDrop(onto: $0) }
-                || workspace.allPanes.contains { canDrop(onto: $0) }
-        )
+        refreshDragTargets()
         dragWatch = runtime.task(role: .observation) { [weak self, runtime] in
             while !Task.isCancelled {
                 await runtime.sleep(for: .milliseconds(100))
@@ -37,6 +33,21 @@ extension TabsModel {
                 }
             }
         }
+    }
+
+    /// Recomputes which drop zones accept the active drag (called when a drag starts and when stepping to another Space
+    /// mid-drag, t457).
+    package func refreshDragTargets() {
+        guard dragged != nil else {
+            dragTargets = nil
+            return
+        }
+        dragTargets = DragTargets(
+            pinned: canPinDragged,
+            favorites: canDropOnFavoritesLine,
+            panes: (shownItem?.panes ?? []).contains { canDrop(onto: $0) }
+                || workspace.allPanes.contains { canDrop(onto: $0) }
+        )
     }
 
     /// The drag is over, whatever became of it.

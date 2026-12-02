@@ -7,6 +7,7 @@ extension TabsModel {
     /// What a drag of a tab or a pane carries (as text). Called when the drag starts, not when the row is drawn: it remembers what is being dragged, so that
     /// the drop areas can tell at once what would happen.
     package func itemProvider(for payload: PaneDragPayload) -> NSItemProvider {
+        dragSourceSpace = space
         dragged = payload
         Self.dragOrigin = self
         return NSItemProvider(object: payload.text as NSString)
@@ -30,7 +31,7 @@ extension TabsModel {
             // When `pane` belongs to Today's tabs, a favorite or a pinned tab leaves for Today and splits with it (the
             // owner, 2026-11-27: a pinned tab offered no split over the window).
             case .entry(let id):
-                if let target = inKeptEntry { target.id != id } else { keeper(of: id).favorites.entry(id) != nil }
+                if let target = inKeptEntry { target.id != id } else { isAnyDraggedEntry(id) }
             case nil: false
         }
     }
@@ -91,14 +92,13 @@ extension TabsModel {
                 return source.id != item
             case (.entry, .moveBefore), (.entry, .moveAfter):
                 // A favourite or a tile, not a folder.
-                guard let index = workspace.items.firstIndex(where: { $0.id == item }) else { return false }
-                return canDropDragged(in: .today(at: action == .moveBefore ? index : index + 1))
+                guard let slot = todaySlot(around: item, action: action) else { return false }
+                return canDropDragged(in: slot)
             case (.document, _):
                 return true
             case (.entry(let id), .split):
-                // Any kept entry (favorite or pinned, not a folder) can split with a tab (t465).
-                let origin = Self.dragOrigin ?? self
-                return origin.keeper(of: id).favorites.entry(id) != nil
+                // Any kept entry (favorite or pinned, not a folder) can split with a tab (t465), including across Spaces (t457).
+                return isAnyDraggedEntry(id)
             case (nil, _):
                 return false
         }
@@ -120,8 +120,8 @@ extension TabsModel {
             drag = .item(released)
         } else if case .entry = drag {
             // A kept entry dropped among the tabs leaves the Favorites or the grid, as a tab at that place.
-            guard let index = workspace.items.firstIndex(where: { $0.id == item }) else { return false }
-            return dropDragged(in: .today(at: action == .moveBefore ? index : index + 1))
+            guard let slot = todaySlot(around: item, action: action) else { return false }
+            return dropDragged(in: slot)
         }
         dragged = nil
         // Put in order among the tabs, a pane of a split moves its whole tab; on a row's half it still joins it.
@@ -135,6 +135,11 @@ extension TabsModel {
         }
         change { $0.applyTabDrop(moved, onto: item, action: action) }
         return true
+    }
+
+    private func todaySlot(around item: Workspace.ItemID, action: TabDropAction) -> SectionDrop? {
+        guard let index = workspace.items.firstIndex(where: { $0.id == item }) else { return nil }
+        return .today(at: action == .moveBefore ? index : index + 1)
     }
 
     private func dropDraggedIntoKeptEntry(

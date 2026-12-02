@@ -16,6 +16,9 @@ package struct SpacesRow: View {
     @Environment(\.surfaceStyle) private var surface
     /// The Space whose icon is being dragged.
     @State private var dragged: Space.ID?
+    /// A tab drag hovering over a Space's icon: switches to that Space after `Design.Motion.spaceDragDwell` (t457).
+    @State private var hoveredSpace: Space.ID?
+    @State private var hoverTask: Task<Void, Never>?
 
     /// Dots always (`sidebar.spaces` "dots"), the shown Space's too.
     let onlyDots: Bool
@@ -91,7 +94,9 @@ package struct SpacesRow: View {
         )
         .environment(\.sidebarButtonMetrics, dot ? metrics.narrowed(to: Design.SpaceDot.button) : metrics)
         .background(
-            Color.primary.opacity(shown && !dot ? Design.Fill.selected : 0),
+            Color.primary.opacity(
+                (shown && !dot) || hoveredSpace == space.space.id ? Design.Fill.selected : 0
+            ),
             in: .rect(cornerRadius: metrics.radius, style: .continuous)
         )
         .accessibilityLabel(space.space.name)
@@ -108,9 +113,42 @@ package struct SpacesRow: View {
             return NSItemProvider(object: space.space.id.uuidString as NSString)
         }
         .onDrop(
-            of: [.text],
-            delegate: SpaceDrop(target: space.space.id, dragged: $dragged, spaces: spaces, animation: animation)
+            of: [.text, .plainText, .utf8PlainText],
+            delegate: SpaceDrop(
+                target: space,
+                dragged: $dragged,
+                spaces: spaces,
+                tabs: tabs,
+                animation: animation,
+                beginHover: beginTabHover,
+                endHover: endTabHover
+            )
         )
+        .onDisappear { cancelTabHover() }
+    }
+
+    private func beginTabHover(_ space: SpaceModel) {
+        guard hoveredSpace != space.space.id else { return }
+        cancelTabHover()
+        hoveredSpace = space.space.id
+        hoverTask = runtime.task(role: .observation) { @MainActor in
+            await runtime.sleep(for: Design.Motion.spaceDragDwell)
+            guard !Task.isCancelled, hoveredSpace == space.space.id, tabs.dragTargets != nil else { return }
+            tabs.show(spaceInOrder: space)
+            if tabs.dragged != nil { tabs.refreshDragTargets() }
+            hoveredSpace = nil
+        }
+    }
+
+    private func endTabHover(_ id: Space.ID) {
+        guard hoveredSpace == id else { return }
+        cancelTabHover()
+    }
+
+    private func cancelTabHover() {
+        hoverTask?.cancel()
+        hoverTask = nil
+        hoveredSpace = nil
     }
 
     private var animation: Animation? {
