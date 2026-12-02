@@ -40,6 +40,8 @@ extension Design {
         package static let accentPressed = 0.8
         /// Secondary text on the accent (a selected choice row's subtitle).
         package static let inkSecondary = 0.75
+        /// A sidebar row being dragged, in the place it left: empty, its room kept until the drop (the owner, 2026-12-02).
+        package static let draggedAway = 0.0
         /// Behind the command bar, over the window (black).
         package static let backdrop = 0.18
         /// A separator drawn as a fill (primary), and a divider made fainter.

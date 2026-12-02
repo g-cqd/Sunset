@@ -227,6 +227,8 @@ package struct TabSidebar: View {
             }
             .rowDragAndDrop(tabs, row: .tab(item.id), owner: item.id, size: rowSizes[item.id], active: $rowDrop)
             .inkedContextMenu { TabRowMenu(tabs: tabs, item: item.id, animation: layout.smooth) }
+            // Outside the drag: the picture that follows the pointer is drawn from what is inside it, never empty.
+            .draggedAway(tabs.isDraggedAway(.tab(item.id)))
     }
 
     /// The in-place name of a row while it is being renamed.

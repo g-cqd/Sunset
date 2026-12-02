@@ -160,6 +160,7 @@ struct PinnedGrid: View {
         .inkedContextMenu { KeptEntryMenu(tabs: tabs, entry: entry, animation: layout.smooth) }
         // Dragged out: onto the Favorites it is a favourite there, onto the tabs a tab again.
         .onDrag { tabs.itemProvider(for: .entry(entry.id)) }
+        .draggedAway(tabs.isDraggedAway(.node(entry.id)))
         .iconPopover(tabs: tabs, row: .node(entry.id))
         // A tile has no text to edit in place: its name is asked beside it.
         .popover(

@@ -61,6 +61,8 @@ struct FavoritesSection: View {
                             case nil: EmptyView()
                         }
                     }
+                    // Dragged, or inside a folder dragged: its place stays, empty.
+                    .draggedAway(tabs.isDraggedAway(.node(row.id)))
                     .padding(.leading, Double(row.level) * Design.Space.l)
                     // A folder's rows slide out from under it as it unfolds, back as it folds.
                     .transition(.move(edge: .top).combined(with: .opacity))
