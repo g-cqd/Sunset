@@ -14,7 +14,11 @@ extension View {
     ) -> some View {
         selectionTaps(tabs, row: row) { tabs.show(row) }
             .iconPopover(tabs: tabs, row: row)
-            .onDrag { tabs.itemProvider(for: row.dragPayload) }
+            .onDrag {
+                let provider = tabs.itemProvider(for: row.dragPayload)
+                DragUnderWay.shared.rowHeight = size.map { Double($0.height) }
+                return provider
+            }
             .onDrop(
                 of: [.plainText, .utf8PlainText],
                 delegate: RowDropDelegate.make(

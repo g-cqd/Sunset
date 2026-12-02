@@ -11,6 +11,8 @@ extension TabsModel {
         }
         set {
             DragUnderWay.shared.origin = newValue
+            // The drag ended: the next is a row's only when a row says so.
+            if newValue == nil { DragUnderWay.shared.rowHeight = nil }
         }
     }
 

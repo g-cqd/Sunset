@@ -24,14 +24,13 @@ extension TabSidebar {
         }
     }
 
-    /// How far the row moves to make room where the dragged tab would go (`RowMakingRoom`).
-    func roomOffset(_ id: Workspace.ItemID) -> CGFloat {
-        RowMakingRoom.offset(
-            of: id,
+    /// The gap that opens where the dragged tab would land (`RowMakingRoom`).
+    var openGap: Int? {
+        RowMakingRoom.gap(
             rows: tabs.workspace.items.map(\.id),
             gap: gapRoom,
             drop: rowDrop,
-            room: layout.rowMakingRoom
+            dragged: tabs.dragged.flatMap { if case .item(let item) = $0 { item } else { nil } }
         )
     }
 }

@@ -4,7 +4,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// After Today's last tab, while something is dragged: a row's room that takes it as the last tab, so that a tile or a
-/// favourite can come back to Today even when it has no tab to be dropped beside.
+/// favourite can come back to Today even when it has no tab to be dropped beside. Unseen until the drag is over it.
 struct TodayEndDrop: View {
     let tabs: TabsModel
     let layout: ShellSettings.Layout
@@ -15,7 +15,7 @@ struct TodayEndDrop: View {
         Color.clear
             .frame(height: Design.oneLineHeight(layout, height: Design.Size.tabRow))
             .contentShape(.rect)
-            .dropTarget(shown: tabs.canDropDragged(in: end), targeted: targeted, radius: layout.tabRadius)
+            .dropTarget(shown: targeted && tabs.canDropDragged(in: end), targeted: targeted, radius: layout.tabRadius)
             .onDrop(of: [.plainText, .utf8PlainText], isTargeted: $targeted) { _ in
                 withAnimation(layout.smooth) { tabs.dropDragged(in: end) }
             }

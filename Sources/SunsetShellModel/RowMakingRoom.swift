@@ -1,45 +1,35 @@
-package import CoreGraphics
 package import SunsetPane
 
-/// How far a tab's row moves aside while a tab is dragged over the list ("tabs move around to make room where the
-/// dragged one goes"): the row a drop would go before moves down, the one it would go after moves up, each by half the
-/// room; nothing for a split, nothing for the others.
+/// Where a list of sidebar rows opens a slot while a tab is dragged over it ("tabs move around to make room where the
+/// dragged one goes"): the gap the drop would land in, between two rows, opens as tall as the dragged row, and the rows
+/// below move down. Not for a split, nor over the dragged row's own place.
 package enum RowMakingRoom {
-    /// The vertical offset of the row `row` for a drop `action` on `owner`, making `room` points between two rows.
-    package static func offset<ID: Equatable>(
-        of row: ID,
-        rows: [ID],
-        owner: ID,
-        action: TabDropAction,
-        room: CGFloat
-    )
-        -> CGFloat
-    {
-        guard let at = rows.firstIndex(of: owner), let index = rows.firstIndex(of: row) else { return 0 }
-        // The gap the drop opens: between `above` and `above + 1`.
-        let above: Int
-        switch action {
-            case .moveBefore: above = at - 1
-            case .moveAfter: above = at
-            case .split: return 0
-        }
-        if index == above { return -room / 2 }
-        if index == above + 1 { return room / 2 }
-        return 0
-    }
-
-    /// The same for a drag over the gap above the row `gap` (a drop before it) or, when over none, a drop `drop` on a row.
-    /// The gap is named by its row, not its place (t450): a drop that moved the rows above it changed its place, so the
-    /// gap was not forgotten and two rows stayed apart, each over its neighbour, until the sidebar was made again.
-    package static func offset<ID: Equatable>(
-        of row: ID,
+    /// The gap that opens: `index` is before the row at `index`, `rows.count` after the last; nil when none does.
+    ///
+    /// - `gap`: the gap the drag is over, named by the row under it (t450: kept by its place, it outlived a drop that
+    ///   moved the rows above it, and two rows stayed over each other).
+    /// - `drop`: else, the row the drag is over and the half it is in (before or after it; a split opens nothing).
+    /// - `dragged`: the row dragged, when it is in `rows`: over its own place (the gap just above or below it) a drop
+    ///   leaves it where it is, so nothing opens until it leaves its slot (the owner, 2026-12-02: "everything jumps").
+    package static func gap<ID: Equatable>(
         rows: [ID],
         gap: ID?,
         drop: (owner: ID, place: TabDropAction)?,
-        room: CGFloat
-    ) -> CGFloat {
-        let overGap = gap.flatMap { below in rows.contains(below) ? (below, TabDropAction.moveBefore) : nil }
-        guard let (owner, action) = overGap ?? drop.map({ ($0.owner, $0.place) }) else { return 0 }
-        return offset(of: row, rows: rows, owner: owner, action: action, room: room)
+        dragged: ID? = nil
+    ) -> Int? {
+        let index: Int
+        if let gap, let below = rows.firstIndex(of: gap) {
+            index = below
+        } else if let drop, let at = rows.firstIndex(of: drop.owner) {
+            switch drop.place {
+                case .moveBefore: index = at
+                case .moveAfter: index = at + 1
+                case .split: return nil
+            }
+        } else {
+            return nil
+        }
+        if let dragged, let own = rows.firstIndex(of: dragged), index == own || index == own + 1 { return nil }
+        return index
     }
 }

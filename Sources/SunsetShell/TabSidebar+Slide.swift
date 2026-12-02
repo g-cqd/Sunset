@@ -16,37 +16,45 @@ extension TabSidebar {
 
     /// The Pinned grid.
     var pinnedPart: some View {
-        PinnedGrid(tabs: tabs, layout: layout)
+        PinnedGrid(tabs: tabs, layout: layout, approached: $pinnedApproached)
             .padding(.horizontal, layout.tabSideInset)
             .frame(maxWidth: .infinity)
     }
 
-    /// The Favorites.
+    /// The Favorites. With nothing pinned they are the list's top, where a drag to pin comes (`pinnedApproach`).
     var favoritesPart: some View {
         FavoritesSection(tabs: tabs, settings: settings, layout: layout)
             .padding(.horizontal, layout.tabSideInset)
             .frame(maxWidth: .infinity)
+            .overlay(alignment: .top) { pinnedApproach }
     }
 
     /// Today's tabs.
     var today: some View {
-        // Between two tabs, and at the top, a gap that takes a drop; after the last, `TodayEndDrop`.
-        LazyVStack(spacing: 0) {
+        // Between two tabs, and at the top, a gap that takes a drop; after the last, `TodayEndDrop`, a row's room already.
+        let open = openGap
+        return LazyVStack(spacing: 0) {
             ForEach(Array(tabs.workspace.items.enumerated()), id: \.element.id) { index, item in
                 if isPreview {
                     if index > 0 { Color.clear.frame(height: layout.tabSpacing) }
                 } else {
-                    // The rows beside it make room instead of a line; the gap stays where it is, so that the rows
+                    // It opens into a slot instead of a line, and takes the drop over all of it, so that the rows
                     // moving do not take the drop from under the pointer.
-                    GapDrop(tabs: tabs, layout: layout, place: .today(at: index), between: index > 0, line: false) {
-                        targeted in
-                        if targeted { gapRoom = item.id } else if gapRoom == item.id { gapRoom = nil }
-                    }
+                    GapDrop(
+                        above: item.id,
+                        at: index,
+                        open: open,
+                        place: .today(at: index),
+                        tabs: tabs,
+                        layout: layout,
+                        gapRoom: $gapRoom
+                    )
                 }
                 row(item)
             }
             if tabs.dragTargets != nil, !isPreview { TodayEndDrop(tabs: tabs, layout: layout) }
         }
+        .animation(layout.smooth, value: open)
         .padding(.horizontal, layout.tabSideInset)
         .frame(maxWidth: .infinity)
         // A drag that ended leaves no room made: a gap or a row it was over may have gone without being told.

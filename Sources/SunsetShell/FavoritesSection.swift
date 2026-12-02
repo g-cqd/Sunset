@@ -42,17 +42,18 @@ struct FavoritesSection: View {
                     if case .entry(let entry) = favorites.node(row.id) { return tabs.shows(entry) }
                     return true
                 }
+            let open = openGap(rows: shown.map(\.id))
             VStack(spacing: 0) {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { index, row in
                     GapDrop(
+                        above: row.id,
+                        at: index,
+                        open: open,
+                        place: tabs.favoritesGap(index),
                         tabs: tabs,
                         layout: layout,
-                        place: tabs.favoritesGap(index),
-                        between: index > 0,
-                        line: false
-                    ) { targeted in
-                        if targeted { gapRoom = row.id } else if gapRoom == row.id { gapRoom = nil }
-                    }
+                        gapRoom: $gapRoom
+                    )
                     Group {
                         switch favorites.node(row.id) {
                             case .entry(let entry): entryRow(entry)
@@ -61,20 +62,30 @@ struct FavoritesSection: View {
                         }
                     }
                     .padding(.leading, Double(row.level) * Design.Space.l)
-                    .offset(y: roomOffset(row.id, rows: shown.map(\.id)))
-                    .animation(layout.smooth, value: roomOffset(row.id, rows: shown.map(\.id)))
                     // A folder's rows slide out from under it as it unfolds, back as it folds.
                     .transition(.move(edge: .top).combined(with: .opacity))
                 }
-                GapDrop(tabs: tabs, layout: layout, place: tabs.favoritesGap(shown.count), between: false)
+                GapDrop(
+                    tabs: tabs,
+                    layout: layout,
+                    place: tabs.favoritesGap(shown.count),
+                    between: false,
+                    opened: open == shown.count ? layout.openedGap : 0
+                )
             }
+            .animation(layout.smooth, value: open)
         }
         FavoritesLine(tabs: tabs, layout: layout, visible: tabs.linesShown.afterFavorites)
     }
 
-    /// How far the row moves to make room where the dragged tab would go (`RowMakingRoom`).
-    private func roomOffset(_ id: Favorites.NodeID, rows: [Favorites.NodeID]) -> CGFloat {
-        RowMakingRoom.offset(of: id, rows: rows, gap: gapRoom, drop: drop, room: layout.rowMakingRoom)
+    /// The gap that opens where the dragged tab would land (`RowMakingRoom`).
+    private func openGap(rows: [Favorites.NodeID]) -> Int? {
+        RowMakingRoom.gap(
+            rows: rows,
+            gap: gapRoom,
+            drop: drop,
+            dragged: tabs.dragged.flatMap { if case .entry(let entry) = $0 { entry } else { nil } }
+        )
     }
 
     private func entryRow(_ entry: Favorites.Entry) -> some View {

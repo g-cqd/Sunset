@@ -12,20 +12,28 @@ import UniformTypeIdentifiers
 struct PinnedGrid: View {
     let tabs: TabsModel
     let layout: ShellSettings.Layout
+    /// A drag came to the top of the list while there is no pinned entry (`TabSidebar.pinnedApproach`): the grid opens.
+    var approached: Binding<Bool> = .constant(false)
     @State private var targeted = false
     /// The tile a drag is over, and how a drop on it would land (before, after, or split left/right).
     @State private var tileDrop: (owner: Favorites.NodeID, place: TabDropAction)?
     @State private var tileWidths: [Favorites.NodeID: Double] = [:]
     @Environment(\.accent) private var accent
 
-    /// A drag under way would be pinned here: the grid is there, even empty, and outlined.
+    /// A drag under way would be pinned here.
     private var takesDrag: Bool {
         tabs.dragTargets?.pinned == true
     }
 
+    /// Such a drag is over the grid, or came to the top of an empty one (`approached`): only then the grid opens a place
+    /// for it, outlined (the owner, 2026-12-02: as a drag began, the grid grew and everything jumped).
+    private var near: Bool {
+        takesDrag && (targeted || tileDrop != nil || approached.wrappedValue)
+    }
+
     var body: some View {
         let entries = tabs.pinnedEntries
-        if !entries.isEmpty || takesDrag {
+        if !entries.isEmpty || near {
             PinnedTiles(gap: layout.tabSpacing) {
                 ForEach(entries) { entry in
                     tile(entry)
@@ -53,32 +61,39 @@ struct PinnedGrid: View {
                 }
                 // The place kept for what is being dragged in ("an invisible placeholder slot"), outlined as the grid
                 // is while the drag is under way.
-                if takesDrag {
+                if near {
                     Color.clear
                         .dropTarget(shown: true, targeted: targeted, radius: layout.tabRadius)
                         .accessibilityHidden(true)
                 }
             }
             .animation(layout.smooth, value: entries.map(\.id))
-            .animation(layout.smooth, value: takesDrag)
+            .animation(layout.smooth, value: near)
             // The tiles reach the rows' edges; the grid's outline is drawn around them, past the edges, so that it does
             // not move them.
             .background {
                 Color.clear
                     .padding(-Design.Space.xs)
-                    .dropTarget(shown: takesDrag && !entries.isEmpty, targeted: false, radius: layout.tabRadius)
+                    .dropTarget(shown: near && !entries.isEmpty, targeted: false, radius: layout.tabRadius)
             }
             .padding(.top, Design.Space.xs)
             // The line under the grid, as under the Favorites; the rows' spacing above it.
             .padding(.bottom, layout.tabSpacing)
             .overlay(alignment: .bottom) {
-                SectionSeparator(layout: layout, visible: tabs.linesShown.afterPinned && !takesDrag)
+                SectionSeparator(layout: layout, visible: tabs.linesShown.afterPinned && !near)
                     .offset(y: SectionSeparator.room)
             }
             .padding(.bottom, SectionSeparator.room)
             .contentShape(.rect)
             .onDrop(of: [.plainText, .utf8PlainText], isTargeted: $targeted) { _ in
                 withAnimation(layout.smooth) { tabs.pinDragged() }
+            }
+            // The drag left the grid it came to, or ended: an empty grid closes again.
+            .onChange(of: targeted) { _, now in
+                if !now { approached.wrappedValue = false }
+            }
+            .onChange(of: takesDrag) { _, now in
+                if !now { approached.wrappedValue = false }
             }
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Pinned")

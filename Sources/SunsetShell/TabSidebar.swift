@@ -39,6 +39,8 @@ package struct TabSidebar: View {
     @State var rowDrop: (owner: Workspace.ItemID, place: TabDropAction)?
     /// The gap between tabs a drag is over, named by the tab under it: the rows beside it move apart.
     @State var gapRoom: Workspace.ItemID?
+    /// A drag came to the top of the list with nothing pinned: the Pinned grid opens a place for it.
+    @State var pinnedApproached = false
     @State private var rowSizes: [Workspace.ItemID: CGSize] = [:]
     @State private var rowFrames: [Workspace.ItemID: CGRect] = [:]
     /// Index of the row whose close button was just clicked, while the pointer remains inside the sidebar.
@@ -212,8 +214,6 @@ package struct TabSidebar: View {
                     rowDropOverlay(action)
                 }
             }
-            .offset(y: roomOffset(item.id))
-            .animation(layout.smooth, value: roomOffset(item.id))
             .onHover { inside in
                 if inside {
                     if let slot = tabs.workspace.items.firstIndex(where: { $0.id == item.id }), closingSlot != slot {

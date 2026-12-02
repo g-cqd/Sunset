@@ -14,22 +14,19 @@ struct GapDrop: View {
     var between = true
     /// Its line shows while a drop it would take is over it; off where the rows make room instead.
     var line = true
+    /// Opened by this much where a drop would land (`RowMakingRoom`): a slot for the dragged row, the rows below moved down.
+    var opened: Double = 0
     /// Told when a drop it would take comes over it and leaves.
     var onTargeted: (Bool) -> Void = { _ in }
     @State private var targeted = false
 
-    /// How far into the rows beside it the gap takes a drop.
-    private var reach: Double {
-        Design.oneLineHeight(layout, height: Design.Size.tabRow) / 4
-    }
-
     var body: some View {
-        let height = between ? layout.tabSpacing : 0
+        let height = (between ? layout.tabSpacing : 0) + opened
         Color.clear
             .frame(height: height)
             .overlay {
                 Color.clear
-                    .frame(height: height + 2 * reach)
+                    .frame(height: height + 2 * layout.dropReach)
                     .contentShape(.rect)
                     .overlay {
                         if targeted, line {
@@ -82,8 +79,14 @@ extension ShellSettings.Layout {
         (tabSpacing + Design.Space.hair) / 2
     }
 
-    /// How much room the rows make where a dragged tab would go: a third of a row.
-    var rowMakingRoom: Double {
-        Design.Space.xl
+    /// How far past its edges a place to drop takes a drop: a quarter of a row.
+    var dropReach: Double {
+        Design.oneLineHeight(self, height: Design.Size.tabRow) / 4
+    }
+
+    /// How much a gap opens where a dragged tab would land: the dragged row's height and one spacing, a slot as the rows
+    /// have (the owner, 2026-12-02: half a tab was not enough).
+    @MainActor var openedGap: Double {
+        (DragUnderWay.shared.rowHeight ?? Design.oneLineHeight(self, height: Design.Size.tabRow)) + tabSpacing
     }
 }

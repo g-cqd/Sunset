@@ -3,8 +3,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// The thin line between the Favorites and the tabs. A tab dropped on it is kept at the end of the Favorites. While a drag that it would take
-/// is under way it is a place to drop, outlined and said ("Keep in Favorites"). With no Favorites yet it is drawn only while a tab is held
-/// over it: an empty sidebar looks as before.
+/// is under way, it takes it over a band reaching a quarter of a row above it; only when the drag comes into that band does it open into a
+/// place to drop, outlined and said ("Keep in Favorites"): a drag that begins moves nothing (the owner, 2026-12-02: "everything jumps").
 struct FavoritesLine: View {
     let tabs: TabsModel
     let layout: ShellSettings.Layout
@@ -18,7 +18,7 @@ struct FavoritesLine: View {
 
     var body: some View {
         Group {
-            if takesDrag {
+            if takesDrag, targeted {
                 Label("Keep in Favorites", systemImage: "star")
                     .font(Design.Text.detail)
                     .foregroundStyle(targeted ? .primary : .secondary)
@@ -32,16 +32,23 @@ struct FavoritesLine: View {
                 SectionSeparator(layout: layout, visible: visible, collapsed: !visible && !tabs.pinnedEntries.isEmpty)
             }
         }
-        .contentShape(.rect)
-        .onDrop(
-            of: [.plainText, .utf8PlainText],
-            delegate: TargetDrop(
-                targeted: $targeted,
-                allows: { tabs.canDropOnFavoritesLine },
-                drop: { tabs.dropDraggedOnFavoritesLine() }
-            )
-        )
+        .overlay {
+            // The band that takes the drop: the line or the place it opened into, and a quarter of a row above, so that
+            // it stays under the pointer as it opens.
+            Color.clear
+                .padding(.top, -layout.dropReach)
+                .contentShape(.rect)
+                .onDrop(
+                    of: [.plainText, .utf8PlainText],
+                    delegate: TargetDrop(
+                        targeted: $targeted,
+                        allows: { tabs.canDropOnFavoritesLine },
+                        drop: { tabs.dropDraggedOnFavoritesLine() }
+                    )
+                )
+                .allowsHitTesting(takesDrag)
+        }
+        .zIndex(1)
         .animation(layout.smooth, value: targeted)
-        .animation(layout.smooth, value: takesDrag)
     }
 }
