@@ -1,3 +1,5 @@
+internal import AemiKernels
+
 /// A minimal PNG writer for surfaces: 8-bit RGBA, no filtering and stored (uncompressed) deflate blocks. Large files, but nothing to get wrong, no
 /// dependency, and every viewer reads it: for looking at what the renderer drew.
 public enum PNG {
@@ -54,25 +56,18 @@ public enum PNG {
     }
 
     static func adler32(_ data: [UInt8]) -> UInt32 {
-        var a: UInt32 = 1
-        var b: UInt32 = 0
-        for byte in data {
-            a = (a + UInt32(byte)) % 65521
-            b = (b + a) % 65521
+        guard !data.isEmpty else { return 1 }
+        return data.withUnsafeBufferPointer { buf in
+            guard let base = buf.baseAddress else { return 1 }
+            return unsafe AemiKernels.adler32Update(1, base: base, count: buf.count)
         }
-        return b << 16 | a
     }
 
-    private static let crcTable: [UInt32] = (0 ..< 256)
-        .map { index in
-            var value = UInt32(index)
-            for _ in 0 ..< 8 { value = value & 1 != 0 ? 0xEDB8_8320 ^ (value >> 1) : value >> 1 }
-            return value
-        }
-
     static func crc32(_ data: [UInt8]) -> UInt32 {
-        var crc: UInt32 = 0xFFFF_FFFF
-        for byte in data { crc = crcTable[Int((crc ^ UInt32(byte)) & 0xFF)] ^ (crc >> 8) }
-        return ~crc
+        guard !data.isEmpty else { return 0 }
+        return data.withUnsafeBufferPointer { buf in
+            guard let base = buf.baseAddress else { return 0 }
+            return unsafe AemiKernels.crc32IEEE(0, base, count: buf.count)
+        }
     }
 }

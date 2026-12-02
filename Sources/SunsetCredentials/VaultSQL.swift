@@ -18,7 +18,11 @@ final class VaultSQL {
         }
         handle = unsafe opened
         try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: path)
-        guard run("PRAGMA secure_delete = ON"), run("PRAGMA journal_mode = DELETE") else { return nil }
+        // `fullfsync = ON` ensures APFS issues `F_FULLFSYNC` (NVMe media flush) on transaction commit
+        // rather than volatile-cache `fsync` (Pillai et al., OSDI 2014).
+        guard run("PRAGMA secure_delete = ON"), run("PRAGMA journal_mode = DELETE"), run("PRAGMA fullfsync = ON") else {
+            return nil
+        }
     }
 
     deinit {

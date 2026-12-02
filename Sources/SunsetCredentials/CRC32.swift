@@ -1,11 +1,13 @@
-/// CRC-32 as zip has it (ISO 3309, the reflected polynomial 0xEDB88320): a zipped file's check.
-enum CRC32 {
-    private static let table: [UInt32] = (0 ..< 256)
-        .map { index in
-            (0 ..< 8).reduce(UInt32(index)) { value, _ in value & 1 == 1 ? 0xEDB8_8320 ^ (value >> 1) : value >> 1 }
-        }
+internal import AemiKernels
 
+/// CRC-32 as zip has it (ISO 3309 / IEEE 802.3): delegated to `AemiKernels.crc32IEEE` (8-way PMULL
+/// + 3-stream `__crc32d`, ~76.5 GB/s on Apple Silicon).
+enum CRC32 {
     static func of(_ bytes: [UInt8]) -> UInt32 {
-        ~bytes.reduce(UInt32.max) { crc, byte in table[Int((crc ^ UInt32(byte)) & 0xFF)] ^ (crc >> 8) }
+        guard !bytes.isEmpty else { return 0 }
+        return bytes.withUnsafeBufferPointer { buf in
+            guard let base = buf.baseAddress else { return 0 }
+            return unsafe AemiKernels.crc32IEEE(0, base, count: buf.count)
+        }
     }
 }

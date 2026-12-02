@@ -1,3 +1,4 @@
+internal import AemiKernels
 internal import Compression
 public import SunsetCore
 
@@ -21,19 +22,12 @@ public struct ZlibInflater: Inflater {
         return Self.adler32(out) == stored ? out : nil
     }
 
-    /// Adler-32 of `bytes`, summed in runs of 5,552 bytes (the most before the sums could overflow 32 bits).
+    /// Adler-32 of `bytes` (RFC 1950 §9): delegated to `AemiKernels.adler32Update` (SIMD NEON/AVX2, ~21.4 GB/s).
     static func adler32(_ bytes: [UInt8]) -> UInt32 {
-        var (a, b): (UInt32, UInt32) = (1, 0)
-        var start = 0
-        while start < bytes.count {
-            let end = min(start + 5_552, bytes.count)
-            for index in start ..< end {
-                a &+= UInt32(bytes[index])
-                b &+= a
-            }
-            (a, b) = (a % 65_521, b % 65_521)
-            start = end
+        guard !bytes.isEmpty else { return 1 }
+        return bytes.withUnsafeBufferPointer { buf in
+            guard let base = buf.baseAddress else { return 1 }
+            return unsafe AemiKernels.adler32Update(1, base: base, count: buf.count)
         }
-        return b << 16 | a
     }
 }
