@@ -65,6 +65,12 @@ struct EntryDraftTests {
         draft.entry.move(ids[0], onto: ids[0])
         #expect(draft.entry.sections[0].fields.count == 4)
         #expect(draft.isChanged)
+        // onMove semantics (t455): moving index 0 before index 3 lands at index 2; moving index 3 to 0 lands first.
+        let section = draft.entry.sections[0].id
+        draft.entry.move(fieldsAt: IndexSet(integer: 0), to: 3, in: section)
+        #expect(draft.entry.sections[0].fields.map(\.name) == ["Password", "Website", "One-Time Code", "Username"])
+        draft.entry.move(fieldsAt: IndexSet(integer: 3), to: 0, in: section)
+        #expect(draft.entry.sections[0].fields.map(\.name) == ["Username", "Password", "Website", "One-Time Code"])
     }
 
     @Test func `a code read from a QR code sets up the entry: its code field, and the title and username left empty`()

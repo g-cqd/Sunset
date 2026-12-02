@@ -17,6 +17,8 @@ struct PasswordFieldRow: View {
     let readCode: @MainActor (OneTimeCodeURI) -> Void
     let remove: () -> Void
     let edits: FieldEdits
+    /// The field currently dragged in this entry (`PasswordEntryPage`).
+    @Binding var draggedField: UUID?
     /// Another field dropped on it: moved here.
     let moveHere: (UUID) -> Void
     /// A secret shown in clear by its eye button, until the page is left (n101).

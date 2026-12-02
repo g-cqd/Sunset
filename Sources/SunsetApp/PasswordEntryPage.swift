@@ -16,6 +16,8 @@ struct PasswordEntryPage: View {
     @State private var draft: EntryDraft
     @State private var editing = false
     @State private var keeping: Task<Void, Never>?
+    /// The field currently being dragged (t455: avoids `dropDestination(for: String.self)` failing inside a grouped Form).
+    @State private var draggedField: UUID?
     /// Whether the window is the key one: the edits are kept when it is no longer (the focus went elsewhere).
     @Environment(\.appearsActive) private var appearsActive
 
@@ -98,8 +100,13 @@ struct PasswordEntryPage: View {
                         readCode: { code in draft.setUp(code) },
                         remove: { draft.entry.remove(field.id) },
                         edits: FieldEdits { draft.entry.apply($0, to: field.id) },
+                        draggedField: $draggedField,
                         moveHere: { moved in withAnimation(.smooth) { draft.entry.move(moved, onto: field.id) } }
                     )
+                }
+                .onMove { offsets, destination in
+                    guard editing else { return }
+                    withAnimation(.smooth) { draft.entry.move(fieldsAt: offsets, to: destination, in: section.id) }
                 }
             }
         }

@@ -1,6 +1,7 @@
 import SunsetCredentials
 import SunsetShell
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// A field's row while its entry is edited: its name and its value (a secret one masked until its eye is pressed), and its
 /// menu: generate, set up a code, Edit Field (its name, kind and secrecy, in a sheet: t334), remove.
@@ -14,7 +15,12 @@ extension PasswordFieldRow {
             HStack(spacing: Design.Space.s) {
                 Image(systemName: "line.3.horizontal")
                     .foregroundStyle(.tertiary)
-                    .draggable(field.id.uuidString)
+                    .padding(Design.Space.xs)
+                    .contentShape(.rect)
+                    .onDrag {
+                        draggedField = field.id
+                        return NSItemProvider(object: field.id.uuidString as NSString)
+                    }
                     .accessibilityLabel("Move \(shownName)")
                 TextField("Name", text: name, prompt: Text(kindName))
                     .labelsHidden()
@@ -22,11 +28,11 @@ extension PasswordFieldRow {
                     .fixedSize()
             }
         }
-        .dropDestination(for: String.self) { ids, _ in
-            guard let id = ids.first.flatMap(UUID.init(uuidString:)) else { return false }
-            moveHere(id)
-            return true
-        }
+        .contentShape(.rect)
+        .onDrop(
+            of: [.plainText, .utf8PlainText],
+            delegate: FieldRowDrop(target: field.id, dragged: $draggedField, moveHere: moveHere)
+        )
         .sheet(isPresented: $editingField) {
             FieldEditSheet(field: field, save: edits.apply)
         }
@@ -101,6 +107,32 @@ extension PasswordFieldRow {
                 items: items,
                 onRestore: editing ? { value = $0 } : nil
             )
+        }
+    }
+
+    /// Receives a dragged field over another field's row, using `dragged` synchronously so it works inside a grouped Form
+    /// without async `Transferable` loading (t455).
+    private struct FieldRowDrop: DropDelegate {
+        let target: UUID
+        @Binding var dragged: UUID?
+        let moveHere: (UUID) -> Void
+
+        func validateDrop(info: DropInfo) -> Bool {
+            dragged != nil && dragged != target
+        }
+
+        func dropUpdated(info: DropInfo) -> DropProposal? {
+            DropProposal(operation: validateDrop(info: info) ? .move : .cancel)
+        }
+
+        func performDrop(info: DropInfo) -> Bool {
+            guard let moved = dragged, moved != target else {
+                dragged = nil
+                return false
+            }
+            dragged = nil
+            moveHere(moved)
+            return true
         }
     }
 }

@@ -87,6 +87,20 @@ extension VaultEntry {
         sections[target].fields.insert(moved, at: min(max(position, 0), fields.count))
     }
 
+    /// Moves the fields at `offsets` in `section` before `destination` (SwiftUI's `onMove` semantics).
+    public mutating func move(fieldsAt offsets: IndexSet, to destination: Int, in section: UUID) {
+        guard let index = sections.firstIndex(where: { $0.id == section }) else { return }
+        var fields = sections[index].fields
+        let valid = offsets.filter { fields.indices.contains($0) }
+        guard !valid.isEmpty else { return }
+        let moving = valid.map { fields[$0] }
+        let beforeCount = valid.count { $0 < destination }
+        for offset in valid.reversed() { fields.remove(at: offset) }
+        let insertAt = min(max(destination - beforeCount, 0), fields.count)
+        fields.insert(contentsOf: moving, at: insertAt)
+        sections[index].fields = fields
+    }
+
     /// Moves `field` to where `target` is (dropped on it): dragged down within a section it lands after the target, dragged
     /// up or from another section, before it.
     public mutating func move(_ field: UUID, onto target: UUID) {
