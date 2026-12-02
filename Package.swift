@@ -46,10 +46,10 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/g-cqd/Obfuscation.git", revision: "54edf49d7d1ebd52036e8c808cde49934576ca3b"),
         .package(url: "https://github.com/g-cqd/Aemi.git", revision: "4d4a77442b3362812362877fd2a81cfef5c2fa47"),
-        .package(url: "https://github.com/g-cqd/TerminalKit.git", revision: "2ee04429f31c270f75d98ae1db5e7070e6825e8f"),
+        .package(url: "https://github.com/g-cqd/TerminalKit.git", revision: "4fb576268936cfcd40b1452182392b3b4404eba3"),
         .package(
             url: "https://github.com/g-cqd/AemiMarkdown.git",
-            revision: "275d12e077b926942d896d7a023997bc9af60047"
+            revision: "aff01727ed0c7b5d6e42b8879acc5080ca2f9c16"
         ),
         .package(url: "https://github.com/g-cqd/AemiJSON.git", revision: "e35f008ad0616254dd39c52491533440c0f2cab3"),
         .package(

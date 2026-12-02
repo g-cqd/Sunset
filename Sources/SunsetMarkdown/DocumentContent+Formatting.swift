@@ -22,19 +22,13 @@ extension DocumentContent {
         proxy.perform(command)
     }
 
-    /// Inserts a Markdown table skeleton at the current caret/selection in one undoable edit (M-g / t210).
+    /// Inserts a Markdown table skeleton at the current caret/selection in one undoable edit (delegated to
+    /// `MarkdownLookKit`'s `MarkdownCommand.table`).
     package func insertMarkdownTable() {
         guard canFormatMarkdown else { return }
         if mode != .source { toggleMode() }
         proxy.focus()
         let selection = proxy.selection ?? (document.source.storage.length ..< document.source.storage.length)
-        let template = "\n| Column 1 | Column 2 |\n| --- | --- |\n| Value 1 | Value 2 |\n"
-        _ = document.source.apply(
-            MarkdownEdit(
-                range: selection,
-                replacement: template,
-                selection: (selection.lowerBound + 3) ..< (selection.lowerBound + 11)
-            )
-        )
+        _ = document.source.apply(MarkdownCommand.table.edit(in: document.source.text, selection: selection))
     }
 }

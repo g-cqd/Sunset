@@ -23,19 +23,10 @@ enum TextPieces {
         return pieces
     }
 
-    /// Where each piece begins, in bytes: 0, then the first byte of the first line of every top-level block after the first.
+    /// Where each piece begins, in bytes: delegated to `AemiMarkdown`'s `MarkdownDocument.topLevelBlockStarts`.
     private static func blockStarts(_ text: String) -> [Int] {
         guard !text.isEmpty else { return [] }
-        // Read as the page reads it (the same extensions), so that a piece is a block of the page.
-        let document = MarkdownParser.parse(Array(text.utf8), extensions: MarkdownLook.extensions)
-        var starts = [0]
-        var first = true
-        for block in document.topLevelBlocks where !block.sourceRange.isEmpty {
-            defer { first = false }
-            let start = block.sourceRange.lowerBound
-            if !first, start > starts[starts.count - 1] { starts.append(start) }
-        }
-        return starts
+        return MarkdownParser.parse(Array(text.utf8), extensions: MarkdownLook.extensions).topLevelBlockStarts
     }
 
     /// Where each line begins, in bytes.

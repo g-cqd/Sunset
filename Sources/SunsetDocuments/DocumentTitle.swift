@@ -1,5 +1,9 @@
+internal import AemiMarkdown
+internal import MarkdownLookKit
+
 /// What a document that lives in Sunset is called (from its content, no name of its own to manage): its first heading for
-/// Markdown, else its first line with something on it, else "Untitled". It changes as the text does.
+/// Markdown (extracted by `AemiMarkdown`'s parser so front matter and fenced `# comments` are never mistaken for headings),
+/// else its first line with something on it, else "Untitled".
 public enum DocumentTitle {
     /// Characters kept of a long first line.
     public static let limit = 80
@@ -7,21 +11,17 @@ public enum DocumentTitle {
 
     /// - Complexity: O(the text up to its first heading), at most the whole text.
     public static func of(_ text: String, kind: DocumentKind) -> String {
-        var first: Substring?
-        for line in text.split(separator: "\n", omittingEmptySubsequences: true) {
-            let trimmed = line.drop { $0 == " " || $0 == "\t" }
-            guard !trimmed.allSatisfy(\.isWhitespace) else { continue }
-            if first == nil { first = trimmed }
-            guard kind == .markdown else { break }
-            let hashes = trimmed.prefix { $0 == "#" }.count
-            let rest = trimmed.dropFirst(hashes)
-            if (1 ... 6).contains(hashes), rest.first == " " {
-                // The heading's text, without the marks a heading may end with.
-                let heading = clean(rest).reversed().drop { $0 == "#" || $0 == " " }.reversed()
-                if !heading.isEmpty { return cut(String(heading)) }
+        if kind == .markdown {
+            let doc = MarkdownParser.parse(Array(text.utf8), extensions: MarkdownLook.extensions)
+            if let heading = doc.firstHeadingText, !heading.isEmpty {
+                return cut(heading)
             }
         }
-        return first.map { cut(String(clean($0))) } ?? untitled
+        for line in text.split(separator: "\n", omittingEmptySubsequences: true) {
+            let trimmed = clean(line)
+            if !trimmed.isEmpty { return cut(String(trimmed)) }
+        }
+        return untitled
     }
 
     /// The name of the document's file when it leaves the store (the Trash, a file of the person's): what a file name cannot

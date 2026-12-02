@@ -15,11 +15,9 @@ struct PagePartView: View, Equatable {
         if kind == .markdown {
             NativeDocumentColumn(
                 document: LabSession(text: text).nativeDocument(settings: settings),
-                settings: settings
+                settings: settings,
+                includeVerticalMargins: false
             )
-            // The column has a page's margins above and below: taken back, a part is not a page.
-            .padding(.top, -size * 3.5)
-            .padding(.bottom, -size * 5)
         } else {
             Text(text)
                 .font(.system(size: size, design: .monospaced))
