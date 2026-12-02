@@ -42,34 +42,7 @@ extension TabsModel {
         bringDraggedHere()
         // If `pane` is inside an open Favorite or Pinned entry, split in place inside that entry instead of releasing to Today!
         if let targetModel = keeper(ofPane: pane), let targetEntry = targetModel.favorites.entry(containing: pane) {
-            if case .pane(let draggedPane) = dragged, targetEntry.open?.panes.contains(draggedPane) == true {
-                guard let content = targetModel.separate(pane: draggedPane) else { return false }
-                dragged = nil
-                guard
-                    targetModel.insertLayout(
-                        .pane(draggedPane),
-                        focused: draggedPane,
-                        beside: pane,
-                        edge: edge,
-                        contents: [draggedPane: content]
-                    )
-                else { return false }
-                showEntry(targetEntry.id)
-                return true
-            }
-            guard let extracted = takeDraggedForEntrySplit(excluding: targetEntry.id) else { return false }
-            dragged = nil
-            guard
-                targetModel.insertLayout(
-                    extracted.layout,
-                    focused: extracted.focused,
-                    beside: pane,
-                    edge: edge,
-                    contents: extracted.contents
-                )
-            else { return false }
-            showEntry(targetEntry.id)
-            return true
+            return dropDraggedIntoKeptEntry(targetEntry, in: targetModel, beside: pane, edge: edge)
         }
         takeDocumentDrag()
         guard var drag = dragged else { return false }
@@ -83,7 +56,12 @@ extension TabsModel {
             case .item(let id) where workspace.item(containing: pane)?.id == id:
                 bar = CommandBar(purpose: .splitWith(SplitChoice(pane: pane, edge: edge)))
             case .item(let id): drop(item: id, onto: pane, edge: edge)
-            case .pane(let id): movePane(id, beside: pane, edge: edge)
+            case .pane(let id):
+                if let detached = separateKeptPaneIntoToday(id) {
+                    drop(item: detached, onto: pane, edge: edge)
+                } else {
+                    movePane(id, beside: pane, edge: edge)
+                }
             case .entry, .document: return false
         }
         return true
@@ -103,7 +81,10 @@ extension TabsModel {
             case (.item(let id), _):
                 return id != item
             case (.pane(let pane), .split):
-                return workspace.item(containing: pane)?.focused != pane || workspace.item(containing: pane)?.id != item
+                if let itemContaining = workspace.item(containing: pane) {
+                    return itemContaining.focused != pane || itemContaining.id != item
+                }
+                return (keeper(ofPane: pane)?.favorites.entry(containing: pane)?.open?.panes.count ?? 0) > 1
             case (.pane(let pane), .moveBefore), (.pane(let pane), .moveAfter):
                 // The pane of a split's row carries the split.
                 guard let source = workspace.item(containing: pane) else { return false }
@@ -115,8 +96,9 @@ extension TabsModel {
             case (.document, _):
                 return true
             case (.entry(let id), .split):
-                // A favorite splits with a tab; a pinned tab does not.
-                return !isPinned(id)
+                // Any kept entry (favorite or pinned, not a folder) can split with a tab (t465).
+                let origin = Self.dragOrigin ?? self
+                return origin.keeper(of: id).favorites.entry(id) != nil
             case (nil, _):
                 return false
         }
@@ -144,12 +126,60 @@ extension TabsModel {
         dragged = nil
         // Put in order among the tabs, a pane of a split moves its whole tab; on a row's half it still joins it.
         var moved = drag
-        if case .pane(let pane) = drag, action == .moveBefore || action == .moveAfter,
+        if case .pane(let pane) = drag, let detached = separateKeptPaneIntoToday(pane) {
+            moved = .item(detached)
+        } else if case .pane(let pane) = drag, action == .moveBefore || action == .moveAfter,
             let source = workspace.item(containing: pane)
         {
             moved = .item(source.id)
         }
         change { $0.applyTabDrop(moved, onto: item, action: action) }
         return true
+    }
+
+    private func dropDraggedIntoKeptEntry(
+        _ targetEntry: Favorites.Entry,
+        in targetModel: FavoritesModel,
+        beside pane: PaneID,
+        edge: PaneEdge
+    ) -> Bool {
+        if case .pane(let draggedPane) = dragged, targetEntry.open?.panes.contains(draggedPane) == true {
+            guard let content = targetModel.separate(pane: draggedPane) else { return false }
+            dragged = nil
+            guard
+                targetModel.insertLayout(
+                    .pane(draggedPane),
+                    focused: draggedPane,
+                    beside: pane,
+                    edge: edge,
+                    contents: [draggedPane: content]
+                )
+            else { return false }
+            showEntry(targetEntry.id)
+            return true
+        }
+        guard let extracted = takeDraggedForEntrySplit(excluding: targetEntry.id) else { return false }
+        dragged = nil
+        guard
+            targetModel.insertLayout(
+                extracted.layout,
+                focused: extracted.focused,
+                beside: pane,
+                edge: edge,
+                contents: extracted.contents
+            )
+        else { return false }
+        showEntry(targetEntry.id)
+        return true
+    }
+
+    /// Separates a pane out of a split kept entry into a temporary Today tab so it can be dropped onto a Today pane or row.
+    private func separateKeptPaneIntoToday(_ pane: PaneID) -> Workspace.ItemID? {
+        guard workspace.item(containing: pane) == nil, let source = keeper(ofPane: pane),
+            let content = source.separate(pane: pane)
+        else { return nil }
+        workspace.insert(pane: pane, at: workspace.count)
+        register(content, as: pane)
+        return workspace.item(containing: pane)?.id
     }
 }

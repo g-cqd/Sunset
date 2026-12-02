@@ -17,7 +17,8 @@ extension TabsModel {
         dragTargets = DragTargets(
             pinned: canPinDragged,
             favorites: canDropOnFavoritesLine,
-            panes: workspace.allPanes.contains { canDrop(onto: $0) }
+            panes: (shownItem?.panes ?? []).contains { canDrop(onto: $0) }
+                || workspace.allPanes.contains { canDrop(onto: $0) }
         )
         dragWatch = runtime.task(role: .observation) { [weak self, runtime] in
             while !Task.isCancelled {

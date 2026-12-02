@@ -33,9 +33,9 @@ struct PaneArea: View {
 
     private static let space = "pane-area"
     /// Where a dragged tab or pane would go while it is over the area.
-    @State private var dropTarget: DropZone.Target?
+    @State var dropTarget: DropZone.Target?
     /// Option is held over the panes: the drop opens what is dragged in a new window.
-    @State private var dropOpensWindow = false
+    @State var dropOpensWindow = false
     @Environment(\.accent) private var accent
 
     var body: some View {
@@ -110,6 +110,7 @@ struct PaneArea: View {
                     tabs.laidOut(\.paneAreaFrame, frame)
                 }
                 .overlay { if !tabs.showsLive { elsewhere } }
+                .overlay { dragShield(frames: frames) }
                 .coordinateSpace(.named(Self.space))
                 .onDrop(
                     of: [.plainText, .utf8PlainText, .fileURL],

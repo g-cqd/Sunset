@@ -39,6 +39,8 @@ struct EntryGroupRow: View {
                         }
                     }
                 )
+                .onDrag { tabs.itemProvider(for: entry.isOpen ? .pane(pane) : .entry(entry.id)) }
+                .draggedAway(entry.isOpen && tabs.isDraggedAway(pane: pane))
                 .inkedContextMenu {
                     // The part's own item first, then the entry's menu: its panes' actions (a document's other view), Unload, where it is kept.
                     // The parts had only the first, so a Markdown part offered none of its actions (n146).

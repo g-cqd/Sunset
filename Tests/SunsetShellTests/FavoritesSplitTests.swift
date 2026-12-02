@@ -45,17 +45,18 @@ struct FavoritesSplitTests {
         #expect(tabs.workspace.items.first { $0.id == target.id }?.panes.count == 2)
     }
 
-    /// The owner, 2026-11-27: a pinned tab dragged over the window is offered the split there; on a row of Today it is not.
-    @Test func `a pinned tab splits with the window's tab, not with a row`() throws {
+    /// The owner, 2026-12-02 (t465): a pinned tab can split with a Today tab on its pane or on its row, just like a
+    /// favorite or standard tab.
+    @Test func `a pinned tab splits with a Today tab on its pane and on its row`() throws {
         let tabs = window()
         tabs.newTab()
         tabs.newTab()
         let pinned = try #require(tabs.pin(item: tabs.workspace.items[0].id, show: false))
         let target = tabs.workspace.items[0]
         _ = tabs.itemProvider(for: .entry(pinned))
-        #expect(!tabs.canDrop(onto: target.id, action: .split(.right)))
+        #expect(tabs.canDrop(onto: target.id, action: .split(.right)))
         #expect(tabs.canDrop(onto: target.focused))
-        #expect(tabs.dropDragged(onto: target.focused, edge: .right))
+        #expect(tabs.dropDragged(onto: target.id, action: .split(.right)))
         #expect(tabs.pinned?.favorites.entry(pinned) == nil)
         #expect(tabs.workspace.items.first { $0.id == target.id }?.panes.count == 2)
     }

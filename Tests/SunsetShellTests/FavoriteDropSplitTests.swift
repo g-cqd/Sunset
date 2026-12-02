@@ -116,4 +116,36 @@ struct FavoriteDropSplitTests {
         #expect(tabs.dropDragged(onEntry: pinned, action: .moveBefore))
         #expect(tabs.pinnedEntries.count == 2 && tabs.pinnedEntries[1].id == pinned)
     }
+
+    /// t465: a pane of a split favorite dragged onto a Today pane or Today row separates from the favorite and splits
+    /// with Today; resizing a split pinned entry updates its ratio; DragTargets.panes covers the shown kept entry.
+    @Test func `a pane of a split favorite splits onto Today, and a split pinned entry resizes`() throws {
+        let tabs = window()
+        tabs.newTab()
+        tabs.newTab()
+        tabs.newTab()
+        let kept = try #require(tabs.keep(item: tabs.workspace.items[0].id))
+        let second = tabs.workspace.items[0].id
+        _ = tabs.itemProvider(for: .item(second))
+        #expect(tabs.dragTargets?.panes == true, "the shown favorite's pane can take the drop")
+        #expect(tabs.dropDragged(onEntry: kept, action: .split(.right)))
+        let panes = try #require(tabs.favorites.favorites.entry(kept)?.open?.panes)
+        #expect(panes.count == 2)
+
+        let todayTab = try #require(tabs.workspace.items.first)
+        _ = tabs.itemProvider(for: .pane(panes[1]))
+        #expect(tabs.canDrop(onto: todayTab.focused) && tabs.canDrop(onto: todayTab.id, action: .split(.left)))
+        #expect(tabs.dropDragged(onto: todayTab.focused, edge: .right))
+        #expect(tabs.favorites.favorites.entry(kept)?.open?.panes.count == 1)
+        #expect(tabs.workspace.items.first { $0.id == todayTab.id }?.panes.count == 2)
+
+        let pinned = try #require(tabs.pin(item: todayTab.id))
+        let pinnedOpen = try #require(tabs.pinned?.favorites.entry(pinned)?.open)
+        tabs.setRatio(0.3, at: [], in: pinnedOpen.id)
+        if case .split(_, let ratio, _, _) = tabs.pinned?.favorites.entry(pinned)?.open?.layout {
+            #expect(abs(ratio - 0.3) < 0.001)
+        } else {
+            Issue.record("expected split layout in pinned entry")
+        }
+    }
 }

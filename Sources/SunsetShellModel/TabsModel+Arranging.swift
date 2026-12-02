@@ -48,7 +48,7 @@ extension TabsModel {
     }
     package func setRatio(_ ratio: Double, at path: [SplitBranch], in item: Workspace.ItemID) {
         if let entry = shownEntry, entry.open?.id == item {
-            favorites.edit { $0.setRatio(ratio, at: path, in: entry.id) }
+            keeper(of: entry.id).edit { $0.setRatio(ratio, at: path, in: entry.id) }
         } else {
             change { $0.setRatio(ratio, at: path, in: item) }
         }
