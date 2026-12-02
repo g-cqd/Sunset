@@ -67,6 +67,8 @@ final class SunsetSkyLayerView: NSView {
         windowObservers = []
         guard let window else { return }
         let made = displayLink(target: self, selector: #selector(step))
+        // Cap ambient sky cadence via ProMotion VRR (never wake the GPU at 120 Hz for a slow ambient gradient).
+        made.preferredFrameRateRange = CAFrameRateRange(minimum: 10, maximum: 30, preferred: 24)
         made.add(to: .main, forMode: .common)
         link = made
         for name in [
@@ -79,23 +81,34 @@ final class SunsetSkyLayerView: NSView {
                 }
             )
         }
-        windowObservers.append(
-            NotificationCenter.default.addObserver(
-                forName: .NSProcessInfoPowerStateDidChange,
-                object: nil,
-                queue: .main
-            ) { [weak self] _ in
-                MainActor.assumeIsolated { self?.followWindow() }
-            }
-        )
+        for name in [
+            Notification.Name.NSProcessInfoPowerStateDidChange,
+            ProcessInfo.thermalStateDidChangeNotification
+        ] {
+            windowObservers.append(
+                NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                    MainActor.assumeIsolated { self?.followWindow() }
+                }
+            )
+        }
         followWindow()
     }
 
-    /// Draws while the window can be seen and macOS Low Power Mode is off (N-S9 / ENG-01); pauses otherwise.
+    /// Draws while the window is visible, Low Power Mode is off, and thermal state is below `.serious`;
+    /// steps down to 10–15 Hz under `.fair` thermal pressure and pauses completely under `.serious`/`.critical`.
     private func followWindow() {
         guard let window else { return }
+        let process = ProcessInfo.processInfo
+        let thermal = process.thermalState
         let visible = window.occlusionState.contains(.visible) && !window.isMiniaturized
-        link?.isPaused = !(visible && !ProcessInfo.processInfo.isLowPowerModeEnabled)
+        let allowed = visible && !process.isLowPowerModeEnabled && thermal != .serious && thermal != .critical
+        if let link {
+            link.preferredFrameRateRange =
+                thermal == .fair
+                ? CAFrameRateRange(minimum: 10, maximum: 15, preferred: 12)
+                : CAFrameRateRange(minimum: 10, maximum: 30, preferred: 24)
+            link.isPaused = !allowed
+        }
     }
 
     override func layout() {

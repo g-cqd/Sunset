@@ -61,7 +61,7 @@ let package = Package(
         .package(url: "https://github.com/g-cqd/AemiCSV.git", revision: "0c844d8ee18111e468ff052ebf2ef279e7f26f0e"),
         .package(
             url: "https://github.com/g-cqd/AemiFX.git",
-            revision: "219311202870efe501277867930bc49ea6dd8840"
+            revision: "33a8bbe49a356fe8103cfb16058b75ac19dced57"
         )
     ],
     targets: [
