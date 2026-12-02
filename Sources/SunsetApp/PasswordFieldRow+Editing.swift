@@ -128,11 +128,11 @@ extension PasswordFieldRow {
         func performDrop(info: DropInfo) -> Bool {
             guard let moved = dragged, moved != target else {
                 dragged = nil
-                return false
+                return Feedback.dropped(false)
             }
             dragged = nil
             moveHere(moved)
-            return true
+            return Feedback.dropped(true)
         }
     }
 }
