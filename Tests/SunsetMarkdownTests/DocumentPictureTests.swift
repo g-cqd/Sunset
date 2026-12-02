@@ -11,10 +11,12 @@ import Testing
 @MainActor
 @Suite("A document's picture")
 struct DocumentPictureTests {
-    private func pane(_ view: String) throws -> (DocumentContent, String) {
+    private func pane(_ view: String, text: String = "# Title\n\nSome words here.\n") throws -> (
+        DocumentContent, String
+    ) {
         let root = NSTemporaryDirectory() + "picture-\(UUID().uuidString)"
         try FileManager.default.createDirectory(atPath: root, withIntermediateDirectories: true)
-        try "# Title\n\nSome words here.\n".write(toFile: root + "/n.md", atomically: true, encoding: .utf8)
+        try text.write(toFile: root + "/n.md", atomically: true, encoding: .utf8)
         let pane = try #require(
             DocumentContent(
                 PaneDescriptor(kind: DocumentContent.kind, state: ["file": root + "/n.md", "view": view]),
@@ -53,5 +55,36 @@ struct DocumentPictureTests {
         let image = try #require(pane.picture)
         #expect(image.width >= 300 && image.height >= 200)
         #expect(drawn(image) > 50, "its text is in it")
+    }
+
+    /// How many of the picture's pixels are ink: far lighter or darker than its backdrop (a code block's tint is not).
+    private func ink(_ image: CGImage) -> Int {
+        let rep = NSBitmapImageRep(cgImage: image)
+        func level(_ x: Int, _ y: Int) -> Double {
+            guard let color = rep.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) else { return 0 }
+            return (color.redComponent + color.greenComponent + color.blueComponent) / 3
+        }
+        let ground = level(0, 0)
+        var count = 0
+        for y in 0 ..< rep.pixelsHigh {
+            for x in 0 ..< rep.pixelsWide where abs(level(x, y) - ground) > 0.35 { count += 1 }
+        }
+        return count
+    }
+
+    /// n158: the hover card showed no tables (nor code) of a Markdown document: a picture leaves out what scrolls.
+    @Test(arguments: [
+        "| Name | Value |\n| --- | --- |\n| Alpha | One |\n| Beta | Two |\n", "```\nlet answer = 42\n```\n"
+    ])
+    func `a table and a code block are in a document's picture`(text: String) throws {
+        let (pane, root) = try pane("rendered", text: text)
+        defer {
+            pane.stop()
+            try? FileManager.default.removeItem(atPath: root)
+        }
+        pane.setState(focused: false, visible: true)
+        pane.drawnSize = CGSize(width: 400, height: 240)
+        pane.takePicture()
+        #expect(ink(try #require(pane.picture)) > 100, "its cells or its code are in it")
     }
 }

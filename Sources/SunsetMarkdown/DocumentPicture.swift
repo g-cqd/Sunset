@@ -15,7 +15,9 @@ struct DocumentPicture: View {
     var body: some View {
         Group {
             if content.mode == .rendered, content.hasNativePage {
+                // Its tables and code drawn without their scroll views, which `ImageRenderer` leaves out (n158).
                 NativeDocumentColumn(document: content.document.page.shown, settings: content.document.source.settings)
+                    .drawnForPicture()
             } else {
                 Text(
                     content.document.source.text.split(separator: "\n", omittingEmptySubsequences: false)
