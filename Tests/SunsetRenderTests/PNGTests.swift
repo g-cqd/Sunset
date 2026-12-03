@@ -26,4 +26,26 @@ import Testing
         #expect(Array(bytes[idat + 3 ..< idat + 5]) == [26, 0])
         #expect(Array(bytes[idat + 7 ..< idat + 12]) == [0, 255, 0, 0, 255])
     }
+
+    @Test func `checksums folded block by block match the one-shot ones`() {
+        let data = (0 ..< 140_000).map { UInt8(truncatingIfNeeded: $0 &* 31 &+ 7) }
+        let stream = PNG.zlibStored(data)
+        #expect(Array(stream.suffix(4)) == PNG.bigEndian(PNG.adler32(data)), "three stored blocks, one Adler-32")
+
+        var surface = Surface(width: 200, height: 120)
+        for index in surface.pixels.indices {
+            surface.pixels[index] = UInt32(truncatingIfNeeded: index &* 2_654_435_761)
+        }
+        let png = PNG.encode(surface)
+        // Walk the chunks: each CRC covers its type and data.
+        var offset = 8
+        while offset < png.count {
+            let length = Int(png[offset ..< offset + 4].reduce(UInt32(0)) { $0 << 8 | UInt32($1) })
+            let body = Array(png[offset + 4 ..< offset + 8 + length])
+            let stored = Array(png[offset + 8 + length ..< offset + 12 + length])
+            #expect(stored == PNG.bigEndian(PNG.crc32(body)))
+            offset += 12 + length
+        }
+        #expect(offset == png.count)
+    }
 }

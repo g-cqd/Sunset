@@ -29,17 +29,22 @@ public enum PNG {
         ]
     }
 
+    /// One chunk: its length, type, data and the CRC of type and data, folded over both in place (no copy of the data, which for
+    /// `IDAT` is the whole image).
     private static func chunk(_ type: String, _ data: [UInt8], into out: inout [UInt8]) {
+        let typeBytes = Array(type.utf8)
         out.append(contentsOf: bigEndian(UInt32(data.count)))
-        let body = Array(type.utf8) + data
-        out.append(contentsOf: body)
-        out.append(contentsOf: bigEndian(crc32(body)))
+        out.append(contentsOf: typeBytes)
+        out.append(contentsOf: data)
+        let crc = fold(fold(0xFFFF_FFFF, typeBytes[...], with: crcKernel), data[...], with: crcKernel)
+        out.append(contentsOf: bigEndian(~crc))
     }
 
     /// zlib stream of stored blocks (at most 65 535 bytes each) with its Adler-32 trailer.
     static func zlibStored(_ data: [UInt8]) -> [UInt8] {
         var out: [UInt8] = [0x78, 0x01]
         var offset = 0
+        var adler: UInt32 = 1
         repeat {
             let length = min(65535, data.count - offset)
             let isLast = offset + length >= data.count
@@ -49,25 +54,32 @@ public enum PNG {
             out.append(UInt8(~length & 0xFF))
             out.append(UInt8((~length >> 8) & 0xFF))
             out.append(contentsOf: data[offset ..< offset + length])
+            adler = fold(adler, data[offset ..< offset + length], with: adlerKernel)
             offset += length
         } while offset < data.count
-        out.append(contentsOf: bigEndian(adler32(data)))
+        out.append(contentsOf: bigEndian(adler))
         return out
     }
 
-    static func adler32(_ data: [UInt8]) -> UInt32 {
-        guard !data.isEmpty else { return 1 }
-        return data.withUnsafeBufferPointer { buf in
-            guard let base = buf.baseAddress else { return 1 }
-            return unsafe AemiKernels.adler32Update(1, base: base, count: buf.count)
-        }
+    static func adler32(_ data: [UInt8]) -> UInt32 { fold(1, data[...], with: adlerKernel) }
+
+    static func crc32(_ data: [UInt8]) -> UInt32 { ~fold(0xFFFF_FFFF, data[...], with: crcKernel) }
+
+    /// A raw checksum update kernel: the running state, the bytes, their count.
+    private typealias Kernel = @Sendable (UInt32, UnsafePointer<UInt8>, Int) -> UInt32
+
+    private static let crcKernel: Kernel = { state, base, count in
+        unsafe AemiKernels.crc32IEEE(state, base, count: count)
+    }
+    private static let adlerKernel: Kernel = { state, base, count in
+        unsafe AemiKernels.adler32Update(state, base: base, count: count)
     }
 
-    static func crc32(_ data: [UInt8]) -> UInt32 {
-        guard !data.isEmpty else { return 0 }
-        return data.withUnsafeBufferPointer { buf in
-            guard let base = buf.baseAddress else { return 0 }
-            return unsafe ~AemiKernels.crc32IEEE(0xFFFF_FFFF, base, count: buf.count)
+    /// `state` carried over `bytes` by `kernel`; no bytes leave it as it is.
+    private static func fold(_ state: UInt32, _ bytes: ArraySlice<UInt8>, with kernel: Kernel) -> UInt32 {
+        bytes.withUnsafeBufferPointer { buf in
+            guard let base = buf.baseAddress, !buf.isEmpty else { return state }
+            return unsafe kernel(state, base, buf.count)
         }
     }
 }
