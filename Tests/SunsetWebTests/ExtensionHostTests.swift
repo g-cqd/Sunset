@@ -40,6 +40,17 @@ struct ExtensionHostTests {
         return folder
     }
 
+    /// Waits for the worker of each extension `host` runs to have loaded. WebKit starts an MV3 worker on demand: a content
+    /// script's first message can reach it before its listener is added and come back `undefined` (seen on CI runners).
+    func backgroundLoaded(of host: ExtensionHost) async {
+        for entry in host.installed where entry.enabled {
+            guard let context = host.context(of: entry.id) else { continue }
+            await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+                context.loadBackgroundContent { _ in done.resume() }
+            }
+        }
+    }
+
     func dataset(of path: String, private isPrivate: Bool, profile: UUID, port: UInt16) async throws -> [String:
         Any]
     {
@@ -69,7 +80,9 @@ struct ExtensionHostTests {
         try installHello(in: root, profile: profile)
         ExtensionHosts.shared.root = root.appending(path: "Extensions")
         defer { ExtensionHosts.shared.reset() }
-        await ExtensionHosts.shared.host(for: profile)?.ready()
+        let host = try #require(ExtensionHosts.shared.host(for: profile))
+        await host.ready()
+        await backgroundLoaded(of: host)
         let server = try EchoServer()
         let shown = try await dataset(of: "/a", private: false, profile: profile, port: server.port)
         #expect(shown["ext"] as? String == "ran")

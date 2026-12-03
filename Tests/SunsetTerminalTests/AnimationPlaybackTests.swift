@@ -138,8 +138,11 @@ struct AnimationPlaybackTests {
         try await time.waited(since: mark)
         time.advance(.milliseconds(100))
         animation(pane, id: 2, gap: 40)
+        let woken = time.mark()
         pane.wakes.yieldAll()
         #expect(try await pane.next() == .tick(100, .init(changed: false, next: 140)), "woken by the output")
+        // Its 40 ms timer starts in a task of its own: moving the clock before that wait began would leave it waiting.
+        try await time.waited(since: woken)
         try await time.passStillWaiting(.milliseconds(40))
         #expect(try await pane.next() == .tick(140, .init(changed: true, next: 180)))
         #expect(pane.current(2) == 2 && pane.current(1) == 1)
