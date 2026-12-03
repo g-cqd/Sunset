@@ -11,12 +11,14 @@ extension Screen: VTSink {
         putScalar(scalar)
     }
 
-    /// A carriage return, the control every line has, is done where it is met; the others go through `executeOther` (a call that saves a dozen
-    /// registers cost five times what the return itself does).
+    /// A carriage return and a line feed, the controls every line has, are done where they are met; the others go through `executeOther` (a call
+    /// that saves a dozen registers cost five times what the return itself does).
     @inline(__always) public mutating func execute(_ control: UInt8) {
         joinable = false
         if control == 0x0D {
             carriageReturn()
+        } else if control == 0x0A {
+            lineFeed()
         } else {
             executeOther(control)
         }

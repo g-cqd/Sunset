@@ -13,6 +13,8 @@ extension Screen {
     }
 
     mutating func takeReplies() -> [UInt8] {
+        // None, almost every time: the kept buffer is not touched (an `Array` of it shares its storage, which emptying it then copies).
+        guard !replies.isEmpty else { return [] }
         let taken = Array(replies)
         replies.removeAll(keepingCapacity: true)
         return taken
