@@ -34,30 +34,41 @@ extension Grid {
     @inline(__always) private mutating func scrollOne(_ range: ClosedRange<Int>, up: Bool, blank: Cell) {
         let rows = rows
         let columns = columns
+        let (physical, count) = meta.withUnsafeMutableBufferPointer { meta in
+            Self.scrollOne(meta, range, up: up, blank: blank, rows: rows, columns: columns)
+        }
+        if count > 0 { fillCells(physical: physical, from: 0, count: count, with: blank) }
+    }
+
+    /// `scrollOne` on the buffer of `meta`, for code that holds it (a run of lines: `LineRun`).
+    /// - Returns: the physical row that arrives, and how many of its leading cells must be blanked.
+    @inline(__always) static func scrollOne(
+        _ meta: UnsafeMutableBufferPointer<Int32>,
+        _ range: ClosedRange<Int>,
+        up: Bool,
+        blank: Cell,
+        rows: Int,
+        columns: Int
+    ) -> (physical: Int, count: Int) {
+        guard let map = meta.baseAddress else { return (0, 0) }
         let first = range.lowerBound
         let last = range.upperBound
-        var physical = 0
-        var held = 0
-        meta.withUnsafeMutableBufferPointer { meta in
-            guard let map = meta.baseAddress else { return }
-            // One move of the row numbers between (the two ranges overlap: `update` moves as `memmove` does), not a loop over them.
-            if up {
-                let moved = meta[first]
-                unsafe (map + first).update(from: map + first + 1, count: last - first)
-                meta[last] = moved
-                physical = Int(moved)
-            } else {
-                let moved = meta[last]
-                unsafe (map + first + 1).update(from: map + first, count: last - first)
-                meta[first] = moved
-                physical = Int(moved)
-            }
-            held = Int(meta[rows + physical])
-            meta[rows + physical] = blank.raw == 0 ? 0 : Int32(columns)
-            meta[2 * rows + physical] = 0
+        let moved: Int32
+        // One move of the row numbers between (the two ranges overlap: `update` moves as `memmove` does), not a loop over them.
+        if up {
+            moved = meta[first]
+            unsafe (map + first).update(from: map + first + 1, count: last - first)
+            meta[last] = moved
+        } else {
+            moved = meta[last]
+            unsafe (map + first + 1).update(from: map + first, count: last - first)
+            meta[first] = moved
         }
-        let count = blank.raw == 0 ? held : columns
-        if count > 0 { fillCells(physical: physical, from: 0, count: count, with: blank) }
+        let physical = Int(moved)
+        let held = Int(meta[rows + physical])
+        meta[rows + physical] = blank.raw == 0 ? 0 : Int32(columns)
+        meta[2 * rows + physical] = 0
+        return (physical, blank.raw == 0 ? held : columns)
     }
 
     /// Rotates the row map over `range`, by three reversals in place.

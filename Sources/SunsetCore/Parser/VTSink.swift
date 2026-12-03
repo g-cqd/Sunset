@@ -7,6 +7,9 @@ public protocol VTSink {
     /// A run of decoded non-ASCII scalars, each of a whole, valid UTF-8 sequence, in order, so a sink can write them in bulk. By default, `print` for
     /// each.
     mutating func printScalars(_ run: Span<Unicode.Scalar>)
+    /// Lines of text in the ground state: printable ASCII with the carriage returns and line feeds among it, in order, so a sink can write them in
+    /// bulk. By default, `printLinesApart`: `printASCII` for each run of text, `execute` for each CR and LF, as they would have come one by one.
+    mutating func printLines(_ text: Span<UInt8>)
     /// A C0 control (0x00...0x1F except ESC, CAN and SUB, which the parser handles), or a C1 control that arrived as its UTF-8 scalar, reported as
     /// its value 0x80...0x9F so a sink can tell the two apart. DEL (0x7F) is ignored by the parser.
     mutating func execute(_ control: UInt8)
@@ -31,5 +34,25 @@ public protocol VTSink {
 extension VTSink {
     public mutating func printScalars(_ run: Span<Unicode.Scalar>) {
         for index in run.indices { print(run[index]) }
+    }
+
+    public mutating func printLines(_ text: Span<UInt8>) {
+        printLinesApart(text)
+    }
+
+    /// `text` (printable ASCII, CR and LF) as `printASCII` for each run of text and `execute` for each CR and LF.
+    public mutating func printLinesApart(_ text: Span<UInt8>) {
+        var index = 0
+        while index < text.count {
+            guard text[index] >= 0x20 else {
+                execute(text[index])
+                index += 1
+                continue
+            }
+            var end = index + 1
+            while end < text.count, text[end] >= 0x20 { end += 1 }
+            printASCII(text.extracting(index ..< end))
+            index = end
+        }
     }
 }

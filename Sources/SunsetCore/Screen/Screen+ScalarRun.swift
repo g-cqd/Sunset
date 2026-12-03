@@ -76,7 +76,7 @@ extension Screen {
     }
 
     /// `clearWideEdges` on the cells of a row (from `base`), within one access to them.
-    @inline(__always) private static func clearWideEdges(
+    @inline(__always) static func clearWideEdges(
         _ cells: UnsafeMutableBufferPointer<Cell>,
         base: Int,
         from: Int,

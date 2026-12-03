@@ -56,6 +56,9 @@ public struct VTParser: Sendable {
     var csiFastPath = true
     /// Non-ASCII text goes to the sink in runs (`printScalarRun`); off only to compare with one scalar at a time in tests.
     var scalarRunPath = true
+    /// Text with its line ends goes to the sink in one call (`printText`, `VTSink.printLines`); off only to compare with one run or control at a
+    /// time in tests.
+    var lineRunPath = true
     var scalar: UInt32 = 0
     var lowest: UInt8 = 0x80
     var highest: UInt8 = 0xBF
@@ -74,15 +77,17 @@ public struct VTParser: Sendable {
         while index < count {
             let byte = input[index]
             if state == .ground, pendingContinuations == 0, byte >= 0x20, byte < 0x7F {
-                var end = index + 1
-                while end < count, input[end] >= 0x20, input[end] < 0x7F { end += 1 }
-                sink.printASCII(input.extracting(index ..< end))
-                index = end
+                index = printText(from: index, in: input, into: &sink)
             } else if byte < 0x20, byte != 0x1B, state == .ground, pendingContinuations == 0 {
                 // A control in the ground state is executed here (CAN and SUB do nothing there): a line of text ends with two of them, and the
-                // state machine's step cost twelve times what a carriage return does (measured: 83 instructions against 7).
-                if byte != 0x18, byte != 0x1A { sink.execute(byte) }
-                index += 1
+                // state machine's step cost twelve times what a carriage return does (measured: 83 instructions against 7). A carriage return
+                // or a line feed starts lines of text (`printText`).
+                if lineRunPath, byte == 0x0D || byte == 0x0A {
+                    index = printText(from: index, in: input, into: &sink)
+                } else {
+                    if byte != 0x18, byte != 0x1A { sink.execute(byte) }
+                    index += 1
+                }
             } else if state == .ground, pendingContinuations == 0, byte >= 0xC2,
                 let (scalar, length) = wholeScalar(in: input, at: index)
             {
