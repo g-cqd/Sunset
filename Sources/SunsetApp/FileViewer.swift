@@ -1,17 +1,15 @@
 import AVKit
 import PDFKit
 import SunsetPane
-import SwiftUI
 import WebKit
 
 /// The system's viewer for a file only looked at: PDFKit's for a PDF (zoom, search, selection), WebKit's for a picture (fit
 /// to the pane, a click for its own size, animated ones playing; no script, only the file readable), and AVKit's player
-/// for a sound or a film. A file that cannot be read shows nothing.
-struct FileViewer: NSViewRepresentable {
-    let url: URL
-    let viewed: FileViewed
-
-    func makeNSView(context: Context) -> NSView {
+/// for a sound or a film. A file that cannot be read shows nothing. Made once for its pane's content (`FileViewContent`),
+/// which keeps it while its tab is hidden.
+@MainActor
+enum FileViewer {
+    static func make(url: URL, viewed: FileViewed) -> NSView {
         switch viewed {
             case .pdf:
                 let view = PDFView()
@@ -33,11 +31,5 @@ struct FileViewer: NSViewRepresentable {
                 view.controlsStyle = .floating
                 return view
         }
-    }
-
-    func updateNSView(_ view: NSView, context: Context) {}
-
-    static func dismantleNSView(_ view: NSView, coordinator: ()) {
-        (view as? AVPlayerView)?.player?.pause()
     }
 }

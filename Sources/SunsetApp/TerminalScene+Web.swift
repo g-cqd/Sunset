@@ -35,8 +35,24 @@ extension TerminalScene {
         return AnyView(PageNavigation(content: page, atTop: tabBarAtTop, flat: true))
     }
 
+    /// The selected file only looked at (a PDF, a picture, a film): its path goes where a page's address does.
+    var focusedFile: FileViewContent? {
+        tabs.selectedContent as? FileViewContent
+    }
+
     var tabBarAddress: AnyView? {
-        guard addressInTabBar, let page = focusedPage else { return nil }
+        guard addressInTabBar else { return nil }
+        guard let page = focusedPage else {
+            return focusedFile.map { file in
+                AnyView(
+                    FileAddressField(file: file, tabs: tabs)
+                        .environment(\.controlRadius, Design.TabCapsules.radius)
+                        .environment(\.controlHeight, Design.TabCapsules.height)
+                        .environment(\.controlPadding, Design.BarGroup.fieldPadding)
+                        .id(ObjectIdentifier(file))
+                )
+            }
+        }
         return AnyView(
             AddressField(content: page, place: tabBarAtTop ? .top : .bottom, reload: true) { typing in
                 tabBarTyping = typing
@@ -48,10 +64,14 @@ extension TerminalScene {
         )
     }
 
-    /// The sidebar's field, always there: the focused page's address where pages have it in the sidebar, else the field
-    /// where a search, an address or a tab is typed.
+    /// The sidebar's field, always there: the focused page's address, or the focused file's path, where pages have it in the
+    /// sidebar, else the field where a search, an address or a tab is typed.
     var sidebarAddress: AnyView? {
-        guard addressPlace == .sidebar, let page = focusedPage else { return AnyView(SidebarCommandField(tabs: tabs)) }
+        guard addressPlace == .sidebar else { return AnyView(SidebarCommandField(tabs: tabs)) }
+        guard let page = focusedPage else {
+            guard let file = focusedFile else { return AnyView(SidebarCommandField(tabs: tabs)) }
+            return AnyView(FileAddressField(file: file, tabs: tabs).id(ObjectIdentifier(file)))
+        }
         return AnyView(
             AddressField(content: page, reload: true, menu: AnyView(ShownTabMenu(tabs: tabs)))
                 .id(ObjectIdentifier(page))

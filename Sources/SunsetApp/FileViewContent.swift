@@ -1,3 +1,4 @@
+import AVKit
 import Observation
 import SunsetPane
 import SunsetShell
@@ -13,6 +14,9 @@ final class FileViewContent: PaneContent, PaneViewMaking {
     let viewed: FileViewed
     @ObservationIgnored var onExit: () -> Void = {}
     @ObservationIgnored var onFocusRequest: () -> Void = {}
+    /// The system's viewer, made the first time the pane is shown and kept until it closes: a tab hidden and shown again
+    /// finds the file as it left it (scrolled, zoomed, played to where it was), never read again.
+    @ObservationIgnored private var made: NSView?
 
     /// The viewer a saved descriptor names; nil when it names no file only looked at.
     init?(_ descriptor: PaneDescriptor) {
@@ -36,10 +40,14 @@ final class FileViewContent: PaneContent, PaneViewMaking {
         (path as NSString).deletingLastPathComponent
     }
     var glyph: PaneGlyph {
+        .symbol(symbol)
+    }
+    /// Its kind's symbol: its tab's, and its path field's.
+    var symbol: String {
         switch viewed {
-            case .pdf: .symbol("doc.richtext")
-            case .picture: .symbol("photo")
-            case .media: .symbol("play.rectangle")
+            case .pdf: "doc.richtext"
+            case .picture: "photo"
+            case .media: "play.rectangle"
         }
     }
     var progress: Double? {
@@ -55,11 +63,32 @@ final class FileViewContent: PaneContent, PaneViewMaking {
         PaneDescriptor(kind: Self.kind, state: ["file": path, "title": title])
     }
 
-    func setState(focused: Bool, visible: Bool) {}
-    func stop() {}
+    /// The viewer, made the first time it is asked for.
+    var viewer: NSView {
+        if let made { return made }
+        let view = FileViewer.make(url: url, viewed: viewed)
+        made = view
+        return view
+    }
+
+    /// A sound or a film pauses while its tab is hidden, where it was.
+    private var player: AVPlayer? {
+        (made as? AVPlayerView)?.player
+    }
+
+    func setState(focused: Bool, visible: Bool) {
+        if !visible { player?.pause() }
+    }
+
+    func stop() {
+        player?.pause()
+        made?.removeFromSuperview()
+        made = nil
+    }
+
     func makeView(_ context: PaneViewContext) -> AnyView {
         AnyView(
-            FileViewer(url: url, viewed: viewed)
+            KeptView(viewer)
                 .padding(.top, context.topInset)
                 .paneBackdrop(context.backdrop)
                 .simultaneousGesture(TapGesture().onEnded { [weak self] in self?.onFocusRequest() })
