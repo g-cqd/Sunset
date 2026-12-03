@@ -3,10 +3,30 @@ import Testing
 
 @testable import SunsetRender
 
+/// CRC-32 (IEEE, reflected `0xEDB88320`) a bit at a time: the reference the PNG's checksums are held to, apart from the kernel that writes them.
+private func referenceCRC32(_ bytes: [UInt8]) -> UInt32 {
+    var crc: UInt32 = 0xFFFF_FFFF
+    for byte in bytes {
+        crc ^= UInt32(byte)
+        for _ in 0 ..< 8 { crc = crc & 1 == 0 ? crc >> 1 : crc >> 1 ^ 0xEDB8_8320 }
+    }
+    return ~crc
+}
+
+/// Adler-32 (RFC 1950 §9) a byte at a time: the reference for the zlib trailer.
+private func referenceAdler32(_ bytes: [UInt8]) -> UInt32 {
+    var (a, b): (UInt32, UInt32) = (1, 0)
+    for byte in bytes {
+        a = (a + UInt32(byte)) % 65521
+        b = (b + a) % 65521
+    }
+    return b << 16 | a
+}
+
 @Suite("PNG") struct PNGTests {
-    @Test func `known checksums`() {
-        #expect(PNG.crc32(Array("123456789".utf8)) == 0xCBF4_3926)
-        #expect(PNG.adler32(Array("Wikipedia".utf8)) == 0x11E6_0398)
+    @Test func `the reference checksums give the standard check values`() {
+        #expect(referenceCRC32(Array("123456789".utf8)) == 0xCBF4_3926)
+        #expect(referenceAdler32(Array("Wikipedia".utf8)) == 0x11E6_0398)
     }
 
     @Test func `a surface becomes a well-formed PNG`() {
@@ -30,7 +50,7 @@ import Testing
     @Test func `checksums folded block by block match the one-shot ones`() {
         let data = (0 ..< 140_000).map { UInt8(truncatingIfNeeded: $0 &* 31 &+ 7) }
         let stream = PNG.zlibStored(data)
-        #expect(Array(stream.suffix(4)) == PNG.bigEndian(PNG.adler32(data)), "three stored blocks, one Adler-32")
+        #expect(Array(stream.suffix(4)) == PNG.bigEndian(referenceAdler32(data)), "three stored blocks, one Adler-32")
 
         var surface = Surface(width: 200, height: 120)
         for index in surface.pixels.indices {
@@ -43,7 +63,7 @@ import Testing
             let length = Int(png[offset ..< offset + 4].reduce(UInt32(0)) { $0 << 8 | UInt32($1) })
             let body = Array(png[offset + 4 ..< offset + 8 + length])
             let stored = Array(png[offset + 8 + length ..< offset + 12 + length])
-            #expect(stored == PNG.bigEndian(PNG.crc32(body)))
+            #expect(stored == PNG.bigEndian(referenceCRC32(body)))
             offset += 12 + length
         }
         #expect(offset == png.count)

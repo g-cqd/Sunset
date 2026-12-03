@@ -61,10 +61,6 @@ public enum PNG {
         return out
     }
 
-    static func adler32(_ data: [UInt8]) -> UInt32 { fold(1, data[...], with: adlerKernel) }
-
-    static func crc32(_ data: [UInt8]) -> UInt32 { ~fold(0xFFFF_FFFF, data[...], with: crcKernel) }
-
     /// A raw checksum update kernel: the running state, the bytes, their count.
     private typealias Kernel = @Sendable (UInt32, UnsafePointer<UInt8>, Int) -> UInt32
 
