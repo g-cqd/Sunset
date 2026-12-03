@@ -45,23 +45,23 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/g-cqd/Obfuscation.git", revision: "54edf49d7d1ebd52036e8c808cde49934576ca3b"),
-        .package(url: "https://github.com/g-cqd/Aemi.git", revision: "bd30a75a6b9e49254d4f4349daf21aa6bf1fd202"),
-        .package(url: "https://github.com/g-cqd/TerminalKit.git", revision: "fefc3388953cb3ce87d738e7b5933dcd1faaa710"),
+        .package(url: "https://github.com/g-cqd/Aemi.git", revision: "c9d567f6784b644631f69ca8625b137dadc64e9d"),
+        .package(url: "https://github.com/g-cqd/TerminalKit.git", revision: "1ef1c57badc9db9b79e12e07f741f3b575be8cb1"),
         .package(
             url: "https://github.com/g-cqd/AemiMarkdown.git",
-            revision: "ca4284f33b97f1b4819aadb237e24dc4a2940550"
+            revision: "52b33ef2c28dd734709581ff44d138556ea2dad0"
         ),
-        .package(url: "https://github.com/g-cqd/AemiJSON.git", revision: "802354620baa8b884688636accab9bbcef15d1f0"),
+        .package(url: "https://github.com/g-cqd/AemiJSON.git", revision: "9eb6718cca61363d93ecbaf577b1b349dfd68c59"),
         .package(
             url: "https://github.com/g-cqd/AemiMCP.git",
-            revision: "da54640b9b080a8b23b412f40c2ab64e570ebbd2",
+            revision: "37a23205a5b5c6f0c4a65e8fe8fb4a27130d9781",
             traits: []
         ),
-        .package(url: "https://github.com/g-cqd/AemiRegex.git", revision: "37bdab814a171b31d37cb9db2461ef6f3161889a"),
-        .package(url: "https://github.com/g-cqd/AemiCSV.git", revision: "914998fcaaaa45c218fbbeda541a71d64ee16607"),
+        .package(url: "https://github.com/g-cqd/AemiRegex.git", revision: "9d5a37c68e4e4baa113018945407d23397b4c67c"),
+        .package(url: "https://github.com/g-cqd/AemiCSV.git", revision: "613bdd578f93567489892dcd3d557107f46fce9c"),
         .package(
             url: "https://github.com/g-cqd/AemiFX.git",
-            revision: "389b9d4df7a051a87f6d03edbe079bdb2de218c4"
+            revision: "bd9caadc720c8d472f9557a0d4e5c6a5b09eb9b1"
         )
     ],
     targets: [

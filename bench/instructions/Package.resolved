@@ -6,15 +6,31 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/g-cqd/Abysm.git",
       "state" : {
-        "revision" : "8f836bc59e98def9e563c18f656efdacc2f3e386"
+        "revision" : "588b8fa2ebc6ee019a7bb6b12da21d4db2c7985f"
       }
     },
     {
       "identity" : "aemi",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/Aemi-Studio/aemi.git",
+      "location" : "https://github.com/g-cqd/Aemi.git",
       "state" : {
-        "revision" : "7aca98cb8cccc833cbfd19f0fee50d29c69df163"
+        "revision" : "c9d567f6784b644631f69ca8625b137dadc64e9d"
+      }
+    },
+    {
+      "identity" : "aemicsv",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/g-cqd/AemiCSV.git",
+      "state" : {
+        "revision" : "613bdd578f93567489892dcd3d557107f46fce9c"
+      }
+    },
+    {
+      "identity" : "aemifx",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/g-cqd/AemiFX.git",
+      "state" : {
+        "revision" : "bd9caadc720c8d472f9557a0d4e5c6a5b09eb9b1"
       }
     },
     {
@@ -22,7 +38,15 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/g-cqd/AemiHMMML.git",
       "state" : {
-        "revision" : "73133b4c583f3d172f0da6c2303bd1ae46c0176d"
+        "revision" : "724c0fd414e23d949ede480908acf5b3f1594d15"
+      }
+    },
+    {
+      "identity" : "aemihtml",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/g-cqd/AemiHTML.git",
+      "state" : {
+        "revision" : "b97ca5d34a3a1a6c1c8b602cd608dd84589e08ff"
       }
     },
     {
@@ -30,7 +54,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/g-cqd/AemiJSON.git",
       "state" : {
-        "revision" : "4d3fd43b02889f186178801dc599fdb5615bc4ad"
+        "revision" : "9eb6718cca61363d93ecbaf577b1b349dfd68c59"
       }
     },
     {
@@ -38,7 +62,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/g-cqd/AemiMarkdown.git",
       "state" : {
-        "revision" : "c2d5ba523d3b66a123afe37be4ec411beca433e4"
+        "revision" : "52b33ef2c28dd734709581ff44d138556ea2dad0"
       }
     },
     {
@@ -46,7 +70,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/g-cqd/AemiMCP.git",
       "state" : {
-        "revision" : "1a5d31c6d388ee0ffc221a605e816004969afd1d"
+        "revision" : "37a23205a5b5c6f0c4a65e8fe8fb4a27130d9781"
       }
     },
     {
@@ -54,23 +78,15 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/g-cqd/AemiRegex.git",
       "state" : {
-        "revision" : "8ab37203ae3d2155c0a5543508365042dfe20d4b"
+        "revision" : "9d5a37c68e4e4baa113018945407d23397b4c67c"
       }
     },
     {
-      "identity" : "aemisdr",
+      "identity" : "obfuscation",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/Aemi-Studio/AemiSDR.git",
+      "location" : "https://github.com/g-cqd/Obfuscation.git",
       "state" : {
-        "revision" : "304c86b36b7ff2ddabafda1279eb06f44cda88d1"
-      }
-    },
-    {
-      "identity" : "csvcoder",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/g-cqd/CSVCoder.git",
-      "state" : {
-        "revision" : "14e7260902a258ff16a17d454bbaa53caf4d8c0b"
+        "revision" : "54edf49d7d1ebd52036e8c808cde49934576ca3b"
       }
     },
     {
@@ -98,15 +114,6 @@
       "state" : {
         "revision" : "b0b1963823fe828065ef49c09c8c9489f43cf7be",
         "version" : "5.2.0"
-      }
-    },
-    {
-      "identity" : "swift-log",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/apple/swift-log.git",
-      "state" : {
-        "revision" : "c7413d967b97aae67c46452bf7645bdb7b200e8e",
-        "version" : "1.17.2"
       }
     },
     {
@@ -141,7 +148,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/g-cqd/TerminalKit.git",
       "state" : {
-        "revision" : "8e34b86da0ad2c98f6c4fc951af20ab84a5bed0d"
+        "revision" : "1ef1c57badc9db9b79e12e07f741f3b575be8cb1"
       }
     }
   ],
