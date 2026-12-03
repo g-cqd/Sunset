@@ -10,24 +10,53 @@ struct Scrollback: Sendable {
     /// A line is kept without its trailing blank cells (see `push`): `ends[i]` is where line `i` ends in `cells` (it starts where line `i - 1` ended), and
     /// the top bit says that the line continues on the next (it wrapped): one array to append to per line instead of two.
     struct Chunk: Sendable {
-        var cells = ContiguousArray<Cell>()
+        /// The cells, in memory given back to the system when no copy holds them any more (`HistoryCells`); none when the chunk is empty or packed.
+        var cells: HistoryCells?
         var ends = ContiguousArray<UInt32>()
-        /// The cells in packed form (`cells` is then empty): see `Scrollback+Packing`.
+        /// The cells in packed form (`cells` is then none): see `Scrollback+Packing`.
         var packed: PackedCells?
 
-        func cell(at index: Int) -> Cell {
-            packed?.cell(at: index) ?? cells[index]
+        var cellCount: Int {
+            cells?.count ?? 0
         }
 
-        /// Adds a line: its cells (without the trailing blanks) and where it ends. One access to the chunk for both; a short line is appended cell by cell
-        /// (the bulk append's set-up, a `memmove` call included, cost more than the copy for a line of a few cells).
-        @inline(__always) mutating func append(_ line: UnsafeBufferPointer<Cell>, wrapped: Bool) {
-            if line.count <= 8 {
-                for cell in line { cells.append(cell) }
-            } else {
-                cells.append(contentsOf: line)
+        func cell(at index: Int) -> Cell {
+            if let packed { return packed.cell(at: index) }
+            guard let cells else { preconditionFailure("a history cell inside its chunk") }
+            return cells[index]
+        }
+
+        /// Adds a line: its cells (without the trailing blanks) and where it ends. `room`: the most cells the chunk can hold (its lines, as wide as the
+        /// screen), what a store past a page is mapped for at once.
+        @inline(__always) mutating func append(_ line: UnsafeBufferPointer<Cell>, wrapped: Bool, room: Int) {
+            var end = cellCount
+            // An empty line writes no cell: only where it ends (no store to own, nor to make for a chunk of empty lines).
+            if !line.isEmpty {
+                if !isKnownUniquelyReferenced(&cells) || end + line.count > cells.unsafelyUnwrapped.capacity {
+                    reserve(end + line.count, room: room)
+                }
+                end = cells.unsafelyUnwrapped.append(line)
             }
-            ends.append(UInt32(cells.count) | (wrapped ? Scrollback.wrappedBit : 0))
+            ends.append(UInt32(end) | (wrapped ? Scrollback.wrappedBit : 0))
+        }
+
+        /// A store of its own (another copy of the history holds the one it had) with room for `needed` cells: twice the room while it fits in a page,
+        /// then all of `room` at once (mapped: only the pages written are counted, and it never moves again).
+        @inline(never) mutating func reserve(_ needed: Int, room: Int) {
+            let held = cells?.capacity ?? 0
+            let capacity =
+                needed <= HistoryCells.pageCells
+                ? min(HistoryCells.pageCells, max(needed, 64, held * 2))
+                : max(needed, room)
+            cells = cells.map { HistoryCells(copying: $0, capacity: capacity) } ?? HistoryCells(capacity: capacity)
+        }
+
+        /// The store, held by this copy alone (copied first when another copy holds it): before its cells are rewritten.
+        mutating func ownCells() -> HistoryCells? {
+            if !isKnownUniquelyReferenced(&cells), let shared = cells {
+                cells = HistoryCells(copying: shared, capacity: shared.capacity)
+            }
+            return cells
         }
     }
 
@@ -54,7 +83,7 @@ struct Scrollback: Sendable {
 
     /// Cells held in memory: a line is kept without its trailing blank cells.
     var storedCells: Int {
-        chunks.reduce(0) { $0 + $1.cells.count }
+        chunks.reduce(0) { $0 + $1.cellCount }
     }
 
     /// Lines held in memory, the ones past the limit that are not yet released included.
@@ -63,23 +92,30 @@ struct Scrollback: Sendable {
     }
 
     subscript(line: Int, column: Int) -> Cell {
-        let (chunk, index) = locate(line)
-        let start = index == 0 ? 0 : Int(chunks[chunk].ends[index - 1] & ~Self.wrappedBit)
-        let end = Int(chunks[chunk].ends[index] & ~Self.wrappedBit)
+        let (chunk, start, end) = bounds(of: line)
         return column < end - start ? chunks[chunk].cell(at: start + column) : .empty
     }
 
-    /// The cells of `line`, without its trailing blank cells (it is kept without them): one lookup for the line, not one a cell.
-    func cells(line: Int) -> ArraySlice<Cell> {
-        let (chunk, index) = locate(line)
-        let start = index == 0 ? 0 : Int(chunks[chunk].ends[index - 1] & ~Self.wrappedBit)
-        let end = Int(chunks[chunk].ends[index] & ~Self.wrappedBit)
-        return (chunks[chunk].packed?.cells() ?? chunks[chunk].cells)[start ..< end]
+    /// `body` with the cells of `line`, without its trailing blank cells (it is kept without them): one lookup for the line, not one a cell. The
+    /// cells are valid for the call only: what keeps them outside it is a copy.
+    func withCells<Result>(line: Int, _ body: (UnsafeBufferPointer<Cell>) -> Result) -> Result {
+        let (chunk, start, end) = bounds(of: line)
+        guard let store = chunks[chunk].packed?.cells() ?? chunks[chunk].cells else {
+            return unsafe body(UnsafeBufferPointer(start: nil, count: 0))
+        }
+        return store.withCells(from: start, to: end, body)
     }
 
     func isWrapped(_ line: Int) -> Bool {
         let (chunk, index) = locate(line)
         return chunks[chunk].ends[index] & Self.wrappedBit != 0
+    }
+
+    /// The chunk that holds `line`, and where its cells start and end in it.
+    private func bounds(of line: Int) -> (chunk: Int, start: Int, end: Int) {
+        let (chunk, index) = locate(line)
+        let start = index == 0 ? 0 : Int(chunks[chunk].ends[index - 1] & ~Self.wrappedBit)
+        return (chunk, start, Int(chunks[chunk].ends[index] & ~Self.wrappedBit))
     }
 
     func locate(_ line: Int) -> (chunk: Int, index: Int) {
@@ -129,7 +165,12 @@ struct Scrollback: Sendable {
         } else {
             while used > 0, line[used - 1].raw == 0 { used -= 1 }
         }
-        chunks[newest].append(UnsafeBufferPointer(rebasing: line[0 ..< used]), wrapped: isWrapped)
+        chunks[newest]
+            .append(
+                UnsafeBufferPointer(rebasing: line[0 ..< used]),
+                wrapped: isWrapped,
+                room: Self.chunkLines * columns
+            )
         count += 1
     }
 
@@ -140,9 +181,14 @@ struct Scrollback: Sendable {
         swap(&released, &chunks[dead])
         if released.packed != nil {
             released.packed = nil
-            released.cells = ContiguousArray()
+            released.cells = nil
         }
-        released.cells.removeAll(keepingCapacity: true)
+        // Its store is written again only if no other copy holds it (a snapshot that still shows those lines): else it goes with that copy.
+        if isKnownUniquelyReferenced(&released.cells) {
+            released.cells?.removeAll()
+        } else {
+            released.cells = nil
+        }
         released.ends.removeAll(keepingCapacity: true)
         spare = released
         if dead + 1 >= Self.deadChunksLimit {
@@ -165,11 +211,13 @@ struct Scrollback: Sendable {
         var chunk = chunks.count - 1
         while chunk >= 0 {
             unpack(chunk)
-            var index = chunks[chunk].cells.count - 1
-            while index >= 0 {
-                let cell = chunks[chunk].cells[index]
-                chunks[chunk].cells[index] = cell.withStyle(map(cell.styleID))
-                index -= 1
+            if let cells = chunks[chunk].ownCells() {
+                var index = cells.count - 1
+                while index >= 0 {
+                    let cell = cells[index]
+                    cells[index] = cell.withStyle(map(cell.styleID))
+                    index -= 1
+                }
             }
             chunk -= 1
         }

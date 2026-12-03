@@ -15,8 +15,9 @@ import Testing
         #expect(history.evicted == 29_700)
         for line in [0, 1, 150, 298, 299] {
             let number = 29_700 + line
-            let cells = history.cells(line: line)
-            let text = String(String.UnicodeScalarView(cells.compactMap { Unicode.Scalar($0.scalar) }))
+            let text = history.withCells(line: line) {
+                String(String.UnicodeScalarView($0.compactMap { Unicode.Scalar($0.scalar) }))
+            }
             #expect(text == "line \(number)", "line \(line)")
             #expect(history.isWrapped(line) == (number % 7 == 0))
         }

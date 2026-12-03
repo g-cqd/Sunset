@@ -7,7 +7,8 @@ final class PackedCells: Sendable {
     let bytes: [UInt8]
     let count: Int
     private let codec: any HistoryCodec
-    private let decoded = Mutex<ContiguousArray<Cell>?>(nil)
+    /// In memory given back to the system once released and read by no one (`HistoryCells`): scrolling through a packed history decodes all of it.
+    private let decoded = Mutex<HistoryCells?>(nil)
 
     init(bytes: [UInt8], count: Int, codec: any HistoryCodec) {
         self.bytes = bytes
@@ -22,11 +23,11 @@ final class PackedCells: Sendable {
         }
     }
 
-    /// All the cells (decoded, and kept).
-    func cells() -> ContiguousArray<Cell> {
+    /// All the cells (decoded, and kept): shared with the cache, so read only.
+    func cells() -> HistoryCells? {
         decoded.withLock { cache in
             if cache == nil { cache = decode() }
-            return cache ?? ContiguousArray()
+            return cache
         }
     }
 
@@ -35,10 +36,14 @@ final class PackedCells: Sendable {
     }
 
     /// Blank cells when the codec cannot unpack: a damaged line is a blank line, not a crash.
-    private func decode() -> ContiguousArray<Cell> {
-        var cells = ContiguousArray<Cell>(repeating: .empty, count: count)
-        let done = cells.withUnsafeMutableBytes { unsafe codec.unpack(bytes, into: $0) }
-        if !done { cells = ContiguousArray(repeating: .empty, count: count) }
+    private func decode() -> HistoryCells {
+        let cells = HistoryCells(capacity: count)
+        if !cells.fill(count: count, { unsafe codec.unpack(bytes, into: $0) }) {
+            _ = cells.fill(count: count) { bytes in
+                bytes.initializeMemory(as: UInt8.self, repeating: 0)
+                return true
+            }
+        }
         return cells
     }
 }

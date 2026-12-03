@@ -17,10 +17,11 @@ extension Scrollback {
         var packed = 0
         for index in full.dropLast(max(0, keepingRecent)) where chunks[index].packed == nil {
             if packed >= limit { break }
-            let count = chunks[index].cells.count
-            guard count > 0, let bytes = chunks[index].cells.withUnsafeBytes({ codec.pack($0) }) else { continue }
-            chunks[index].packed = PackedCells(bytes: bytes, count: count, codec: codec)
-            chunks[index].cells = ContiguousArray()
+            guard let cells = chunks[index].cells, cells.count > 0, let bytes = cells.withBytes({ codec.pack($0) })
+            else { continue }
+            chunks[index].packed = PackedCells(bytes: bytes, count: cells.count, codec: codec)
+            // The store goes back to the system once no other copy holds it (the owner's older screen, until it takes this history).
+            chunks[index].cells = nil
             packed += 1
         }
         return packed

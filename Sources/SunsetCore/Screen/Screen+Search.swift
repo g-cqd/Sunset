@@ -174,13 +174,17 @@ extension Screen {
     /// Walks every non-spacer cell on `line` (absolute index: scrollback then primary grid), invoking `body` with the
     /// cell and its inclusive `[startColumn, endColumn]` range. Shared by `Screen+Search` and `Screen+Snapshot`.
     func forEachAbsoluteCell(on line: Int, _ body: (Cell, Int, Int) -> Void) {
-        let rowCells: ArraySlice<Cell>
         if line < scrollback.count {
-            rowCells = scrollback.cells(line: line)
+            scrollback.withCells(line: line) { walkCells($0, body) }
         } else {
             let base = grid.base(line - scrollback.count)
-            rowCells = grid.cells[base ..< base + columns]
+            walkCells(grid.cells[base ..< base + columns], body)
         }
+    }
+
+    /// `forEachAbsoluteCell` on the cells of one line, read where they are.
+    private func walkCells<Cells: RandomAccessCollection<Cell>>(_ rowCells: Cells, _ body: (Cell, Int, Int) -> Void)
+    where Cells.Index == Int {
         let limit = min(rowCells.count, columns)
         var column = 0
         while column < limit {
