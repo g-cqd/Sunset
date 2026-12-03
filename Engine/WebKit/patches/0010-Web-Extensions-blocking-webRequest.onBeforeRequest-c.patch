@@ -50,10 +50,10 @@ index 8a50b9ac5..49708b54e 100644
  
      bool linkPreconnectEarlyHintsEnabled;
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-index bebdc8028..23a3d4261 100644
+index fd2b7af92..f00c721b5 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-@@ -548,6 +548,26 @@ void NetworkResourceLoader::continueStartNetworkLoad(ResourceRequest&& request,
+@@ -555,6 +555,26 @@ void NetworkResourceLoader::continueStartNetworkLoad(ResourceRequest&& request,
          return;
      }
  
@@ -81,11 +81,11 @@ index bebdc8028..23a3d4261 100644
          std::optional<IPC::FormDataReference> httpBody;
          if (RefPtr formData = request.httpBody()) {
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-index 23d9f9445..458277637 100644
+index 5adcdabcc..3a67c92fc 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-@@ -393,6 +393,9 @@ private:
-     std::unique_ptr<NetworkCache::Entry> m_cacheEntryForValidation;
+@@ -395,6 +395,9 @@ private:
+     WebCore::ResourceRequest m_requestForCacheEntryValidation;
      std::unique_ptr<NetworkCache::Entry> m_cacheEntryForMaxAgeCapValidation;
      bool m_isWaitingContinueWillSendRequestForCachedRedirect { false };
 +#if ENABLE(WK_WEB_EXTENSIONS)
@@ -177,10 +177,10 @@ index d8075345b..14bc16b2a 100644
          return;
  
 diff --git a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
-index 71c315b70..fd1036f1f 100644
+index 12d376586..d40abdf71 100644
 --- a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
 +++ b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
-@@ -1940,6 +1940,40 @@ void WebExtensionContext::resourceLoadDidSendRequest(WebPageProxyIdentifier page
+@@ -1941,6 +1941,40 @@ void WebExtensionContext::resourceLoadDidSendRequest(WebPageProxyIdentifier page
      });
  }
  
@@ -277,7 +277,7 @@ index 9f6282f0b..ee33f8b54 100644
  {
      for (Ref context : m_extensionContexts)
 diff --git a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.cpp b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.cpp
-index 4ffa4b7a2..da09ae38e 100644
+index 7a0140c89..1e6161295 100644
 --- a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.cpp
 +++ b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.cpp
 @@ -1814,7 +1814,8 @@ WebExtensionContextParameters WebExtensionContext::parameters(IncludePrivilegedI
@@ -291,10 +291,10 @@ index 4ffa4b7a2..da09ae38e 100644
  }
  
 diff --git a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
-index 0421a60e9..c72fd553f 100644
+index 228e40d5f..985db3a47 100644
 --- a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
 +++ b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
-@@ -182,6 +182,45 @@ struct WebExtensionMessageTargetParameters;
+@@ -183,6 +183,45 @@ struct WebExtensionMessageTargetParameters;
  struct ContentRuleListMatchedRule;
  #endif
  
@@ -340,7 +340,7 @@ index 0421a60e9..c72fd553f 100644
  class WebExtensionContext : public API::ObjectImpl<API::Object::Type::WebExtensionContext>, public IPC::MessageReceiver, public Identified<WebExtensionContextIdentifier> {
      WTF_MAKE_NONCOPYABLE(WebExtensionContext);
  
-@@ -561,6 +600,9 @@ public:
+@@ -562,6 +601,9 @@ public:
      void didFailLoadForFrame(WebPageProxyIdentifier, const WebExtensionFrameParameters&, WallTime);
  
      void resourceLoadDidSendRequest(WebPageProxyIdentifier, const ResourceLoadInfo&, const WebCore::ResourceRequest&);
@@ -437,10 +437,10 @@ index b84b85dc8..5fb2fd5b9 100644
      ResourceLoadDidReceiveChallenge(WebKit::WebPageProxyIdentifier pageIdentifier, struct WebKit::ResourceLoadInfo resourceLoadInfo, WebCore::AuthenticationChallenge challenge)
      ResourceLoadDidReceiveResponse(WebKit::WebPageProxyIdentifier pageIdentifier, struct WebKit::ResourceLoadInfo resourceLoadInfo, WebCore::ResourceResponse response)
 diff --git a/Source/WebKit/UIProcess/WebPageProxy.cpp b/Source/WebKit/UIProcess/WebPageProxy.cpp
-index b9f82109a..08ac91d67 100644
+index adb6c294f..6292f4bea 100644
 --- a/Source/WebKit/UIProcess/WebPageProxy.cpp
 +++ b/Source/WebKit/UIProcess/WebPageProxy.cpp
-@@ -15007,6 +15007,20 @@ static bool isParentFrameMainFrame(const ResourceLoadInfo& loadInfo, WebFramePro
+@@ -15036,6 +15036,20 @@ static bool isParentFrameMainFrame(const ResourceLoadInfo& loadInfo, WebFramePro
  }
  #endif
  
@@ -462,10 +462,10 @@ index b9f82109a..08ac91d67 100644
  {
  #if ENABLE(WK_WEB_EXTENSIONS) && PLATFORM(COCOA)
 diff --git a/Source/WebKit/UIProcess/WebPageProxy.h b/Source/WebKit/UIProcess/WebPageProxy.h
-index 18a3cb8eb..3e49aa758 100644
+index a3ae8de5b..b87c1c6f6 100644
 --- a/Source/WebKit/UIProcess/WebPageProxy.h
 +++ b/Source/WebKit/UIProcess/WebPageProxy.h
-@@ -942,6 +942,7 @@ public:
+@@ -944,6 +944,7 @@ public:
      NODELETE GeolocationPermissionRequestManagerProxy& geolocationPermissionRequestManager() LIFETIME_BOUND;
  
      void resourceLoadDidSendRequest(ResourceLoadInfo&&, WebCore::ResourceRequest&&);

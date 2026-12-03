@@ -38,10 +38,10 @@ index 996719a42..2adf3325f 100644
      enum class SanitizationType { Redirection, RemoveCookies, CrossOriginSafe };
      WEBCORE_EXPORT void sanitizeHTTPHeaderFields(SanitizationType);
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-index 6d8dcd426..27b4eb507 100644
+index 3db8cd8fe..59914e967 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-@@ -353,7 +353,11 @@ void NetworkResourceLoader::startCacheOrNetworkLoad(ResourceRequest&& request, b
+@@ -360,7 +360,11 @@ void NetworkResourceLoader::startCacheOrNetworkLoad(ResourceRequest&& request, b
      // the network (as in Firefox and Chrome). Held only for pages whose extensions have one; never a synchronous load.
      if (m_parameters.pageHasBlockingWebRequestListeners && !m_didAskWebRequestListeners && !isSynchronous()) {
          m_didAskWebRequestListeners = true;
@@ -54,7 +54,7 @@ index 6d8dcd426..27b4eb507 100644
              RefPtr protectedThis = weakThis.get();
              if (!protectedThis)
                  return;
-@@ -1462,8 +1466,56 @@ void NetworkResourceLoader::startPreconnectTaskIgnoringContentRuleLists(NetworkL
+@@ -1469,8 +1473,56 @@ void NetworkResourceLoader::startPreconnectTaskIgnoringContentRuleLists(NetworkL
  #endif // ENABLE(SERVER_PRECONNECT)
  }
  
@@ -111,7 +111,7 @@ index 6d8dcd426..27b4eb507 100644
  #if HAVE(BROKEN_MULTIPART_RESPONSE_FLOW_CONTROL)
      if (m_isProcessingResponse) {
          m_deferredMessages.append(DeferredResponse { WTF::move(receivedResponse), privateRelayed, WTF::move(completionHandler) });
-@@ -2556,6 +2608,14 @@ void NetworkResourceLoader::tryStoreAsCacheEntry()
+@@ -2568,6 +2620,14 @@ void NetworkResourceLoader::tryStoreAsCacheEntry()
          LOADER_RELEASE_LOG("tryStoreAsCacheEntry: Not storing cache entry because m_bufferedDataForCache is null");
          return;
      }
@@ -127,10 +127,10 @@ index 6d8dcd426..27b4eb507 100644
      if (isCrossOriginPrefetch()) {
          if (CheckedPtr session = protect(NetworkProcess::singleton())->networkSession(sessionID())) {
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-index b92d4579c..e13eaf90b 100644
+index d561aa060..d367ee71e 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-@@ -344,6 +344,7 @@ private:
+@@ -345,6 +345,7 @@ private:
      void startCacheOrNetworkLoad(WebCore::ResourceRequest&&, bool useCache);
  #if ENABLE(WK_WEB_EXTENSIONS)
      void answerWithWebRequestSubstitute(const WebCore::ResourceRequest&, String&& mimeType, Vector<uint8_t>&& data);
@@ -138,7 +138,7 @@ index b92d4579c..e13eaf90b 100644
  #endif
      bool abortIfServiceWorkersOnly();
  
-@@ -399,6 +400,8 @@ private:
+@@ -401,6 +402,8 @@ private:
      bool m_isWaitingContinueWillSendRequestForCachedRedirect { false };
  #if ENABLE(WK_WEB_EXTENSIONS)
      bool m_didAskWebRequestListeners { false };
@@ -202,10 +202,10 @@ index 14bc16b2a..156acf89c 100644
  
      if (!isTestEventListener(listenerType) || !hasTestEventListeners(listenerType))
 diff --git a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
-index bba61db60..ca5cbd919 100644
+index c47df38b3..b0afdbb90 100644
 --- a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
 +++ b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
-@@ -1943,7 +1943,8 @@ void WebExtensionContext::resourceLoadDidSendRequest(WebPageProxyIdentifier page
+@@ -1944,7 +1944,8 @@ void WebExtensionContext::resourceLoadDidSendRequest(WebPageProxyIdentifier page
  
  bool WebExtensionContext::hasBlockingWebRequestListeners() const
  {
@@ -215,7 +215,7 @@ index bba61db60..ca5cbd919 100644
  }
  
  void WebExtensionContext::blockingWebRequestListenersChanged()
-@@ -2008,6 +2009,29 @@ void WebExtensionContext::resourceLoadWillSendRequest(WebPageProxyIdentifier pag
+@@ -2009,6 +2010,29 @@ void WebExtensionContext::resourceLoadWillSendRequest(WebPageProxyIdentifier pag
      }
  }
  
@@ -296,10 +296,10 @@ index dc055a9af..6c290482b 100644
          m_webRequestDecisionTimer = makeUnique<RunLoop::Timer>(RunLoop::mainSingleton(), "WebExtensionController::WebRequestDecisionTimer"_s, [weakThis = WeakPtr { *this }] {
              if (RefPtr protectedThis = weakThis.get())
 diff --git a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
-index c26462b0e..c9786430e 100644
+index f34dc07ed..0abaded87 100644
 --- a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
 +++ b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
-@@ -70,6 +70,7 @@
+@@ -71,6 +71,7 @@
  #include "WebPageProxyIdentifier.h"
  #include "WebProcessProxy.h"
  #include <WebCore/ContentRuleListResults.h>
@@ -307,7 +307,7 @@ index c26462b0e..c9786430e 100644
  #include <wtf/CompletionHandler.h>
  #include <wtf/Deque.h>
  #include <wtf/Forward.h>
-@@ -183,13 +184,21 @@ struct ContentRuleListMatchedRule;
+@@ -184,13 +185,21 @@ struct ContentRuleListMatchedRule;
  #endif
  
  // The answers of blocking webRequest listeners to one request: the load is cancelled when any of them says so, else
@@ -333,7 +333,7 @@ index c26462b0e..c9786430e 100644
      }
  
      ~WebExtensionWebRequestDecision() { finish(); }
-@@ -198,7 +207,7 @@ public:
+@@ -199,7 +208,7 @@ public:
  
      // A substitute (MIME type and body) comes with a redirect to the extension's own file or to a data: URL: the load is
      // answered with it, as Firefox and Chrome do for such redirects.
@@ -342,7 +342,7 @@ index c26462b0e..c9786430e 100644
      {
          m_cancel = m_cancel || cancel;
          if (!m_redirectURL.isValid() && redirectURL.isValid()) {
-@@ -206,32 +215,43 @@ public:
+@@ -207,32 +216,43 @@ public:
              m_substituteMIMEType = WTF::move(substituteMIMEType);
              m_substituteData = WTF::move(substituteData);
          }
@@ -396,7 +396,7 @@ index c26462b0e..c9786430e 100644
      unsigned m_expected { 0 };
      bool m_cancel { false };
  };
-@@ -616,6 +636,7 @@ public:
+@@ -617,6 +637,7 @@ public:
  
      void resourceLoadDidSendRequest(WebPageProxyIdentifier, const ResourceLoadInfo&, const WebCore::ResourceRequest&);
      void resourceLoadWillSendRequest(WebPageProxyIdentifier, const ResourceLoadInfo&, const WebCore::ResourceRequest&, WebExtensionWebRequestDecision&);
@@ -479,10 +479,10 @@ index 33f2e690d..c98d935a0 100644
      ResourceLoadDidReceiveChallenge(WebKit::WebPageProxyIdentifier pageIdentifier, struct WebKit::ResourceLoadInfo resourceLoadInfo, WebCore::AuthenticationChallenge challenge)
      ResourceLoadDidReceiveResponse(WebKit::WebPageProxyIdentifier pageIdentifier, struct WebKit::ResourceLoadInfo resourceLoadInfo, WebCore::ResourceResponse response)
 diff --git a/Source/WebKit/UIProcess/WebPageProxy.cpp b/Source/WebKit/UIProcess/WebPageProxy.cpp
-index 8c20df12a..750b44041 100644
+index d51b40507..45be7dacb 100644
 --- a/Source/WebKit/UIProcess/WebPageProxy.cpp
 +++ b/Source/WebKit/UIProcess/WebPageProxy.cpp
-@@ -15021,6 +15021,20 @@ void WebPageProxy::resourceLoadWillSendRequest(ResourceLoadInfo&& loadInfo, WebC
+@@ -15050,6 +15050,20 @@ void WebPageProxy::resourceLoadWillSendRequest(ResourceLoadInfo&& loadInfo, WebC
      completionHandler(false, { }, { }, { });
  }
  
@@ -504,7 +504,7 @@ index 8c20df12a..750b44041 100644
  {
  #if ENABLE(WK_WEB_EXTENSIONS) && PLATFORM(COCOA)
 diff --git a/Source/WebKit/UIProcess/WebPageProxy.h b/Source/WebKit/UIProcess/WebPageProxy.h
-index 60186ae83..9e7660c02 100644
+index 95b50103c..ff6bdc7f6 100644
 --- a/Source/WebKit/UIProcess/WebPageProxy.h
 +++ b/Source/WebKit/UIProcess/WebPageProxy.h
 @@ -178,6 +178,7 @@ class FontAttributeChanges;
@@ -515,7 +515,7 @@ index 60186ae83..9e7660c02 100644
  class ImageBufferBackend;
  class InspectorOverlay;
  class IntPoint;
-@@ -943,6 +944,7 @@ public:
+@@ -945,6 +946,7 @@ public:
  
      void resourceLoadDidSendRequest(ResourceLoadInfo&&, WebCore::ResourceRequest&&);
      void resourceLoadWillSendRequest(ResourceLoadInfo&&, WebCore::ResourceRequest&&, CompletionHandler<void(bool cancel, URL&& redirectURL, String&& substituteMIMEType, Vector<uint8_t>&& substituteData)>&&);

@@ -46,7 +46,7 @@ index 662718096..79c8cab23 100644
      WebNavigationOnErrorOccurred,
      WebRequestOnAuthRequired,
 diff --git a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
-index 9e915bef0..71c315b70 100644
+index 5428eba9a..12d376586 100644
 --- a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
 +++ b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
 @@ -61,6 +61,7 @@
@@ -57,7 +57,7 @@ index 9e915bef0..71c315b70 100644
  #import "WKWebpagePreferencesPrivate.h"
  #import "WKWebsiteDataRecordInternal.h"
  #import "WKWebsiteDataStoreInternal.h"
-@@ -1487,6 +1488,48 @@ void WebExtensionContext::didOpenTab(WebExtensionTab& tab, SuppressEvents suppre
+@@ -1488,6 +1489,48 @@ void WebExtensionContext::didOpenTab(WebExtensionTab& tab, SuppressEvents suppre
          return;
  
      fireTabsCreatedEventIfNeeded(tab.parameters());
@@ -107,10 +107,10 @@ index 9e915bef0..71c315b70 100644
  
  void WebExtensionContext::didCloseTab(WebExtensionTab& tab, WindowIsClosing windowIsClosing, SuppressEvents suppressEvents)
 diff --git a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
-index a093a2921..0421a60e9 100644
+index 1d245745e..228e40d5f 100644
 --- a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
 +++ b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
-@@ -555,6 +555,7 @@ public:
+@@ -556,6 +556,7 @@ public:
      void firePendingTabsUpdatedEvent(WebExtensionTab&, WebExtensionTab::ValueSource);
  
      void didStartProvisionalLoadForFrame(WebPageProxyIdentifier, const WebExtensionFrameParameters&, WallTime);

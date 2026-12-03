@@ -11,7 +11,7 @@ prefix that takes the place of com.apple.WebKit in the name looked up; the servi
 and its sandbox profile is the one of the name its Info.plist says.
 
 diff --git a/Source/WebKit/Shared/mac/AuxiliaryProcessMac.mm b/Source/WebKit/Shared/mac/AuxiliaryProcessMac.mm
-index 51c366359..096e3e326 100644
+index 038bf22ca..1cc6208f6 100644
 --- a/Source/WebKit/Shared/mac/AuxiliaryProcessMac.mm
 +++ b/Source/WebKit/Shared/mac/AuxiliaryProcessMac.mm
 @@ -506,11 +506,22 @@ static inline const NSBundle *webKit2BundleSingleton()
@@ -39,7 +39,7 @@ index 51c366359..096e3e326 100644
          return;
      case SandboxInitializationParameters::ProfileSelectionMode::UseOverrideSandboxProfilePath:
 diff --git a/Source/WebKit/UIProcess/Launcher/cocoa/ProcessLauncherCocoa.mm b/Source/WebKit/UIProcess/Launcher/cocoa/ProcessLauncherCocoa.mm
-index c80485c71..33bc66819 100644
+index 7ceafc44d..dbb75115b 100644
 --- a/Source/WebKit/UIProcess/Launcher/cocoa/ProcessLauncherCocoa.mm
 +++ b/Source/WebKit/UIProcess/Launcher/cocoa/ProcessLauncherCocoa.mm
 @@ -187,6 +187,28 @@ static ASCIILiteral serviceName(const ProcessLauncher::LaunchOptions& launchOpti
@@ -84,8 +84,8 @@ index c80485c71..33bc66819 100644
      launchWithExtensionKit(*this, m_launchOptions.processType, m_client.get(), WTF::move(handler));
  #else
      auto name = serviceName(m_launchOptions, protect(m_client));
--    m_xpcConnection = adoptOSObject(xpc_connection_create(name, nullptr));
-+    m_xpcConnection = adoptOSObject(xpc_connection_create(xpcServiceName(name), nullptr));
+-    SUPPRESS_RETAINPTR_CTOR_ADOPT m_xpcConnection = adoptOSObject(xpc_connection_create(name, nullptr));
++    SUPPRESS_RETAINPTR_CTOR_ADOPT m_xpcConnection = adoptOSObject(xpc_connection_create(xpcServiceName(name), nullptr));
      finishLaunchingProcess(name);
  #endif
  }

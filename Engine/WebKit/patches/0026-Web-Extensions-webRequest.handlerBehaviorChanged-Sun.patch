@@ -11,10 +11,10 @@ one). At most 20 calls in 10 minutes; past that a call does nothing.
 Needs the webRequest permission.
 
 diff --git a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
-index cef07d942..9b0292bc1 100644
+index 277223928..84e9572b3 100644
 --- a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
 +++ b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
-@@ -1941,6 +1941,36 @@ void WebExtensionContext::resourceLoadDidSendRequest(WebPageProxyIdentifier page
+@@ -1942,6 +1942,36 @@ void WebExtensionContext::resourceLoadDidSendRequest(WebPageProxyIdentifier page
      });
  }
  
@@ -52,10 +52,10 @@ index cef07d942..9b0292bc1 100644
  {
      return m_eventListenerFrames.contains({ WebExtensionEventListenerType::WebRequestOnBeforeRequestBlocking, WebExtensionContentWorldType::Main });
 diff --git a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
-index 805d82cf2..4869ba756 100644
+index 7bb218cff..9dbba1b49 100644
 --- a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
 +++ b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
-@@ -1235,6 +1235,10 @@ private:
+@@ -1241,6 +1241,10 @@ private:
      void fireTabsHighlightedEventIfNeeded(Vector<WebExtensionTabIdentifier>, WebExtensionWindowIdentifier);
      void fireTabsRemovedEventIfNeeded(WebExtensionTabIdentifier, WebExtensionWindowIdentifier, WindowIsClosing);
  
@@ -66,7 +66,7 @@ index 805d82cf2..4869ba756 100644
      // WebNavigation APIs
      bool isWebNavigationMessageAllowed(IPC::Decoder&);
      void webNavigationGetFrame(WebExtensionTabIdentifier, WebExtensionFrameIdentifier, CompletionHandler<void(std::expected<std::optional<WebExtensionFrameParameters>, WebExtensionError>&&)>&&);
-@@ -1429,6 +1433,7 @@ private:
+@@ -1438,6 +1442,7 @@ private:
      size_t m_testStartedListenersCount { 0 };
      size_t m_testFinishedListenersCount { 0 };
  
@@ -75,7 +75,7 @@ index 805d82cf2..4869ba756 100644
      Deque<TestMessage> m_testStartedQueue;
      Deque<TestMessage> m_testFinishedQueue;
 diff --git a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.messages.in b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.messages.in
-index ccc53ee90..d65041bfe 100644
+index 63495b4c6..9d5b0b1df 100644
 --- a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.messages.in
 +++ b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.messages.in
 @@ -212,6 +212,8 @@ messages -> WebExtensionContext {

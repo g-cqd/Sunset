@@ -16,10 +16,10 @@ answer gets. A main resource is never substituted (blocked instead). The bytes g
 process only: listed as NotSentFromWebContent.
 
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-index f229e8c95..6d8dcd426 100644
+index 873a26569..3db8cd8fe 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-@@ -310,6 +310,42 @@ void NetworkResourceLoader::startRequest(const ResourceRequest& newRequest)
+@@ -317,6 +317,42 @@ void NetworkResourceLoader::startRequest(const ResourceRequest& newRequest)
      });
  }
  
@@ -62,7 +62,7 @@ index f229e8c95..6d8dcd426 100644
  void NetworkResourceLoader::startCacheOrNetworkLoad(ResourceRequest&& request, bool useCache)
  {
  #if ENABLE(WK_WEB_EXTENSIONS)
-@@ -317,7 +353,7 @@ void NetworkResourceLoader::startCacheOrNetworkLoad(ResourceRequest&& request, b
+@@ -324,7 +360,7 @@ void NetworkResourceLoader::startCacheOrNetworkLoad(ResourceRequest&& request, b
      // the network (as in Firefox and Chrome). Held only for pages whose extensions have one; never a synchronous load.
      if (m_parameters.pageHasBlockingWebRequestListeners && !m_didAskWebRequestListeners && !isSynchronous()) {
          m_didAskWebRequestListeners = true;
@@ -71,7 +71,7 @@ index f229e8c95..6d8dcd426 100644
              RefPtr protectedThis = weakThis.get();
              if (!protectedThis)
                  return;
-@@ -327,6 +363,12 @@ void NetworkResourceLoader::startCacheOrNetworkLoad(ResourceRequest&& request, b
+@@ -334,6 +370,12 @@ void NetworkResourceLoader::startCacheOrNetworkLoad(ResourceRequest&& request, b
                  return;
              }
  
@@ -85,10 +85,10 @@ index f229e8c95..6d8dcd426 100644
                  // A redirect the web process checks as any other (CORS, CSP, mixed content), as WebKit's own synthetic
                  // redirects are: the load goes on with the new request once the web process agrees.
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-index 30d403ff9..b92d4579c 100644
+index 202a0e342..d561aa060 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-@@ -342,6 +342,9 @@ private:
+@@ -343,6 +343,9 @@ private:
  
      void startRequest(const WebCore::ResourceRequest&);
      void startCacheOrNetworkLoad(WebCore::ResourceRequest&&, bool useCache);
@@ -111,7 +111,7 @@ index 96d27bd7a..d1b97a49f 100644
  # GTK Specific
  [Legacy] StructureParam sk_sp<SkColorSpace>.dataReference() std::span<const uint8_t>
 diff --git a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
-index 83790ee87..bba61db60 100644
+index 5c7536f9a..c47df38b3 100644
 --- a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
 +++ b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
 @@ -62,6 +62,7 @@
@@ -122,7 +122,7 @@ index 83790ee87..bba61db60 100644
  #import "WKWebpagePreferencesPrivate.h"
  #import "WKWebsiteDataRecordInternal.h"
  #import "WKWebsiteDataStoreInternal.h"
-@@ -1952,6 +1953,35 @@ void WebExtensionContext::blockingWebRequestListenersChanged()
+@@ -1953,6 +1954,35 @@ void WebExtensionContext::blockingWebRequestListenersChanged()
          controller->sendToAllProcesses(Messages::WebExtensionContextProxy::SetHasBlockingWebRequestListeners(hasBlockingWebRequestListeners()), identifier());
  }
  
@@ -158,7 +158,7 @@ index 83790ee87..bba61db60 100644
  void WebExtensionContext::resourceLoadWillSendRequest(WebPageProxyIdentifier pageID, const ResourceLoadInfo& loadInfo, const WebCore::ResourceRequest& request, WebExtensionWebRequestDecision& decision)
  {
      // A blocking webRequest.onBeforeRequest listener decides before the request is sent: { cancel: true } fails the load.
-@@ -1968,8 +1998,12 @@ void WebExtensionContext::resourceLoadWillSendRequest(WebPageProxyIdentifier pag
+@@ -1969,8 +1999,12 @@ void WebExtensionContext::resourceLoadWillSendRequest(WebPageProxyIdentifier pag
  
      for (auto& process : blockingProcesses) {
          decision.expect();
@@ -196,10 +196,10 @@ index dcbe6d79d..dc055a9af 100644
      if (decision->isFinished())
          return;
 diff --git a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
-index d253c4342..c26462b0e 100644
+index 1987a6b80..f34dc07ed 100644
 --- a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
 +++ b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
-@@ -187,7 +187,7 @@ struct ContentRuleListMatchedRule;
+@@ -188,7 +188,7 @@ struct ContentRuleListMatchedRule;
  // limit), whichever is first.
  class WebExtensionWebRequestDecision : public RefCounted<WebExtensionWebRequestDecision> {
  public:
@@ -208,7 +208,7 @@ index d253c4342..c26462b0e 100644
      {
          return adoptRef(*new WebExtensionWebRequestDecision(WTF::move(completionHandler)));
      }
-@@ -196,31 +196,42 @@ public:
+@@ -197,31 +197,42 @@ public:
  
      void expect() { ++m_expected; }
  
@@ -257,7 +257,7 @@ index d253c4342..c26462b0e 100644
      unsigned m_expected { 0 };
      bool m_cancel { false };
  };
-@@ -606,6 +617,7 @@ public:
+@@ -607,6 +618,7 @@ public:
      void resourceLoadDidSendRequest(WebPageProxyIdentifier, const ResourceLoadInfo&, const WebCore::ResourceRequest&);
      void resourceLoadWillSendRequest(WebPageProxyIdentifier, const ResourceLoadInfo&, const WebCore::ResourceRequest&, WebExtensionWebRequestDecision&);
      bool hasBlockingWebRequestListeners() const;
@@ -323,10 +323,10 @@ index e3fcce76f..33f2e690d 100644
      ResourceLoadDidReceiveChallenge(WebKit::WebPageProxyIdentifier pageIdentifier, struct WebKit::ResourceLoadInfo resourceLoadInfo, WebCore::AuthenticationChallenge challenge)
      ResourceLoadDidReceiveResponse(WebKit::WebPageProxyIdentifier pageIdentifier, struct WebKit::ResourceLoadInfo resourceLoadInfo, WebCore::ResourceResponse response)
 diff --git a/Source/WebKit/UIProcess/WebPageProxy.cpp b/Source/WebKit/UIProcess/WebPageProxy.cpp
-index f7f2ae94f..8c20df12a 100644
+index 7c88ba8df..d51b40507 100644
 --- a/Source/WebKit/UIProcess/WebPageProxy.cpp
 +++ b/Source/WebKit/UIProcess/WebPageProxy.cpp
-@@ -15007,7 +15007,7 @@ static bool isParentFrameMainFrame(const ResourceLoadInfo& loadInfo, WebFramePro
+@@ -15036,7 +15036,7 @@ static bool isParentFrameMainFrame(const ResourceLoadInfo& loadInfo, WebFramePro
  }
  #endif
  
@@ -335,7 +335,7 @@ index f7f2ae94f..8c20df12a 100644
  {
  #if ENABLE(WK_WEB_EXTENSIONS) && PLATFORM(COCOA)
      if (RefPtr webExtensionController = this->webExtensionController()) {
-@@ -15018,7 +15018,7 @@ void WebPageProxy::resourceLoadWillSendRequest(ResourceLoadInfo&& loadInfo, WebC
+@@ -15047,7 +15047,7 @@ void WebPageProxy::resourceLoadWillSendRequest(ResourceLoadInfo&& loadInfo, WebC
  #endif
      UNUSED_PARAM(loadInfo);
      UNUSED_PARAM(request);
@@ -345,10 +345,10 @@ index f7f2ae94f..8c20df12a 100644
  
  void WebPageProxy::resourceLoadDidSendRequest(ResourceLoadInfo&& loadInfo, WebCore::ResourceRequest&& request)
 diff --git a/Source/WebKit/UIProcess/WebPageProxy.h b/Source/WebKit/UIProcess/WebPageProxy.h
-index a607ac745..60186ae83 100644
+index d354cd060..95b50103c 100644
 --- a/Source/WebKit/UIProcess/WebPageProxy.h
 +++ b/Source/WebKit/UIProcess/WebPageProxy.h
-@@ -942,7 +942,7 @@ public:
+@@ -944,7 +944,7 @@ public:
      NODELETE GeolocationPermissionRequestManagerProxy& geolocationPermissionRequestManager() LIFETIME_BOUND;
  
      void resourceLoadDidSendRequest(ResourceLoadInfo&&, WebCore::ResourceRequest&&);
