@@ -58,7 +58,12 @@ extension Screen {
     /// finals, and a scalar right after a joiner can extend the cluster before them. Everything else (letters, CJK) starts its own cell without any
     /// allocation.
     private func mayJoin(_ scalar: Unicode.Scalar, width: Int) -> Bool {
-        if width == 0 || afterJoiner { return true }
+        afterJoiner || Self.mayExtend(scalar, width: width)
+    }
+
+    /// Whether `scalar` can extend the cluster before it whatever came before it (all of `mayJoin` but the scalar after a joiner).
+    @inline(__always) static func mayExtend(_ scalar: Unicode.Scalar, width: Int) -> Bool {
+        if width == 0 { return true }
         switch scalar.value {
             case 0x1F1E6 ... 0x1F1FF, 0x1F3FB ... 0x1F3FF, 0x1160 ... 0x11FF, 0xD7B0 ... 0xD7FF: return true
             default: return false

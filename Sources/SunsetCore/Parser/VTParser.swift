@@ -54,6 +54,8 @@ public struct VTParser: Sendable {
     var pendingContinuations: UInt8 = 0
     /// Whole control sequences are parsed in one pass (`wholeCSI`); off only to compare with the state machine in tests.
     var csiFastPath = true
+    /// Non-ASCII text goes to the sink in runs (`printScalarRun`); off only to compare with one scalar at a time in tests.
+    var scalarRunPath = true
     var scalar: UInt32 = 0
     var lowest: UInt8 = 0x80
     var highest: UInt8 = 0xBF
@@ -84,9 +86,9 @@ public struct VTParser: Sendable {
             } else if state == .ground, pendingContinuations == 0, byte >= 0xC2,
                 let (scalar, length) = wholeScalar(in: input, at: index)
             {
-                // A whole, valid sequence of two to four bytes is in the input: no state machine step per byte.
-                sink.print(scalar)
-                index += length
+                // A whole, valid sequence of two to four bytes is in the input: no state machine step per byte. Another one right after it starts
+                // a run.
+                index = printWhole(scalar, next: index + length, in: input, into: &sink)
             } else if byte == 0x1B, state == .ground, pendingContinuations == 0, csiFastPath, index + 1 < count,
                 input[index + 1] == 0x5B,
                 let length = wholeCSI(in: input, at: index, into: &sink)

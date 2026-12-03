@@ -4,6 +4,9 @@ public protocol VTSink {
     mutating func printASCII(_ run: Span<UInt8>)
     /// One decoded non-ASCII scalar; U+FFFD for an invalid UTF-8 sequence (one per maximal invalid subpart).
     mutating func print(_ scalar: Unicode.Scalar)
+    /// A run of decoded non-ASCII scalars, each of a whole, valid UTF-8 sequence, in order, so a sink can write them in bulk. By default, `print` for
+    /// each.
+    mutating func printScalars(_ run: Span<Unicode.Scalar>)
     /// A C0 control (0x00...0x1F except ESC, CAN and SUB, which the parser handles), or a C1 control that arrived as its UTF-8 scalar, reported as
     /// its value 0x80...0x9F so a sink can tell the two apart. DEL (0x7F) is ignored by the parser.
     mutating func execute(_ control: UInt8)
@@ -23,4 +26,10 @@ public protocol VTSink {
     mutating func stringBytes(_ bytes: Span<UInt8>)
     /// The string ended. `completed` is false when it was cancelled (CAN, SUB) or was longer than the limit and the rest dropped.
     mutating func stringEnd(completed: Bool, terminator: StringTerminator)
+}
+
+extension VTSink {
+    public mutating func printScalars(_ run: Span<Unicode.Scalar>) {
+        for index in run.indices { print(run[index]) }
+    }
 }

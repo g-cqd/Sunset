@@ -11,6 +11,10 @@ extension Screen: VTSink {
         putScalar(scalar)
     }
 
+    public mutating func printScalars(_ run: Span<Unicode.Scalar>) {
+        putScalarRun(run)
+    }
+
     /// A carriage return and a line feed, the controls every line has, are done where they are met; the others go through `executeOther` (a call
     /// that saves a dozen registers cost five times what the return itself does).
     @inline(__always) public mutating func execute(_ control: UInt8) {
