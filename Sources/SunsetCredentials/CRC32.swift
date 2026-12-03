@@ -7,7 +7,7 @@ enum CRC32 {
         guard !bytes.isEmpty else { return 0 }
         return bytes.withUnsafeBufferPointer { buf in
             guard let base = buf.baseAddress else { return 0 }
-            return unsafe AemiKernels.crc32IEEE(0, base, count: buf.count)
+            return unsafe ~AemiKernels.crc32IEEE(0xFFFF_FFFF, base, count: buf.count)
         }
     }
 }

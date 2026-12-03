@@ -1,7 +1,8 @@
+internal import AemiKernels
 import Foundation
 
 /// A secret's bytes in memory of their own ("secrets live in locked, zeroed buffers"): pinned (`mlock`) so that they are
-/// not written to swap, zeroed (`memset_s`, which the compiler may not leave out) before the memory is given back. Copies
+/// not written to swap, zeroed via compiler-proof `AemiKernels.secureZero` before the memory is given back. Copies
 /// made from it (a key handed to CryptoKit) are the caller's, for as long as its closure runs.
 final class SecretBuffer {
     /// The bytes, and the whole allocation they are in (at least a byte), for zeroing and giving back.
@@ -27,7 +28,9 @@ final class SecretBuffer {
     /// Zeroes the bytes and gives the memory back; `observing` sees them zeroed (tests). Again, nothing.
     func wipe(observing: (UnsafeRawBufferPointer) -> Void = { _ in }) {
         guard let base, let memory else { return }
-        _ = memset_s(base.baseAddress, base.count, 0, base.count)
+        if let addr = base.baseAddress {
+            unsafe AemiKernels.secureZero(addr, count: base.count)
+        }
         observing(UnsafeRawBufferPointer(memory))
         if isPinned { munlock(base.baseAddress, base.count) }
         base.deallocate()

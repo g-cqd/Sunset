@@ -1,3 +1,4 @@
+internal import AemiKernel
 import Foundation
 
 /// The XML of a KeePass database written from the vault (`KeePassWriter`): one group a folder (a folder "A / B" nested),
@@ -128,20 +129,16 @@ enum KeePassXMLWriter {
         withUnsafeBytes(of: id.uuid) { Data($0) }.base64EncodedString()
     }
 
-    /// Text as XML takes it: its five special characters as entities, the control characters XML 1.0 refuses left out.
+    /// Text as XML takes it: strips XML 1.0 disallowed control scalars, then escapes the five XML
+    /// metacharacters via SIMD-accelerated `AemiKernel.XMLEscape`.
     private static func escaped(_ text: String) -> String {
-        String(
+        let filtered = String(
             String.UnicodeScalarView(
-                text.unicodeScalars.flatMap { scalar -> [Unicode.Scalar] in
-                    if let entity = entities[scalar] { return Array(entity.unicodeScalars) }
-                    let allowed = scalar.value >= 0x20 || scalar == "\t" || scalar == "\n" || scalar == "\r"
-                    return allowed ? [scalar] : []
+                text.unicodeScalars.filter { scalar in
+                    scalar.value >= 0x20 || scalar == "\t" || scalar == "\n" || scalar == "\r"
                 }
             )
         )
+        return String(decoding: XMLEscape.escape(filtered), as: UTF8.self)
     }
-
-    private static let entities: [Unicode.Scalar: String] = [
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&apos;"
-    ]
 }

@@ -45,23 +45,23 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/g-cqd/Obfuscation.git", revision: "54edf49d7d1ebd52036e8c808cde49934576ca3b"),
-        .package(url: "https://github.com/g-cqd/Aemi.git", revision: "18e5b940fbde1cbcd013581d7f8c0a50d9400ce6"),
-        .package(url: "https://github.com/g-cqd/TerminalKit.git", revision: "cd957d18a2ec635430e2375feb02c33275a77f06"),
+        .package(url: "https://github.com/g-cqd/Aemi.git", revision: "d425abde4b44c571231c2b6552eda999e3d0ee93"),
+        .package(url: "https://github.com/g-cqd/TerminalKit.git", revision: "6e05694a6ed791e40a24f2e63396cebb590adaf2"),
         .package(
             url: "https://github.com/g-cqd/AemiMarkdown.git",
-            revision: "9620f7d9de9f6f4d1196842d3f1a88c76a62321e"
+            revision: "0741dbcae434550a85ef2ffcdedf21a026061225"
         ),
-        .package(url: "https://github.com/g-cqd/AemiJSON.git", revision: "a4489d1cef03519606dcadcf622feeaf9579c737"),
+        .package(url: "https://github.com/g-cqd/AemiJSON.git", revision: "b165e4572ab19f16899885cc9b7293ccf5181b53"),
         .package(
             url: "https://github.com/g-cqd/AemiMCP.git",
-            revision: "6bbafd5fe113b4c5783d6c48915d57103f06dc82",
+            revision: "5ab2649876fe5cccaa5d9e8463ccb859b1b5c338",
             traits: []
         ),
-        .package(url: "https://github.com/g-cqd/AemiRegex.git", revision: "85802c06b16e817d1cc47c2007112b02161bba28"),
-        .package(url: "https://github.com/g-cqd/AemiCSV.git", revision: "fb6a97faa6bc3f4fc8785f317a34f5b34de36541"),
+        .package(url: "https://github.com/g-cqd/AemiRegex.git", revision: "630a18770e4d52eb2d295fac3d55f239a1a4b66f"),
+        .package(url: "https://github.com/g-cqd/AemiCSV.git", revision: "025a6d16aaed175a29bd678e788776989af1ceb8"),
         .package(
             url: "https://github.com/g-cqd/AemiFX.git",
-            revision: "4754972eb6ac72f5de32d30d88d5e896a20c17c3"
+            revision: "44a6d6f7b81d8f91c8fd1f2fb5c091184e3ada57"
         )
     ],
     targets: [
@@ -190,7 +190,9 @@ let package = Package(
         module(
             "SunsetCredentials",
             [
-                "SunsetStorage", "SunsetRuntime", .product(name: "AemiArgon2", package: "Aemi"),
+                "SunsetStorage", "SunsetRuntime",
+                .product(name: "AemiArgon2", package: "Aemi"),
+                .product(name: "AemiKernel", package: "Aemi"),
                 .product(name: "AemiKernels", package: "Aemi"),
                 .product(name: "CSV", package: "AemiCSV"), .product(name: "AemiJSONCore", package: "AemiJSON")
             ]
