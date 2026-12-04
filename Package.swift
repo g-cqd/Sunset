@@ -44,24 +44,24 @@ let package = Package(
         .executable(name: "sunset", targets: ["SunsetControlTool"])
     ],
     dependencies: [
-        .package(url: "https://github.com/g-cqd/Obfuscation.git", revision: "54edf49d7d1ebd52036e8c808cde49934576ca3b"),
-        .package(url: "https://github.com/g-cqd/Aemi.git", revision: "c9d567f6784b644631f69ca8625b137dadc64e9d"),
-        .package(url: "https://github.com/g-cqd/TerminalKit.git", revision: "1ef1c57badc9db9b79e12e07f741f3b575be8cb1"),
+        .package(url: "https://github.com/g-cqd/Obfuscation.git", revision: "f4a5e98e40a09e405af26114c530188571d13937"),
+        .package(url: "https://github.com/g-cqd/Aemi.git", revision: "1970ae1670d6f314255cbcb11ad9ce7333ae0e2e"),
+        .package(url: "https://github.com/g-cqd/TerminalKit.git", revision: "22bb4321867b6ed0b44b2db312ecadd1de7f251f"),
         .package(
             url: "https://github.com/g-cqd/AemiMarkdown.git",
-            revision: "52b33ef2c28dd734709581ff44d138556ea2dad0"
+            revision: "ae43c304365ba62a57cc98ba0cca3407720d0b53"
         ),
-        .package(url: "https://github.com/g-cqd/AemiJSON.git", revision: "9eb6718cca61363d93ecbaf577b1b349dfd68c59"),
+        .package(url: "https://github.com/g-cqd/AemiJSON.git", revision: "18284aa504600bc8d15a9bc85375d795748d2469"),
         .package(
             url: "https://github.com/g-cqd/AemiMCP.git",
-            revision: "37a23205a5b5c6f0c4a65e8fe8fb4a27130d9781",
+            revision: "ea5758ba6528e663d70a8a99bb61d3224bf06c00",
             traits: []
         ),
-        .package(url: "https://github.com/g-cqd/AemiRegex.git", revision: "9d5a37c68e4e4baa113018945407d23397b4c67c"),
-        .package(url: "https://github.com/g-cqd/AemiCSV.git", revision: "613bdd578f93567489892dcd3d557107f46fce9c"),
+        .package(url: "https://github.com/g-cqd/AemiRegex.git", revision: "6fac5a57fb9c5d5e74bd21f7b45da83aebbbdfd8"),
+        .package(url: "https://github.com/g-cqd/AemiCSV.git", revision: "4950d90f43bb9cd5489e1f485ad6a2877dd86b03"),
         .package(
             url: "https://github.com/g-cqd/AemiFX.git",
-            revision: "bd9caadc720c8d472f9557a0d4e5c6a5b09eb9b1"
+            revision: "51d5c17e6db7b74c13aba5bf97ca8217990ab197"
         )
     ],
     targets: [
