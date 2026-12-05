@@ -64,7 +64,7 @@ public final class SecurityAuditLog: Sendable {
         _ kind: Kind,
         outcome: String,
         attributes: [String: String] = [:],
-        at timestamp: Date = Date()
+        at timestamp: Date
     ) {
         let iso = ISO8601DateFormatter().string(from: timestamp)
         let bounded = attributes.mapValues { RotatingLineLog.sanitize($0, maximumLength: Self.maximumAttributeLength) }
