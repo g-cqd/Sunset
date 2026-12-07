@@ -12,6 +12,8 @@ package import WebKit
           if (event.defaultPrevented || event.button !== 0) return;
           var link = event.target.closest && event.target.closest('a[href]');
           if (!link) return;
+          // A link that saves what it points at (a download attribute, a file the page made) is a download: WebKit's.
+          if (link.hasAttribute('download')) return;
           var url = new URL(link.getAttribute('href'), document.baseURI);
           if (url.hash && url.href.split('#')[0] === document.baseURI.split('#')[0]) return;
           event.preventDefault();

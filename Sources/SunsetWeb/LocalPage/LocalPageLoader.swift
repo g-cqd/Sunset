@@ -107,6 +107,9 @@ package import WebKit
     ) async -> WKNavigationActionPolicy {
         // This loader's loads, a reload, a frame inside the page and a jump within it stay; anything else the page goes to
         // (a link, a script) is Sunset's to open: a file as a document, a page in a tab.
+        // A link that saves what it points at is a download, kept in Sunset's downloads: handed on as a link, a file the
+        // page made (a `blob:` address) went to the system, which asked what was to open it (the owner, 2026-12-07).
+        if Self.isDownload(action) { return .download }
         guard action.targetFrame?.isMainFrame != false, action.navigationType != .reload, let url = action.request.url
         else { return .allow }
         if ownLoad {
@@ -116,6 +119,19 @@ package import WebKit
         if let here = webView.url, url.fragment != nil, Self.sameDocument(url, here) { return .allow }
         onLink(url)
         return .cancel
+    }
+
+    /// Whether `action` saves what it points at rather than going to it: a link with a download attribute, or an address
+    /// only the page can read (a file it made, `blob:`; its data, `data:`), which no other place could open.
+    static func isDownload(_ action: WKNavigationAction) -> Bool {
+        if action.shouldPerformDownload { return true }
+        let scheme = action.request.url?.scheme?.lowercased()
+        return scheme == "blob" || (scheme == "data" && action.navigationType == .linkActivated)
+    }
+
+    package func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
+        // In Sunset's downloads, where its settings say: a page document has no profile of its own.
+        DownloadCenter.shared.adopt(download, origin: webView.url)
     }
 
     package func webView(_ webView: WKWebView, didFinish navigation: WKNavigation?) {
