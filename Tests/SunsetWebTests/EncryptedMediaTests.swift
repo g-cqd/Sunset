@@ -1,3 +1,4 @@
+import AemiTestKit
 import Foundation
 import SunsetTestSupport
 import Testing
@@ -33,10 +34,12 @@ import WebKit
             })();
             0
             """
-        for _ in 0 ..< 50 where view.isLoading || view.url == nil { await RealWait.pass(.milliseconds(100)) }
+        for _ in 0 ..< 50 * SanitizerScale.factor where view.isLoading || view.url == nil {
+            await RealWait.pass(.milliseconds(100))
+        }
         _ = try? await view.evaluateJavaScript(script)
         var seen: String?
-        for _ in 0 ..< 50 where seen == nil {
+        for _ in 0 ..< 50 * SanitizerScale.factor where seen == nil {
             await RealWait.pass(.milliseconds(100))
             seen = try? await view.evaluateJavaScript("document.body.dataset.drm ?? null") as? String
         }

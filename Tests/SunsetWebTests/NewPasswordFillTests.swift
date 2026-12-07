@@ -1,3 +1,4 @@
+import AemiTestKit
 import AppKit
 import Foundation
 import Testing
@@ -8,7 +9,7 @@ import WebKit
 
 /// A sign-up form (roadmap 0094 E): its password field is told as a new password, with the page's `passwordrules`; a
 /// form of two password fields is one even without the token; filled, the password goes into both, nothing else.
-@MainActor @Suite("New passwords into sign-up forms", .serialized, .timeLimit(.minutes(1)))
+@MainActor @Suite("New passwords into sign-up forms", .serialized, .timeLimit(.minutes(1 * SanitizerScale.factor)))
 final class NewPasswordFillTests {
     private var windows: [NSWindow] = []
     private var hosts: [PasswordFillTests.Host] = []

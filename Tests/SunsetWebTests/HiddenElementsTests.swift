@@ -1,3 +1,4 @@
+import AemiTestKit
 import AppKit
 import Foundation
 import Testing
@@ -8,7 +9,7 @@ import WebKit
 
 /// An element picked on a page is hidden for good on its site (and its subdomains), whatever blocking says; the
 /// selector names that element and no other.
-@MainActor @Suite("Elements hidden for good", .timeLimit(.minutes(1)))
+@MainActor @Suite("Elements hidden for good", .timeLimit(.minutes(1 * SanitizerScale.factor)))
 struct HiddenElementsTests {
     final class Loaded: NSObject, WKNavigationDelegate {
         var done: CheckedContinuation<Void, Never>?

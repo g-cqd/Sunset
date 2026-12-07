@@ -1,3 +1,4 @@
+import AemiTestKit
 import AppKit
 import Foundation
 import Testing
@@ -8,7 +9,7 @@ import WebKit
 
 /// Cards into pages (roadmap 0094 F): a card's field is told as one (a `cc-` token, or named for a card's number); filled,
 /// each value goes where the form wants it, an expiry in one field or in a month and a year (inputs or menus).
-@MainActor @Suite("Cards into pages", .serialized, .timeLimit(.minutes(1)))
+@MainActor @Suite("Cards into pages", .serialized, .timeLimit(.minutes(1 * SanitizerScale.factor)))
 final class CardFillTests {
     private var windows: [NSWindow] = []
     private var hosts: [PasswordFillTests.Host] = []

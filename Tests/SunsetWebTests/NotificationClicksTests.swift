@@ -21,7 +21,7 @@ struct NotificationClicksTests {
         #expect(await clicks.next() == 99)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.timeLimit(.minutes(1 * SanitizerScale.factor)))
     func `the click reaches its notification's onclick and listeners once, and a page's own events do nothing`()
         async throws
     {

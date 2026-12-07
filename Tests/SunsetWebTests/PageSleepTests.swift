@@ -10,7 +10,7 @@ import WebKit
 
 /// Pages not on screen are unloaded after `web.unloadAfter` hours, and under memory pressure the longest idle first;
 /// never one that plays, captures, is kept awake or is in the Pinned grid.
-@MainActor @Suite("Pages put to sleep", .timeLimit(.minutes(1)))
+@MainActor @Suite("Pages put to sleep", .timeLimit(.minutes(1 * SanitizerScale.factor)))
 struct PageSleepTests {
     private let settings = WebSettings(applicationName: "Version/26.0 Safari/605.1.15")
 

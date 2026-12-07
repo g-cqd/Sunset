@@ -1,3 +1,4 @@
+import AemiTestKit
 import AppKit
 import Foundation
 import SunsetTestSupport
@@ -10,7 +11,7 @@ import WebKit
 /// A probe, run when `SUNSET_SITE_PROBE` names an address (never in the suite: it needs the network): the site loaded
 /// by Sunset's own page, shown as `SUNSET_SITE_AGENT` (chrome by default), with the blocking lists of
 /// `SUNSET_BLOCKING_LISTS` when given; where it ended, its text, and what its scripts reported, printed.
-@MainActor @Suite("A real site loaded by Sunset's page (probe)", .timeLimit(.minutes(2)))
+@MainActor @Suite("A real site loaded by Sunset's page (probe)", .timeLimit(.minutes(2 * SanitizerScale.factor)))
 struct SiteLoadProbeTests {
     static let capture = """
         (() => {

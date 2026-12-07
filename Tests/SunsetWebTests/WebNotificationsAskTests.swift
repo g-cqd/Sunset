@@ -54,7 +54,7 @@ struct WebNotificationsAskTests {
         return asked
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.timeLimit(.minutes(1 * SanitizerScale.factor)))
     func `without a gesture the page is answered by the site's answer and nobody is asked`() async throws {
         let page = page()
         var answer: String?
@@ -63,7 +63,7 @@ struct WebNotificationsAskTests {
         #expect(asked || answer == "default")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.timeLimit(.minutes(1 * SanitizerScale.factor)))
     func `with a gesture the person is asked once; a second request meanwhile is answered at once`() async throws {
         let page = page()
         let first = Task { await request(page, activated: true) }
@@ -81,7 +81,7 @@ struct WebNotificationsAskTests {
     }
 
     /// As Chrome, a request without a click asks.
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.timeLimit(.minutes(1 * SanitizerScale.factor)))
     func `set to ask without a click, a request without a gesture asks the person`() async throws {
         let page = page(withoutClick: true)
         let asked = try await asks(page) { _ = await self.request(page, activated: false) }

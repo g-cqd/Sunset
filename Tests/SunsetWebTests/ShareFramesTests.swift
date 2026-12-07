@@ -50,7 +50,7 @@ struct ShareFramesTests {
         #expect(await share.pull(from: "https://call.example:0") == nil)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.timeLimit(.minutes(1 * SanitizerScale.factor)))
     func `a page's track is drawn from Sunset's frames, with nothing of Sunset's on its window`() async throws {
         let image = try #require(Self.red())
         WebShare.pickSystem = { ShareFeed(frame: { image }, isOpen: { true }, host: { "picked" }) }

@@ -10,7 +10,7 @@ import WebKit
 /// On a store's page of an extension, "Add to Sunset" by its title, from a script in Sunset's own world; pressed, Sunset is
 /// asked to install what the page names: the prompt that follows is the guard (a page's script can press the button too).
 /// Not on other pages.
-@MainActor @Suite("Add to Sunset on a store's page", .serialized, .timeLimit(.minutes(1)))
+@MainActor @Suite("Add to Sunset on a store's page", .serialized, .timeLimit(.minutes(1 * SanitizerScale.factor)))
 struct StoreInstallButtonTests {
     private static let read = "document.querySelector('[data-sunset-install]')?.textContent ?? 'none'"
 

@@ -27,7 +27,7 @@ struct WebFaviconTests {
         return "data:image/png;base64," + png.base64EncodedString()
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.timeLimit(.minutes(1 * SanitizerScale.factor)))
     func `the icon the page names is kept for its site, and one it changes to replaces it`() async throws {
         let page = WebContent(url: nil, settings: WebSettings(applicationName: "Version/26.0 Safari/605.1.15"))
         let store = FaviconStore()

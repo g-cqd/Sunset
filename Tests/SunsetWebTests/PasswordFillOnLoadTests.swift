@@ -1,3 +1,4 @@
+import AemiTestKit
 import AppKit
 import Foundation
 import Testing
@@ -9,7 +10,8 @@ import WebKit
 /// Filling as a page loads (ADR-0094, t103): a sign-in form shown is told once, at load or when the page's script adds
 /// it, not a sign-up form's and not in a private page; filled on load, only a form the person has not typed a password
 /// in, whose username is empty or the same, and sent to the page's own origin.
-@MainActor @Suite("Sign-in forms filled as their page loads", .serialized, .timeLimit(.minutes(1)))
+@MainActor
+@Suite("Sign-in forms filled as their page loads", .serialized, .timeLimit(.minutes(1 * SanitizerScale.factor)))
 final class PasswordFillOnLoadTests {
     private var windows: [NSWindow] = []
     private var hosts: [PasswordFillTests.Host] = []

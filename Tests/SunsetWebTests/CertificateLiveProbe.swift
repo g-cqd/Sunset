@@ -1,3 +1,4 @@
+import AemiTestKit
 import AppKit
 import Foundation
 import SunsetTestSupport
@@ -24,7 +25,7 @@ struct CertificateLiveProbe {
         window.contentView = view
         defer { window.close() }
         view.load(URLRequest(url: try #require(URL(string: "https://self-signed.badssl.com/"))))
-        for _ in 0 ..< 100 where page.failure == nil { await RealWait.pass(.milliseconds(100)) }
+        for _ in 0 ..< 100 * SanitizerScale.factor where page.failure == nil { await RealWait.pass(.milliseconds(100)) }
         print(
             "CERT failure:",
             page.failure?.isCertificate as Any,

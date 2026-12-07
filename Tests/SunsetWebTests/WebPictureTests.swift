@@ -10,7 +10,7 @@ import WebKit
 
 /// "there is still no preview for regular web tabs". A page hidden keeps a picture of itself, taken while it is still
 /// drawn, for its tab's preview.
-@MainActor @Suite("A page's picture", .timeLimit(.minutes(1)))
+@MainActor @Suite("A page's picture", .timeLimit(.minutes(1 * SanitizerScale.factor)))
 struct WebPictureTests {
     private let settings = WebSettings(applicationName: "Version/26.0 Safari/605.1.15")
 
@@ -51,7 +51,7 @@ struct WebPictureTests {
 
     /// 0035's "not done": a page pictured once (another window shows its picture) is pictured again when it has loaded
     /// something new, so that the picture follows it.
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.timeLimit(.minutes(1 * SanitizerScale.factor)))
     func `a page pictured once is pictured again when it has loaded something new`() async throws {
         let page = WebContent(url: nil, settings: settings)
         page.setState(focused: true, visible: true)
@@ -75,7 +75,7 @@ struct WebPictureTests {
     }
 
     /// A page that changes without loading (a chat's title counting what is unread) is pictured again.
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.timeLimit(.minutes(1 * SanitizerScale.factor)))
     func `a page pictured once is pictured again when its title changes`() async throws {
         let page = WebContent(url: nil, settings: settings)
         page.setState(focused: true, visible: true)

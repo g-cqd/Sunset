@@ -10,7 +10,8 @@ import WebKit
 
 /// The owner (2026-11-23, t338): a favorite loaded as a profile removed, a new tab on the same address reloaded as that
 /// profile showed black. A page as profile P ended; another reloaded as P while shown: it draws its page.
-@MainActor @Suite("Reload As after a page of that profile ended", .serialized, .timeLimit(.minutes(1)))
+@MainActor
+@Suite("Reload As after a page of that profile ended", .serialized, .timeLimit(.minutes(1 * SanitizerScale.factor)))
 struct ReloadAsAfterCloseTests {
     private func window(_ view: WKWebView) -> NSWindow {
         view.frame = CGRect(x: 0, y: 0, width: 300, height: 200)

@@ -8,7 +8,7 @@ import WebKit
 
 /// A page's view asks WebKit for what the settings say: HTTPS first, the hardened mode, Global Privacy Control (read by
 /// the page as `navigator.globalPrivacyControl`, sent as `Sec-GPC`).
-@MainActor @Suite("The web's protections: on the page", .timeLimit(.minutes(1)))
+@MainActor @Suite("The web's protections: on the page", .timeLimit(.minutes(1 * SanitizerScale.factor)))
 struct WebProtectionTests {
     @Test func `the view's navigations carry the settings' policy`() throws {
         var settings = WebSettings(applicationName: "x")

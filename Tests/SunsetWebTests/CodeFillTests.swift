@@ -1,3 +1,4 @@
+import AemiTestKit
 import AppKit
 import Foundation
 import Testing
@@ -8,7 +9,7 @@ import WebKit
 
 /// One-time codes into pages (roadmap 0094 F): a code's field is told as one (its `one-time-code` token, or a short
 /// numeric field named for a code); filled, the code goes into it, or one character a box into a code split in boxes.
-@MainActor @Suite("One-time codes into pages", .serialized, .timeLimit(.minutes(1)))
+@MainActor @Suite("One-time codes into pages", .serialized, .timeLimit(.minutes(1 * SanitizerScale.factor)))
 final class CodeFillTests {
     private var windows: [NSWindow] = []
     private var hosts: [PasswordFillTests.Host] = []

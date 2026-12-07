@@ -11,7 +11,7 @@ import WebKit
 /// Picture in picture reaches a video in a frame of its own (n126: Fox News's player is in a frame from another origin;
 /// probed 2026-11-23). The frame that plays is known to Sunset, and Sunset's script runs there. (Not the system's picture
 /// in picture window itself: a test does not open one on the screen.)
-@MainActor @Suite("A video in a frame of its own", .timeLimit(.minutes(1)))
+@MainActor @Suite("A video in a frame of its own", .timeLimit(.minutes(1 * SanitizerScale.factor)))
 struct VideoFrameTests {
     @Test(.macOS27) func `the frame whose video plays is the one picture in picture works in`() async throws {
         let page = WebContent(url: nil, settings: WebSettings(applicationName: "x"))

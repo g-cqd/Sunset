@@ -1,3 +1,4 @@
+import AemiTestKit
 import AppKit
 import Foundation
 import Observation
@@ -10,7 +11,10 @@ import WebKit
 /// A site that asks the Permissions API before it asks or notifies was answered by WebKit, which has no notifications
 /// in an app, whatever the site's answer in Sunset.
 @MainActor
-@Suite("A page's notification permission, as the Permissions API reads it", .timeLimit(.minutes(1)))
+@Suite(
+    "A page's notification permission, as the Permissions API reads it",
+    .timeLimit(.minutes(1 * SanitizerScale.factor))
+)
 struct WebNotificationsQueryTests {
     /// What `navigator.permissions.query` says of notifications on a page of chat.example given `answer`.
     private func state(_ answer: PermissionAnswer?) async throws -> [String] {

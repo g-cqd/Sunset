@@ -1,3 +1,4 @@
+import AemiTestKit
 import AppKit
 import Foundation
 import Network
@@ -9,7 +10,7 @@ import WebKit
 
 /// A proxy set in Sunset carries the pages of every store. Probed with a proxy on this Mac that answers every request
 /// itself: a page of a name that does not exist loads through it.
-@MainActor @Suite("A proxy for the pages", .serialized, .timeLimit(.minutes(1)))
+@MainActor @Suite("A proxy for the pages", .serialized, .timeLimit(.minutes(1 * SanitizerScale.factor)))
 struct WebProxyTests {
     @Test func `addresses: http and socks5 with host and port; anything else is not a proxy`() {
         #expect(WebProxy("http://127.0.0.1:8080") == WebProxy(kind: .http, host: "127.0.0.1", port: 8080))

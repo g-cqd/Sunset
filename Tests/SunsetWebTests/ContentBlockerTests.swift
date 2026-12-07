@@ -1,3 +1,4 @@
+import AemiTestKit
 import AppKit
 import Foundation
 import Testing
@@ -7,7 +8,7 @@ import WebKit
 @testable import SunsetWebModel
 
 /// The lists compiled are put on every page; a site's pause takes them off its pages; turned off, none.
-@MainActor @Suite("Blocking on pages", .timeLimit(.minutes(1)))
+@MainActor @Suite("Blocking on pages", .timeLimit(.minutes(1 * SanitizerScale.factor)))
 struct ContentBlockerTests {
     /// The page has loaded: told by WebKit, not looked for.
     final class Loaded: NSObject, WKNavigationDelegate {

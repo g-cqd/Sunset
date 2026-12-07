@@ -9,7 +9,7 @@ import WebKit
 /// What Safari gives pages and WebKit's views keep off (the inventory against a driven Safari): `requestIdleCallback`
 /// (IdleDeadline), and the media session's coordinator and playlist. Each is WebKit's own, turned on; `requestIdleCallback`
 /// is checked to work, not only to be there.
-@MainActor @Suite("What Safari gives pages", .timeLimit(.minutes(1)))
+@MainActor @Suite("What Safari gives pages", .timeLimit(.minutes(1 * SanitizerScale.factor)))
 struct SafariParityTests {
     @Test func `requestIdleCallback runs its callback with a deadline; the media session has Safari's members`()
         async throws

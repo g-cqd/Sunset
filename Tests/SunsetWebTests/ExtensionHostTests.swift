@@ -9,7 +9,7 @@ import WebKit
 
 /// A page of a profile runs that profile's extensions: the content script on a page it was granted, its worker
 /// answering it (WebKit needs the page as a tab: probed). Not in a private page unless allowed there.
-@MainActor @Suite("A profile's extensions in its pages", .serialized, .timeLimit(.minutes(1)))
+@MainActor @Suite("A profile's extensions in its pages", .serialized, .timeLimit(.minutes(1 * SanitizerScale.factor)))
 struct ExtensionHostTests {
     static let content = """
         document.documentElement.dataset.ext = "ran";
@@ -62,11 +62,12 @@ struct ExtensionHostTests {
         defer { page.stop() }
         let view = try #require(page.webView)
         try await waitUntil(timeout: .seconds(10), label: "loaded") { !view.isLoading && view.url?.path == path }
-        // The worker's answer comes after the script; when the script did not run, none comes: three seconds at most.
+        // The worker's answer comes after the script; when the script did not run, none comes: three seconds at most, more
+        // under a sanitizer.
         let read =
             "({ ext: document.documentElement.dataset.ext ?? 'none', worker: document.documentElement.dataset.worker ?? 'none' })"
         var found = try await view.evaluateJavaScript(read)
-        for _ in 0 ..< 30 where (found as? [String: Any])?["worker"] as? String == "none" {
+        for _ in 0 ..< 30 * SanitizerScale.factor where (found as? [String: Any])?["worker"] as? String == "none" {
             await RealWait.pass(.milliseconds(100))
             found = try await view.evaluateJavaScript(read)
         }
@@ -165,7 +166,7 @@ struct ExtensionHostTests {
         defer { page.stop() }
         let view = try #require(page.webView)
         var answer = "none"
-        for _ in 0 ..< 60 where answer == "none" || answer == "pending" {
+        for _ in 0 ..< 60 * SanitizerScale.factor where answer == "none" || answer == "pending" {
             await RealWait.pass(.milliseconds(100))
             answer =
                 (try? await view.evaluateJavaScript("document.documentElement.dataset.worker ?? 'none'")) as? String

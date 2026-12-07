@@ -1,3 +1,4 @@
+import AemiTestKit
 import AppKit
 import Foundation
 import SunsetRuntime
@@ -11,7 +12,7 @@ import WebKit
 /// A tab's preview is not kept forever (the owner's note n95): pointed at, a hidden page whose picture is older than half
 /// a minute is pictured again as it is now (in a window of its own off screen, then put back), the old picture shown
 /// until the new one comes; a recent one is kept.
-@MainActor @Suite("Previews made again when old", .serialized, .timeLimit(.minutes(1)))
+@MainActor @Suite("Previews made again when old", .serialized, .timeLimit(.minutes(1 * SanitizerScale.factor)))
 final class PreviewFreshnessTests {
     private var windows: [NSWindow] = []
 

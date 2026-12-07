@@ -1,3 +1,4 @@
+import AemiTestKit
 import Foundation
 import Testing
 import WebKit
@@ -7,7 +8,7 @@ import WebKit
 /// A list is converted and compiled once, then looked up (under 1 ms) at every launch and every six hours instead of 0.77
 /// s of the main thread and 2.9 s of compiling; a changed list is compiled again; what no list uses any more is removed
 /// from WebKit's store.
-@MainActor @Suite("Blocking lists: compiled once", .timeLimit(.minutes(1)))
+@MainActor @Suite("Blocking lists: compiled once", .timeLimit(.minutes(1 * SanitizerScale.factor)))
 struct ContentBlockerCacheTests {
     @Test func `the same list is compiled once; a changed one again; the old one removed`() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: "blocker-cache-\(UUID().uuidString)")

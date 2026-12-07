@@ -8,7 +8,7 @@ import WebKit
 
 /// An HTML file opened as a document is drawn as a page: it reads the styles of its folder, its text is drawn again as it
 /// is edited (unsaved), where it was scrolled to, and a link it follows is Sunset's to open.
-@MainActor @Suite("A page document drawn", .serialized, .timeLimit(.minutes(1)))
+@MainActor @Suite("A page document drawn", .serialized, .timeLimit(.minutes(1 * SanitizerScale.factor)))
 struct LocalPageLoaderTests {
     private static let style = "body { color: rgb(1, 2, 3); }"
     private static func html(_ title: String, tall: Bool = false) -> String {

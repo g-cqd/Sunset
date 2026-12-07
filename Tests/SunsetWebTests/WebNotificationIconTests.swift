@@ -1,3 +1,4 @@
+import AemiTestKit
 import AppKit
 import Foundation
 import Observation
@@ -11,7 +12,7 @@ import WebKit
 @MainActor
 @Suite("A page's notification picture")
 struct WebNotificationIconTests {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.timeLimit(.minutes(1 * SanitizerScale.factor)))
     func `a notification's picture is made small and written to a file; one that is not a picture gives none`()
         async throws
     {

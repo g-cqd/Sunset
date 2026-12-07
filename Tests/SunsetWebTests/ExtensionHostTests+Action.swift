@@ -93,7 +93,7 @@ extension ExtensionHostTests {
         try await waitUntil(timeout: .seconds(10), label: "the popup asked for") { popup != nil }
         let view = try #require(popup)
         var seen = "none"
-        for _ in 0 ..< 60 where seen == "none" {
+        for _ in 0 ..< 60 * SanitizerScale.factor where seen == "none" {
             await RealWait.pass(.milliseconds(100))
             seen = (try? await view.evaluateJavaScript("document.body.dataset.seen ?? 'none'")) as? String ?? "none"
         }
@@ -163,7 +163,7 @@ extension ExtensionHostTests {
         try await waitUntil(timeout: .seconds(10), label: "the popup asked for") { popup != nil }
         let view = try #require(popup)
         var seen = "none"
-        for _ in 0 ..< 60 where seen == "none" {
+        for _ in 0 ..< 60 * SanitizerScale.factor where seen == "none" {
             await RealWait.pass(.milliseconds(100))
             seen = (try? await view.evaluateJavaScript("document.body.dataset.seen ?? 'none'")) as? String ?? "none"
         }
@@ -217,7 +217,7 @@ extension ExtensionHostTests {
             try await waitUntil(timeout: .seconds(10), label: "the popup asked for") { opened.count > before }
             let view = try #require(opened.last?.popupWebView)
             var seen = "none"
-            for _ in 0 ..< 60 where seen == "none" {
+            for _ in 0 ..< 60 * SanitizerScale.factor where seen == "none" {
                 await RealWait.pass(.milliseconds(100))
                 seen = (try? await view.evaluateJavaScript("document.body.dataset.seen ?? 'none'")) as? String ?? "none"
             }

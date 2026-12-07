@@ -1,3 +1,4 @@
+import AemiTestKit
 import AppKit
 import Foundation
 import Testing
@@ -9,7 +10,7 @@ import WebKit
 /// Filling and saving in pages (roadmap 0094 A, C, D; ADR-0094): a script in Sunset's own world says when a sign-in
 /// field takes the keyboard, and where; Sunset fills the form's visible fields on the person's act, as typing would
 /// (the page's input events); a password sent is told, with its username, unless the page is private.
-@MainActor @Suite("Filling and saving sign-ins", .serialized, .timeLimit(.minutes(1)))
+@MainActor @Suite("Filling and saving sign-ins", .serialized, .timeLimit(.minutes(1 * SanitizerScale.factor)))
 final class PasswordFillTests {
     private var windows: [NSWindow] = []
     private var hosts: [Host] = []

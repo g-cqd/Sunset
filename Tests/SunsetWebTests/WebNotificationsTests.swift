@@ -1,3 +1,4 @@
+import AemiTestKit
 import AppKit
 import Foundation
 import Observation
@@ -114,7 +115,7 @@ struct WebNotificationsTests {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.timeLimit(.minutes(1 * SanitizerScale.factor)))
     func `in a real page, Notification is Sunset's: asked, it is granted by the site's answer, and shown`() async throws
     {
         let (page, _) = page()

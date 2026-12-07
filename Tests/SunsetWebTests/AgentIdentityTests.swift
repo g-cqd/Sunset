@@ -9,7 +9,8 @@ import WebKit
 /// What a page's scripts read to tell a browser, read as that browser gives it. The oracle is Chrome Canary 160
 /// headless on this Mac, 2026-11-18: its values are quoted below as Chrome's; Sunset's are read from a real page shown
 /// Chrome, Edge, Firefox or Safari.
-@MainActor @Suite("What a page's scripts read of the browser it is shown", .timeLimit(.minutes(1)))
+@MainActor
+@Suite("What a page's scripts read of the browser it is shown", .timeLimit(.minutes(1 * SanitizerScale.factor)))
 struct AgentIdentityTests {
     @Test func `the brands are Chromium's: its made-up brand and their order follow from the major version`() {
         // Chrome 160's, read from Chrome Canary: Chromium, Google Chrome, then "Not)A;Brand" 99.

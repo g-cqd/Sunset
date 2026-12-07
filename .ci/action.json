@@ -16,19 +16,7 @@
         "a layout that changes nothing keeps the animation; new text makes a new one",
         "a click on a folder folds it at once; a double click renames it and leaves it as it was",
         "a drag let go where nothing takes it ends when the mouse button is up",
-        "this machine's http page loads, or says why not",
-        "on a store's page the button is by the title; pressed, the extension asked to be installed",
-        "the store's own button is taken in any language",
-        "its title and badge; clicked, its popup asked for",
-        "in a private window, clicked: its popup asked for when allowed there",
-        "as WebKit's: actions and renotify ignored, silent read back and handed on, no requireInteraction",
-        "the click reaches its notification's onclick and listeners once, and a page's own events do nothing",
-        "played to its end, its card goes",
-        "an old picture of a hidden page is made again; a recent one is kept",
-        "moving a logged-in web tab from Personal Space to Work Space isolates its cookie store",
-        "the new page draws, not black",
-        "the frame whose video plays is the one picture in picture works in",
-        "a page's track is drawn from Sunset's frames, with nothing of Sunset's on its window"
+        "as WebKit's: actions and renotify ignored, silent read back and handed on, no requireInteraction"
       ],
       "thread": [
         "a read that is cancelled ends at once, not at the next timeout",
@@ -39,19 +27,7 @@
         "a layout that changes nothing keeps the animation; new text makes a new one",
         "a click on a folder folds it at once; a double click renames it and leaves it as it was",
         "a drag let go where nothing takes it ends when the mouse button is up",
-        "this machine's http page loads, or says why not",
-        "on a store's page the button is by the title; pressed, the extension asked to be installed",
-        "the store's own button is taken in any language",
-        "its title and badge; clicked, its popup asked for",
-        "in a private window, clicked: its popup asked for when allowed there",
-        "as WebKit's: actions and renotify ignored, silent read back and handed on, no requireInteraction",
-        "the click reaches its notification's onclick and listeners once, and a page's own events do nothing",
-        "played to its end, its card goes",
-        "an old picture of a hidden page is made again; a recent one is kept",
-        "moving a logged-in web tab from Personal Space to Work Space isolates its cookie store",
-        "the new page draws, not black",
-        "the frame whose video plays is the one picture in picture works in",
-        "a page's track is drawn from Sunset's frames, with nothing of Sunset's on its window"
+        "as WebKit's: actions and renotify ignored, silent read back and handed on, no requireInteraction"
       ]
     }
   },

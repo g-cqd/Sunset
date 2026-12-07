@@ -33,7 +33,7 @@ struct PageFootprintTests {
         try await view.callAsyncJavaScript(script, contentWorld: .page)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.timeLimit(.minutes(1 * SanitizerScale.factor)))
     func `no global of Sunset's, and its functions read as native`() async throws {
         let (page, view) = try await page()
         let globals = try await read(view, "return Object.getOwnPropertyNames(window).filter(n => /sunset/i.test(n))")
@@ -57,7 +57,7 @@ struct PageFootprintTests {
         page.stop()
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.timeLimit(.minutes(1 * SanitizerScale.factor)))
     func `Notification is shaped as WebKit's: prototype getters, no fields, no maxActions or __fire`() async throws {
         let (page, view) = try await page()
         let shape = try await read(

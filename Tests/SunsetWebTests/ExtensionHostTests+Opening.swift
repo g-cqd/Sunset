@@ -66,7 +66,7 @@ extension ExtensionHostTests {
         defer { page.stop() }
         let view = try #require(page.webView)
         var answer = "none"
-        for _ in 0 ..< 80 where answer == "none" {
+        for _ in 0 ..< 80 * SanitizerScale.factor where answer == "none" {
             await RealWait.pass(.milliseconds(100))
             answer =
                 (try? await view.evaluateJavaScript("document.documentElement.dataset.worker ?? 'none'")) as? String

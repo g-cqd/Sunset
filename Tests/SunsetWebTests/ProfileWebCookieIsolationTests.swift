@@ -15,7 +15,12 @@ import WebKit
 /// and that moving a live `WebContent` tab across Spaces (`move(rows:to:)`, cross-window drag, Space profile change)
 /// reloads into the destination profile's store so the source profile's account session is never visible.
 @MainActor
-@Suite("WebKit cookie isolation across Spaces and profiles", .serialized, .timeLimit(.minutes(2)), .macOS27)
+@Suite(
+    "WebKit cookie isolation across Spaces and profiles",
+    .serialized,
+    .timeLimit(.minutes(2 * SanitizerScale.factor)),
+    .macOS27
+)
 struct ProfileWebCookieIsolationTests {
     private func makeWindow(on space: SpaceModel, in spaces: SpacesModel) -> TabsModel {
         let tabs = TabsModel()

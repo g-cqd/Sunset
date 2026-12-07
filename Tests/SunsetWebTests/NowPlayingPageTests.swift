@@ -13,7 +13,7 @@ import WebKit
 /// A page's Now Playing card, read from the page by Sunset's own world (ADR-0115): its media session's title, artist and
 /// artwork, whether it plays; and what a card does to it. The page makes its own sound (a WAV it writes), so nothing is
 /// fetched. Previous and next go to a sender given here: a test never sends the system a real media command.
-@MainActor @Suite("A page's Now Playing card", .serialized, .timeLimit(.minutes(1)))
+@MainActor @Suite("A page's Now Playing card", .serialized, .timeLimit(.minutes(1 * SanitizerScale.factor)))
 final class NowPlayingPageTests {
     private var windows: [NSWindow] = []
 

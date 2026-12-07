@@ -1,3 +1,4 @@
+import AemiTestKit
 import Foundation
 import SunsetTestSupport
 import Testing
@@ -8,7 +9,7 @@ import WebKit
 
 /// A probe, run when `SUNSET_BLOCKING_LISTS` names list files (colon-separated; fetched by hand, never by the tests):
 /// each converted and compiled by WebKit, with the time each took and the size compiled.
-@MainActor @Suite("Blocking lists compiled by WebKit (probe)", .timeLimit(.minutes(5)))
+@MainActor @Suite("Blocking lists compiled by WebKit (probe)", .timeLimit(.minutes(5 * SanitizerScale.factor)))
 struct BlockingCompileProbeTests {
     @Test(.enabled(if: ProcessInfo.processInfo.environment["SUNSET_BLOCKING_LISTS"] != nil))
     func `real lists convert and compile`() async throws {

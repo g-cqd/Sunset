@@ -1,3 +1,4 @@
+import AemiTestKit
 import AppKit
 import Foundation
 import SunsetTestSupport
@@ -10,7 +11,7 @@ import WebKit
 /// Fields in frames (ADR-0094, t103): a frame of the page's origin, and one inside it, tells its fields' focus at their
 /// place in the page (each frame's place, border and padding added) and is filled where its field is; a frame of
 /// another origin (another host's, or a sandboxed one, whose origin is its own) tells nothing.
-@MainActor @Suite("Sign-in fields in frames", .serialized, .timeLimit(.minutes(1)))
+@MainActor @Suite("Sign-in fields in frames", .serialized, .timeLimit(.minutes(1 * SanitizerScale.factor)))
 final class PasswordFillFrameTests {
     private var windows: [NSWindow] = []
     private var hosts: [PasswordFillTests.Host] = []

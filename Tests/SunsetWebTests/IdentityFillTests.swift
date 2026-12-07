@@ -1,3 +1,4 @@
+import AemiTestKit
 import AppKit
 import Foundation
 import Testing
@@ -9,7 +10,7 @@ import WebKit
 /// Contact and address fields (roadmap 0094, t103): one is told as one by its autofill token, its type or its name, but
 /// a sign-in form's email stays its username; filled, each value goes in its field (a street on one line or several, a
 /// country in a menu by its code or its name), and nothing into a hidden field, a card's or a password.
-@MainActor @Suite("Identities into pages", .serialized, .timeLimit(.minutes(1)))
+@MainActor @Suite("Identities into pages", .serialized, .timeLimit(.minutes(1 * SanitizerScale.factor)))
 final class IdentityFillTests {
     private var windows: [NSWindow] = []
     private var hosts: [PasswordFillTests.Host] = []

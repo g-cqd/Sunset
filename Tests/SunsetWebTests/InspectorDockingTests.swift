@@ -12,7 +12,7 @@ import WebKit
 /// The Web Inspector flickered and showed nothing; it works in every kind of split and detached. Docked, WebKit puts the inspector beside the page in the page's superview
 /// (Sunset's `WebViewHostView`) and gives the page what is left; the host set the page back to its whole size at every layout, over the inspector: the two fought
 /// (flicker), the inspector under the page (nothing shown).
-@MainActor @Suite("The web inspector, docked in a pane", .serialized, .timeLimit(.minutes(1)))
+@MainActor @Suite("The web inspector, docked in a pane", .serialized, .timeLimit(.minutes(1 * SanitizerScale.factor)))
 struct InspectorDockingTests {
     private func hosted() async throws -> (NSWindow, WebViewHostView, WebContent) {
         var settings = WebSettings(applicationName: "x")
