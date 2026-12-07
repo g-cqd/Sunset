@@ -53,7 +53,7 @@ trap 'rm -rf "$lock_dir"' EXIT
 
 sign_host="${SUNSET_SIGN_HOST:-gcqd-dev}"
 push_vm="${SUNSET_PUSH_VM:-$HOME/.local/share/sunset-agent/push-vm.sh}"
-vm_subpath="${SUNSET_VM_SUBPATH:-Developer/g-cqd/sunset}"
+vm_subpath="${SUNSET_VM_SUBPATH:-Developer/family/Sunset}"
 log_dir="${SUNSET_WEBKIT_LOG_DIR:-$HOME/Library/Logs/Sunset}"
 mkdir -p "$log_dir"
 run_log="$log_dir/webkit-auto-update-$(date +%Y%m%d-%H%M%S).log"

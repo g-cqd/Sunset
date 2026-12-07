@@ -37,7 +37,7 @@ case "$tag" in
 esac
 host="${SUNSET_SIGN_HOST:-gcqd-dev}"
 repo="g-cqd/sunset"
-vm_repo="Developer/g-cqd/sunset"
+vm_repo="${SUNSET_VM_REPO:-Developer/family/Sunset}"
 started=$SECONDS
 phase() { printf '\n== %s (%dm%02ds)\n' "$1" $(((SECONDS - started) / 60)) $(((SECONDS - started) % 60)) >&2; }
 
