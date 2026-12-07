@@ -1,6 +1,5 @@
 import AVFoundation
 import AppKit
-import CoreLocation
 import Observation
 import SunsetRuntime
 import SunsetWeb
@@ -17,6 +16,12 @@ final class SystemAuthorizations {
 
     private(set) var statuses: [SystemAsk.Need: SystemAsk.Status] = [:]
     @ObservationIgnored private var watch: (any NSObjectProtocol)?
+    /// Where the location's status comes from: told, never asked for on the main thread.
+    @ObservationIgnored var location: any LocationAuthorization = LiveLocationAuthorization()
+    /// What macOS says of Sunset's notifications.
+    @ObservationIgnored var notificationStatus: @Sendable () async -> UNAuthorizationStatus = {
+        await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+    }
 
     /// What to ask now: what a site may use and macOS has not allowed (`SystemAsk.needed`).
     var asks: [SystemAsk] {
@@ -26,30 +31,33 @@ final class SystemAuthorizations {
     /// Looks now, and again whenever the app comes to the front. Only for an app with a bundle (the notification centre stops
     /// a bare executable).
     func start() {
-        guard Bundle.main.bundleIdentifier != nil, watch == nil else { return }
+        guard Bundle.main.bundleIdentifier != nil else { return }
+        begin()
+    }
+
+    /// Watches the location's status, and looks at the others now and whenever the app comes to the front.
+    func begin() {
+        guard watch == nil else { return }
+        location.watch { [weak self] status in self?.statuses[.location] = status }
         watch = NotificationCenter.default.addObserver(
             forName: NSApplication.didBecomeActiveNotification,
             object: nil,
             queue: .main
-        ) { _ in
-            MainActor.assumeIsolated { SystemAuthorizations.shared.refresh() }
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.refresh() }
         }
         refresh()
     }
 
+    /// Looks at the camera's, the microphone's and the notifications' statuses; the location's comes as it changes.
     func refresh() {
         statuses[.camera] = Self.status(AVCaptureDevice.authorizationStatus(for: .video))
         statuses[.microphone] = Self.status(AVCaptureDevice.authorizationStatus(for: .audio))
-        statuses[.location] =
-            switch CLLocationManager().authorizationStatus {
-                case .notDetermined: .notAsked
-                case .denied, .restricted: .denied
-                default: .allowed
-            }
+        let notificationStatus = notificationStatus
         runtime.task {
-            let settings = await UNUserNotificationCenter.current().notificationSettings()
+            let status = await notificationStatus()
             statuses[.notifications] =
-                switch settings.authorizationStatus {
+                switch status {
                     case .notDetermined: .notAsked
                     case .denied: .denied
                     default: .allowed
