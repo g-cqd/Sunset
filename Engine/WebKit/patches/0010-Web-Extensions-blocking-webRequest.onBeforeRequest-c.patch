@@ -50,7 +50,7 @@ index 8a50b9ac5..49708b54e 100644
  
      bool linkPreconnectEarlyHintsEnabled;
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-index fd2b7af92..f00c721b5 100644
+index b279f06b0..7e6b6d625 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 @@ -555,6 +555,26 @@ void NetworkResourceLoader::continueStartNetworkLoad(ResourceRequest&& request,
@@ -81,10 +81,10 @@ index fd2b7af92..f00c721b5 100644
          std::optional<IPC::FormDataReference> httpBody;
          if (RefPtr formData = request.httpBody()) {
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-index 5adcdabcc..3a67c92fc 100644
+index 887d43d4c..b9dc666f7 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-@@ -395,6 +395,9 @@ private:
+@@ -394,6 +394,9 @@ private:
      WebCore::ResourceRequest m_requestForCacheEntryValidation;
      std::unique_ptr<NetworkCache::Entry> m_cacheEntryForMaxAgeCapValidation;
      bool m_isWaitingContinueWillSendRequestForCachedRedirect { false };
@@ -177,7 +177,7 @@ index d8075345b..14bc16b2a 100644
          return;
  
 diff --git a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
-index 12d376586..d40abdf71 100644
+index 841978592..899ab731a 100644
 --- a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
 +++ b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
 @@ -1941,6 +1941,40 @@ void WebExtensionContext::resourceLoadDidSendRequest(WebPageProxyIdentifier page
@@ -222,7 +222,7 @@ index 12d376586..d40abdf71 100644
  {
      auto identifiers = webRequestEventTabAndWindowIdentifiers(pageID, request.url(), loadInfo);
 diff --git a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionControllerCocoa.mm b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionControllerCocoa.mm
-index 9f6282f0b..ee33f8b54 100644
+index 196d421d1..3db1b00a4 100644
 --- a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionControllerCocoa.mm
 +++ b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionControllerCocoa.mm
 @@ -360,6 +360,50 @@ void WebExtensionController::resourceLoadDidSendRequest(WebPageProxyIdentifier p
@@ -291,7 +291,7 @@ index 7a0140c89..1e6161295 100644
  }
  
 diff --git a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
-index 228e40d5f..985db3a47 100644
+index 64925b890..ab1f2839b 100644
 --- a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
 +++ b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
 @@ -183,6 +183,45 @@ struct WebExtensionMessageTargetParameters;
@@ -351,7 +351,7 @@ index 228e40d5f..985db3a47 100644
      void resourceLoadDidReceiveChallenge(WebPageProxyIdentifier, const ResourceLoadInfo&, const WebCore::AuthenticationChallenge&);
      void resourceLoadDidReceiveResponse(WebPageProxyIdentifier, const ResourceLoadInfo&, const WebCore::ResourceResponse&);
 diff --git a/Source/WebKit/UIProcess/Extensions/WebExtensionController.h b/Source/WebKit/UIProcess/Extensions/WebExtensionController.h
-index 47c00c580..0d4790193 100644
+index f5662cdf4..df6b5374a 100644
 --- a/Source/WebKit/UIProcess/Extensions/WebExtensionController.h
 +++ b/Source/WebKit/UIProcess/Extensions/WebExtensionController.h
 @@ -44,6 +44,7 @@
@@ -391,7 +391,7 @@ index 47c00c580..0d4790193 100644
      WebPageProxySet m_pages;
      WebProcessPoolSet m_processPools;
 diff --git a/Source/WebKit/UIProcess/Network/NetworkProcessProxy.cpp b/Source/WebKit/UIProcess/Network/NetworkProcessProxy.cpp
-index eceab9306..815ed3468 100644
+index 18bbe940e..85b374077 100644
 --- a/Source/WebKit/UIProcess/Network/NetworkProcessProxy.cpp
 +++ b/Source/WebKit/UIProcess/Network/NetworkProcessProxy.cpp
 @@ -744,6 +744,17 @@ void NetworkProcessProxy::logDiagnosticMessageWithValue(WebPageProxyIdentifier p
@@ -413,7 +413,7 @@ index eceab9306..815ed3468 100644
  {
      RefPtr page = WebProcessProxy::webPage(pageID);
 diff --git a/Source/WebKit/UIProcess/Network/NetworkProcessProxy.h b/Source/WebKit/UIProcess/Network/NetworkProcessProxy.h
-index 688ebb204..76118c514 100644
+index c435f8fba..b1493e2f6 100644
 --- a/Source/WebKit/UIProcess/Network/NetworkProcessProxy.h
 +++ b/Source/WebKit/UIProcess/Network/NetworkProcessProxy.h
 @@ -308,6 +308,7 @@ public:
@@ -437,10 +437,10 @@ index b84b85dc8..5fb2fd5b9 100644
      ResourceLoadDidReceiveChallenge(WebKit::WebPageProxyIdentifier pageIdentifier, struct WebKit::ResourceLoadInfo resourceLoadInfo, WebCore::AuthenticationChallenge challenge)
      ResourceLoadDidReceiveResponse(WebKit::WebPageProxyIdentifier pageIdentifier, struct WebKit::ResourceLoadInfo resourceLoadInfo, WebCore::ResourceResponse response)
 diff --git a/Source/WebKit/UIProcess/WebPageProxy.cpp b/Source/WebKit/UIProcess/WebPageProxy.cpp
-index adb6c294f..6292f4bea 100644
+index dd834bd22..921f73f6f 100644
 --- a/Source/WebKit/UIProcess/WebPageProxy.cpp
 +++ b/Source/WebKit/UIProcess/WebPageProxy.cpp
-@@ -15036,6 +15036,20 @@ static bool isParentFrameMainFrame(const ResourceLoadInfo& loadInfo, WebFramePro
+@@ -15116,6 +15116,20 @@ static bool isParentFrameMainFrame(const ResourceLoadInfo& loadInfo, WebFramePro
  }
  #endif
  
@@ -462,10 +462,10 @@ index adb6c294f..6292f4bea 100644
  {
  #if ENABLE(WK_WEB_EXTENSIONS) && PLATFORM(COCOA)
 diff --git a/Source/WebKit/UIProcess/WebPageProxy.h b/Source/WebKit/UIProcess/WebPageProxy.h
-index a3ae8de5b..b87c1c6f6 100644
+index 67e650308..deed368b8 100644
 --- a/Source/WebKit/UIProcess/WebPageProxy.h
 +++ b/Source/WebKit/UIProcess/WebPageProxy.h
-@@ -944,6 +944,7 @@ public:
+@@ -945,6 +945,7 @@ public:
      NODELETE GeolocationPermissionRequestManagerProxy& geolocationPermissionRequestManager() LIFETIME_BOUND;
  
      void resourceLoadDidSendRequest(ResourceLoadInfo&&, WebCore::ResourceRequest&&);
@@ -605,7 +605,7 @@ index 9dc7af075..368cdd47d 100644
          Ref manifestJSON = *parameters.manifestJSON;
          context.m_manifest = JSON::Value::parseJSON(String::fromUTF8(manifestJSON->span()));
 diff --git a/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.h b/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.h
-index ec89ee321..ddc85289d 100644
+index 1697a30f0..02d4b729c 100644
 --- a/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.h
 +++ b/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.h
 @@ -89,6 +89,10 @@ class WebExtensionContextProxy final : public RefCounted<WebExtensionContextProx

@@ -25,7 +25,7 @@ arguments); both messages are now given copies.
 ResourceResponseBase::setHTTPHeaderFields is exported for WebKit.
 
 diff --git a/Source/WebCore/platform/network/ResourceResponseBase.h b/Source/WebCore/platform/network/ResourceResponseBase.h
-index 996719a42..2adf3325f 100644
+index 4a7c18642..43dc0e971 100644
 --- a/Source/WebCore/platform/network/ResourceResponseBase.h
 +++ b/Source/WebCore/platform/network/ResourceResponseBase.h
 @@ -118,7 +118,7 @@ public:
@@ -38,7 +38,7 @@ index 996719a42..2adf3325f 100644
      enum class SanitizationType { Redirection, RemoveCookies, CrossOriginSafe };
      WEBCORE_EXPORT void sanitizeHTTPHeaderFields(SanitizationType);
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-index 3db8cd8fe..59914e967 100644
+index f322c1b12..1f1208019 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 @@ -360,7 +360,11 @@ void NetworkResourceLoader::startCacheOrNetworkLoad(ResourceRequest&& request, b
@@ -111,7 +111,7 @@ index 3db8cd8fe..59914e967 100644
  #if HAVE(BROKEN_MULTIPART_RESPONSE_FLOW_CONTROL)
      if (m_isProcessingResponse) {
          m_deferredMessages.append(DeferredResponse { WTF::move(receivedResponse), privateRelayed, WTF::move(completionHandler) });
-@@ -2568,6 +2620,14 @@ void NetworkResourceLoader::tryStoreAsCacheEntry()
+@@ -2558,6 +2610,14 @@ void NetworkResourceLoader::tryStoreAsCacheEntry()
          LOADER_RELEASE_LOG("tryStoreAsCacheEntry: Not storing cache entry because m_bufferedDataForCache is null");
          return;
      }
@@ -127,10 +127,10 @@ index 3db8cd8fe..59914e967 100644
      if (isCrossOriginPrefetch()) {
          if (CheckedPtr session = protect(NetworkProcess::singleton())->networkSession(sessionID())) {
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-index d561aa060..d367ee71e 100644
+index 105a72bae..7eabbc3a4 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-@@ -345,6 +345,7 @@ private:
+@@ -344,6 +344,7 @@ private:
      void startCacheOrNetworkLoad(WebCore::ResourceRequest&&, bool useCache);
  #if ENABLE(WK_WEB_EXTENSIONS)
      void answerWithWebRequestSubstitute(const WebCore::ResourceRequest&, String&& mimeType, Vector<uint8_t>&& data);
@@ -138,7 +138,7 @@ index d561aa060..d367ee71e 100644
  #endif
      bool abortIfServiceWorkersOnly();
  
-@@ -401,6 +402,8 @@ private:
+@@ -400,6 +401,8 @@ private:
      bool m_isWaitingContinueWillSendRequestForCachedRedirect { false };
  #if ENABLE(WK_WEB_EXTENSIONS)
      bool m_didAskWebRequestListeners { false };
@@ -202,7 +202,7 @@ index 14bc16b2a..156acf89c 100644
  
      if (!isTestEventListener(listenerType) || !hasTestEventListeners(listenerType))
 diff --git a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
-index c47df38b3..b0afdbb90 100644
+index 387bff63e..1b44fa9d2 100644
 --- a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
 +++ b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
 @@ -1944,7 +1944,8 @@ void WebExtensionContext::resourceLoadDidSendRequest(WebPageProxyIdentifier page
@@ -246,7 +246,7 @@ index c47df38b3..b0afdbb90 100644
  {
      auto identifiers = webRequestEventTabAndWindowIdentifiers(pageID, request.url(), loadInfo);
 diff --git a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionControllerCocoa.mm b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionControllerCocoa.mm
-index dc055a9af..6c290482b 100644
+index 539406403..f0fd4ad56 100644
 --- a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionControllerCocoa.mm
 +++ b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionControllerCocoa.mm
 @@ -362,9 +362,6 @@ void WebExtensionController::resourceLoadDidSendRequest(WebPageProxyIdentifier p
@@ -296,7 +296,7 @@ index dc055a9af..6c290482b 100644
          m_webRequestDecisionTimer = makeUnique<RunLoop::Timer>(RunLoop::mainSingleton(), "WebExtensionController::WebRequestDecisionTimer"_s, [weakThis = WeakPtr { *this }] {
              if (RefPtr protectedThis = weakThis.get())
 diff --git a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
-index f34dc07ed..0abaded87 100644
+index a320f46fd..39f1781d0 100644
 --- a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
 +++ b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
 @@ -71,6 +71,7 @@
@@ -405,7 +405,7 @@ index f34dc07ed..0abaded87 100644
      void webRequestSubstitute(const URL& redirectURL, const URL& pageURL, String& mimeType, Vector<uint8_t>& data);
      void blockingWebRequestListenersChanged();
 diff --git a/Source/WebKit/UIProcess/Extensions/WebExtensionController.h b/Source/WebKit/UIProcess/Extensions/WebExtensionController.h
-index ac99db510..e687e1397 100644
+index 8b71b60d2..15129d1d5 100644
 --- a/Source/WebKit/UIProcess/Extensions/WebExtensionController.h
 +++ b/Source/WebKit/UIProcess/Extensions/WebExtensionController.h
 @@ -189,6 +189,7 @@ public:
@@ -425,7 +425,7 @@ index ac99db510..e687e1397 100644
      Deque<std::pair<MonotonicTime, Ref<WebExtensionWebRequestDecision>>> m_heldWebRequestDecisions;
      std::unique_ptr<RunLoop::Timer> m_webRequestDecisionTimer;
 diff --git a/Source/WebKit/UIProcess/Network/NetworkProcessProxy.cpp b/Source/WebKit/UIProcess/Network/NetworkProcessProxy.cpp
-index 2c1a813f1..fd0a41644 100644
+index 98e8be911..8e95db71a 100644
 --- a/Source/WebKit/UIProcess/Network/NetworkProcessProxy.cpp
 +++ b/Source/WebKit/UIProcess/Network/NetworkProcessProxy.cpp
 @@ -755,6 +755,17 @@ void NetworkProcessProxy::resourceLoadWillSendRequest(WebPageProxyIdentifier pag
@@ -447,7 +447,7 @@ index 2c1a813f1..fd0a41644 100644
  {
      RefPtr page = WebProcessProxy::webPage(pageID);
 diff --git a/Source/WebKit/UIProcess/Network/NetworkProcessProxy.h b/Source/WebKit/UIProcess/Network/NetworkProcessProxy.h
-index bf9fdae0d..5b1eacebf 100644
+index 426ad9078..4c6a4e88b 100644
 --- a/Source/WebKit/UIProcess/Network/NetworkProcessProxy.h
 +++ b/Source/WebKit/UIProcess/Network/NetworkProcessProxy.h
 @@ -84,6 +84,7 @@ class SessionID;
@@ -479,10 +479,10 @@ index 33f2e690d..c98d935a0 100644
      ResourceLoadDidReceiveChallenge(WebKit::WebPageProxyIdentifier pageIdentifier, struct WebKit::ResourceLoadInfo resourceLoadInfo, WebCore::AuthenticationChallenge challenge)
      ResourceLoadDidReceiveResponse(WebKit::WebPageProxyIdentifier pageIdentifier, struct WebKit::ResourceLoadInfo resourceLoadInfo, WebCore::ResourceResponse response)
 diff --git a/Source/WebKit/UIProcess/WebPageProxy.cpp b/Source/WebKit/UIProcess/WebPageProxy.cpp
-index d51b40507..45be7dacb 100644
+index 6d0d3feab..dc4b850bf 100644
 --- a/Source/WebKit/UIProcess/WebPageProxy.cpp
 +++ b/Source/WebKit/UIProcess/WebPageProxy.cpp
-@@ -15050,6 +15050,20 @@ void WebPageProxy::resourceLoadWillSendRequest(ResourceLoadInfo&& loadInfo, WebC
+@@ -15130,6 +15130,20 @@ void WebPageProxy::resourceLoadWillSendRequest(ResourceLoadInfo&& loadInfo, WebC
      completionHandler(false, { }, { }, { });
  }
  
@@ -504,7 +504,7 @@ index d51b40507..45be7dacb 100644
  {
  #if ENABLE(WK_WEB_EXTENSIONS) && PLATFORM(COCOA)
 diff --git a/Source/WebKit/UIProcess/WebPageProxy.h b/Source/WebKit/UIProcess/WebPageProxy.h
-index 95b50103c..ff6bdc7f6 100644
+index 86505e137..ef7cded7d 100644
 --- a/Source/WebKit/UIProcess/WebPageProxy.h
 +++ b/Source/WebKit/UIProcess/WebPageProxy.h
 @@ -178,6 +178,7 @@ class FontAttributeChanges;
@@ -515,7 +515,7 @@ index 95b50103c..ff6bdc7f6 100644
  class ImageBufferBackend;
  class InspectorOverlay;
  class IntPoint;
-@@ -945,6 +946,7 @@ public:
+@@ -946,6 +947,7 @@ public:
  
      void resourceLoadDidSendRequest(ResourceLoadInfo&&, WebCore::ResourceRequest&&);
      void resourceLoadWillSendRequest(ResourceLoadInfo&&, WebCore::ResourceRequest&&, CompletionHandler<void(bool cancel, URL&& redirectURL, String&& substituteMIMEType, Vector<uint8_t>&& substituteData)>&&);
@@ -846,7 +846,7 @@ index 047fb188b..0fa54a862 100644
      m_listeners.clear();
  }
 diff --git a/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.h b/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.h
-index 47780cdc2..b2792ecb5 100644
+index 55255be19..3f15df0ed 100644
 --- a/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.h
 +++ b/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.h
 @@ -28,6 +28,7 @@

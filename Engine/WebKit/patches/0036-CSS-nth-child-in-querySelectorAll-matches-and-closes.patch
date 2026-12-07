@@ -15,7 +15,7 @@ selector JIT as before, so short lists cost the same. 32,000 siblings:
 1 ms. Style resolution is unchanged.
 
 diff --git a/Source/WebCore/css/SelectorChecker.cpp b/Source/WebCore/css/SelectorChecker.cpp
-index 18e39d310..837c3e730 100644
+index e92359276..d146b3efc 100644
 --- a/Source/WebCore/css/SelectorChecker.cpp
 +++ b/Source/WebCore/css/SelectorChecker.cpp
 @@ -183,6 +183,59 @@ NODELETE static inline int countElementsBefore(const Element& element)

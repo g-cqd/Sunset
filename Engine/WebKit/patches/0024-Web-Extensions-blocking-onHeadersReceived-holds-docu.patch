@@ -41,7 +41,7 @@ index 49708b54e..07ca6c4e5 100644
  
      bool linkPreconnectEarlyHintsEnabled;
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-index a4f610c64..393e9ebd0 100644
+index b0eff0f8b..91d368ad9 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 @@ -764,7 +764,7 @@ ResourceLoadInfo NetworkResourceLoader::resourceLoadInfo()
@@ -114,10 +114,10 @@ index a4f610c64..393e9ebd0 100644
      }, 0);
      return true;
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-index 77fe5f192..fb715f0d2 100644
+index 13c925e5f..68ebaf4cf 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-@@ -405,6 +405,7 @@ private:
+@@ -404,6 +404,7 @@ private:
      bool m_didAskWebRequestListeners { false };
      bool m_webRequestListenersAnsweredResponse { false };
      bool m_webRequestListenersChangedResponseHeaders { false };
@@ -174,7 +174,7 @@ index 890f42a66..26efa2282 100644
 +    bool blockingListenersWereAskedAboutResponse;
  };
 diff --git a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
-index b0afdbb90..277223928 100644
+index 1b44fa9d2..4fc7442c8 100644
 --- a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
 +++ b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
 @@ -1944,15 +1944,20 @@ void WebExtensionContext::resourceLoadDidSendRequest(WebPageProxyIdentifier page
@@ -203,7 +203,7 @@ index b0afdbb90..277223928 100644
  
  void WebExtensionContext::webRequestSubstitute(const URL& redirectURL, const URL& pageURL, String& mimeType, Vector<uint8_t>& data)
 diff --git a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionControllerCocoa.mm b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionControllerCocoa.mm
-index 6c290482b..f8c2de6f6 100644
+index f0fd4ad56..5ae68845f 100644
 --- a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionControllerCocoa.mm
 +++ b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionControllerCocoa.mm
 @@ -382,7 +382,7 @@ void WebExtensionController::resourceLoadDidReceiveResponseHeaders(WebPageProxyI
@@ -230,7 +230,7 @@ index 1e6161295..314a23605 100644
  }
  
 diff --git a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
-index 0abaded87..7bb218cff 100644
+index 39f1781d0..c63d020bd 100644
 --- a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
 +++ b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
 @@ -639,6 +639,7 @@ public:
@@ -338,7 +338,7 @@ index 368cdd47d..9bf2510fe 100644
          Ref manifestJSON = *parameters.manifestJSON;
          context.m_manifest = JSON::Value::parseJSON(String::fromUTF8(manifestJSON->span()));
 diff --git a/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.h b/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.h
-index b2792ecb5..3ab18478d 100644
+index 3f15df0ed..3c982ee4c 100644
 --- a/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.h
 +++ b/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.h
 @@ -93,7 +93,12 @@ class WebExtensionContextProxy final : public RefCounted<WebExtensionContextProx

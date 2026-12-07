@@ -46,7 +46,7 @@ index 662718096..79c8cab23 100644
      WebNavigationOnErrorOccurred,
      WebRequestOnAuthRequired,
 diff --git a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
-index 5428eba9a..12d376586 100644
+index d063b35bc..841978592 100644
 --- a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
 +++ b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
 @@ -61,6 +61,7 @@
@@ -107,7 +107,7 @@ index 5428eba9a..12d376586 100644
  
  void WebExtensionContext::didCloseTab(WebExtensionTab& tab, WindowIsClosing windowIsClosing, SuppressEvents suppressEvents)
 diff --git a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
-index 1d245745e..228e40d5f 100644
+index fe7e33202..64925b890 100644
 --- a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
 +++ b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
 @@ -556,6 +556,7 @@ public:
@@ -199,7 +199,7 @@ index d33b51730..1e55dd9fe 100644
      [RaisesException] void getFrame([NSDictionary] any details, [Optional, CallbackHandler] function callback);
      [RaisesException] void getAllFrames([NSDictionary] any details, [Optional, CallbackHandler] function callback);
 diff --git a/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.h b/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.h
-index c7f655050..ec89ee321 100644
+index 0e807a728..1697a30f0 100644
 --- a/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.h
 +++ b/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.h
 @@ -30,6 +30,7 @@

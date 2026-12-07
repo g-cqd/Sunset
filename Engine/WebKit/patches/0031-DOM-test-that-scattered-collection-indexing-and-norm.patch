@@ -10,10 +10,10 @@ positions over 20,000 took 363 ms, normalize() over 20,000 text nodes
 375 ms. A third keeps a Range across an empty and two merged nodes.
 
 diff --git a/Tools/TestWebKitAPI/TestWebKitAPI.xcodeproj/project.pbxproj b/Tools/TestWebKitAPI/TestWebKitAPI.xcodeproj/project.pbxproj
-index d9c5b6713..c7a8a035e 100644
+index ffad05002..0efda22eb 100644
 --- a/Tools/TestWebKitAPI/TestWebKitAPI.xcodeproj/project.pbxproj
 +++ b/Tools/TestWebKitAPI/TestWebKitAPI.xcodeproj/project.pbxproj
-@@ -610,6 +610,7 @@
+@@ -611,6 +611,7 @@
  				WebKit/WebPage/WebViewInspectorAttachmentTests.swift,
  				WebKit/WebPage/WebViewTests.swift,
  				WebKit/WKWebView/Challenge.swift,

@@ -12,7 +12,7 @@ The hold moves to startCacheOrNetworkLoad, the one step both of startRequest's p
 or the network (the choice made by the caller as before, kept across the hold).
 
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-index f00c721b5..2b488dce2 100644
+index 7e6b6d625..f5ad0d071 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 @@ -310,17 +310,44 @@ void NetworkResourceLoader::startRequest(const ResourceRequest& newRequest)
@@ -94,10 +94,10 @@ index f00c721b5..2b488dce2 100644
          std::optional<IPC::FormDataReference> httpBody;
          if (RefPtr formData = request.httpBody()) {
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-index 3a67c92fc..202a0e342 100644
+index b9dc666f7..86bbb3f0e 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-@@ -342,6 +342,7 @@ private:
+@@ -341,6 +341,7 @@ private:
      std::optional<WebCore::NetworkLoadMetrics> computeResponseMetrics(const WebCore::ResourceResponse&) const;
  
      void startRequest(const WebCore::ResourceRequest&);

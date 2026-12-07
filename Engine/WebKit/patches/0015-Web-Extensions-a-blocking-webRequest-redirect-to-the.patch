@@ -16,7 +16,7 @@ answer gets. A main resource is never substituted (blocked instead). The bytes g
 process only: listed as NotSentFromWebContent.
 
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-index 873a26569..3db8cd8fe 100644
+index 2c8198ab9..f322c1b12 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 @@ -317,6 +317,42 @@ void NetworkResourceLoader::startRequest(const ResourceRequest& newRequest)
@@ -85,10 +85,10 @@ index 873a26569..3db8cd8fe 100644
                  // A redirect the web process checks as any other (CORS, CSP, mixed content), as WebKit's own synthetic
                  // redirects are: the load goes on with the new request once the web process agrees.
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-index 202a0e342..d561aa060 100644
+index 86bbb3f0e..105a72bae 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-@@ -343,6 +343,9 @@ private:
+@@ -342,6 +342,9 @@ private:
  
      void startRequest(const WebCore::ResourceRequest&);
      void startCacheOrNetworkLoad(WebCore::ResourceRequest&&, bool useCache);
@@ -99,10 +99,10 @@ index 202a0e342..d561aa060 100644
  
      NODELETE bool shouldSendResourceLoadMessages() const;
 diff --git a/Source/WebKit/Scripts/webkit/opaque_ipc_types.tracking.in b/Source/WebKit/Scripts/webkit/opaque_ipc_types.tracking.in
-index 96d27bd7a..d1b97a49f 100644
+index 4422c0302..e0eef1401 100644
 --- a/Source/WebKit/Scripts/webkit/opaque_ipc_types.tracking.in
 +++ b/Source/WebKit/Scripts/webkit/opaque_ipc_types.tracking.in
-@@ -571,6 +571,7 @@
+@@ -570,6 +570,7 @@
      [NotSentFromWebContent] StructureParam WebKit::SecItemRequestData.m_queryDictionary
  }
  [NotSentFromWebContent] AliasParam WebKit::PlistValue Variant<WebKit::CoreIPCPlistArray, WebKit::CoreIPCPlistDictionary, WebKit::CoreIPCString, WebKit::CoreIPCNumber, WebKit::CoreIPCDate, WebKit::CoreIPCData>
@@ -111,7 +111,7 @@ index 96d27bd7a..d1b97a49f 100644
  # GTK Specific
  [Legacy] StructureParam sk_sp<SkColorSpace>.dataReference() std::span<const uint8_t>
 diff --git a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
-index 5c7536f9a..c47df38b3 100644
+index 11896bfce..387bff63e 100644
 --- a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
 +++ b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
 @@ -62,6 +62,7 @@
@@ -174,7 +174,7 @@ index 5c7536f9a..c47df38b3 100644
      }
  }
 diff --git a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionControllerCocoa.mm b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionControllerCocoa.mm
-index dcbe6d79d..dc055a9af 100644
+index 9b6ff84bb..539406403 100644
 --- a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionControllerCocoa.mm
 +++ b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionControllerCocoa.mm
 @@ -360,7 +360,7 @@ void WebExtensionController::resourceLoadDidSendRequest(WebPageProxyIdentifier p
@@ -196,7 +196,7 @@ index dcbe6d79d..dc055a9af 100644
      if (decision->isFinished())
          return;
 diff --git a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
-index 1987a6b80..f34dc07ed 100644
+index 39cd09cc0..a320f46fd 100644
 --- a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
 +++ b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
 @@ -188,7 +188,7 @@ struct ContentRuleListMatchedRule;
@@ -266,7 +266,7 @@ index 1987a6b80..f34dc07ed 100644
      void resourceLoadDidPerformHTTPRedirection(WebPageProxyIdentifier, const ResourceLoadInfo&, const WebCore::ResourceResponse&, const WebCore::ResourceRequest&);
      void resourceLoadDidReceiveChallenge(WebPageProxyIdentifier, const ResourceLoadInfo&, const WebCore::AuthenticationChallenge&);
 diff --git a/Source/WebKit/UIProcess/Extensions/WebExtensionController.h b/Source/WebKit/UIProcess/Extensions/WebExtensionController.h
-index 5b4220a3a..ac99db510 100644
+index fa62c01d4..8b71b60d2 100644
 --- a/Source/WebKit/UIProcess/Extensions/WebExtensionController.h
 +++ b/Source/WebKit/UIProcess/Extensions/WebExtensionController.h
 @@ -188,7 +188,7 @@ public:
@@ -279,7 +279,7 @@ index 5b4220a3a..ac99db510 100644
      void resourceLoadDidReceiveChallenge(WebPageProxyIdentifier, const ResourceLoadInfo&, const WebCore::AuthenticationChallenge&);
      void resourceLoadDidReceiveResponse(WebPageProxyIdentifier, const ResourceLoadInfo&, const WebCore::ResourceResponse&);
 diff --git a/Source/WebKit/UIProcess/Network/NetworkProcessProxy.cpp b/Source/WebKit/UIProcess/Network/NetworkProcessProxy.cpp
-index 5b5b86ee6..2c1a813f1 100644
+index 4bebabcb5..98e8be911 100644
 --- a/Source/WebKit/UIProcess/Network/NetworkProcessProxy.cpp
 +++ b/Source/WebKit/UIProcess/Network/NetworkProcessProxy.cpp
 @@ -744,11 +744,11 @@ void NetworkProcessProxy::logDiagnosticMessageWithValue(WebPageProxyIdentifier p
@@ -297,7 +297,7 @@ index 5b5b86ee6..2c1a813f1 100644
      }
  
 diff --git a/Source/WebKit/UIProcess/Network/NetworkProcessProxy.h b/Source/WebKit/UIProcess/Network/NetworkProcessProxy.h
-index 4d4fa5582..bf9fdae0d 100644
+index 8af7b05e9..426ad9078 100644
 --- a/Source/WebKit/UIProcess/Network/NetworkProcessProxy.h
 +++ b/Source/WebKit/UIProcess/Network/NetworkProcessProxy.h
 @@ -308,7 +308,7 @@ public:
@@ -323,10 +323,10 @@ index e3fcce76f..33f2e690d 100644
      ResourceLoadDidReceiveChallenge(WebKit::WebPageProxyIdentifier pageIdentifier, struct WebKit::ResourceLoadInfo resourceLoadInfo, WebCore::AuthenticationChallenge challenge)
      ResourceLoadDidReceiveResponse(WebKit::WebPageProxyIdentifier pageIdentifier, struct WebKit::ResourceLoadInfo resourceLoadInfo, WebCore::ResourceResponse response)
 diff --git a/Source/WebKit/UIProcess/WebPageProxy.cpp b/Source/WebKit/UIProcess/WebPageProxy.cpp
-index 7c88ba8df..d51b40507 100644
+index 64e853c65..6d0d3feab 100644
 --- a/Source/WebKit/UIProcess/WebPageProxy.cpp
 +++ b/Source/WebKit/UIProcess/WebPageProxy.cpp
-@@ -15036,7 +15036,7 @@ static bool isParentFrameMainFrame(const ResourceLoadInfo& loadInfo, WebFramePro
+@@ -15116,7 +15116,7 @@ static bool isParentFrameMainFrame(const ResourceLoadInfo& loadInfo, WebFramePro
  }
  #endif
  
@@ -335,7 +335,7 @@ index 7c88ba8df..d51b40507 100644
  {
  #if ENABLE(WK_WEB_EXTENSIONS) && PLATFORM(COCOA)
      if (RefPtr webExtensionController = this->webExtensionController()) {
-@@ -15047,7 +15047,7 @@ void WebPageProxy::resourceLoadWillSendRequest(ResourceLoadInfo&& loadInfo, WebC
+@@ -15127,7 +15127,7 @@ void WebPageProxy::resourceLoadWillSendRequest(ResourceLoadInfo&& loadInfo, WebC
  #endif
      UNUSED_PARAM(loadInfo);
      UNUSED_PARAM(request);
@@ -345,10 +345,10 @@ index 7c88ba8df..d51b40507 100644
  
  void WebPageProxy::resourceLoadDidSendRequest(ResourceLoadInfo&& loadInfo, WebCore::ResourceRequest&& request)
 diff --git a/Source/WebKit/UIProcess/WebPageProxy.h b/Source/WebKit/UIProcess/WebPageProxy.h
-index d354cd060..95b50103c 100644
+index c551cb4dd..86505e137 100644
 --- a/Source/WebKit/UIProcess/WebPageProxy.h
 +++ b/Source/WebKit/UIProcess/WebPageProxy.h
-@@ -944,7 +944,7 @@ public:
+@@ -945,7 +945,7 @@ public:
      NODELETE GeolocationPermissionRequestManagerProxy& geolocationPermissionRequestManager() LIFETIME_BOUND;
  
      void resourceLoadDidSendRequest(ResourceLoadInfo&&, WebCore::ResourceRequest&&);

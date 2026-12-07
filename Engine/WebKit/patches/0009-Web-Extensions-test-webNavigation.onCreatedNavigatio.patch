@@ -10,10 +10,10 @@ tab, the main frame (0) and a new tab. The test harness's tabs now answer create
 added (onCreatedNavigationTarget undefined).
 
 diff --git a/Tools/TestWebKitAPI/Helpers/cocoa/WebExtensionUtilities.h b/Tools/TestWebKitAPI/Helpers/cocoa/WebExtensionUtilities.h
-index 78b7f2a09..87e506560 100644
+index 9ab1c747f..cf0989c86 100644
 --- a/Tools/TestWebKitAPI/Helpers/cocoa/WebExtensionUtilities.h
 +++ b/Tools/TestWebKitAPI/Helpers/cocoa/WebExtensionUtilities.h
-@@ -108,7 +108,8 @@ NS_SWIFT_UI_ACTOR
+@@ -111,7 +111,8 @@ NS_SWIFT_UI_ACTOR
  NS_SWIFT_UI_ACTOR
  @interface TestWebExtensionTab : NSObject <WKWebExtensionTab>
  
@@ -24,10 +24,10 @@ index 78b7f2a09..87e506560 100644
  - (void)assignWindow:(nullable TestWebExtensionWindow *)window;
  
 diff --git a/Tools/TestWebKitAPI/Helpers/cocoa/WebExtensionUtilities.mm b/Tools/TestWebKitAPI/Helpers/cocoa/WebExtensionUtilities.mm
-index 7acd00700..99cea88cf 100644
+index 30cca1524..ec2d69e1c 100644
 --- a/Tools/TestWebKitAPI/Helpers/cocoa/WebExtensionUtilities.mm
 +++ b/Tools/TestWebKitAPI/Helpers/cocoa/WebExtensionUtilities.mm
-@@ -626,7 +626,11 @@ static WKUserContentController *userContentController(BOOL usingPrivateBrowsing)
+@@ -644,7 +644,11 @@ static WKUserContentController *userContentController(BOOL usingPrivateBrowsing)
      return usingPrivateBrowsing ? privateController : normalController;
  }
  
@@ -40,7 +40,7 @@ index 7acd00700..99cea88cf 100644
  @end
  
  @implementation TestWebExtensionTab {
-@@ -639,13 +643,24 @@ static WKUserContentController *userContentController(BOOL usingPrivateBrowsing)
+@@ -657,13 +661,24 @@ static WKUserContentController *userContentController(BOOL usingPrivateBrowsing)
  }
  
  - (instancetype)initWithWindow:(TestWebExtensionWindow *)window extensionController:(WKWebExtensionController *)extensionController
@@ -66,7 +66,7 @@ index 7acd00700..99cea88cf 100644
          BOOL usingPrivateBrowsing = _window.usingPrivateBrowsing;
  
          auto *configuration = [[WKWebViewConfiguration alloc] init];
-@@ -666,6 +681,7 @@ static WKUserContentController *userContentController(BOOL usingPrivateBrowsing)
+@@ -684,6 +699,7 @@ static WKUserContentController *userContentController(BOOL usingPrivateBrowsing)
  
          _webView = [[WKWebView alloc] initWithFrame:NSMakeRect(0, 0, 800, 600) configuration:configuration];
          _webView.navigationDelegate = self;
@@ -74,7 +74,7 @@ index 7acd00700..99cea88cf 100644
  
          _extensionController = extensionController;
      }
-@@ -673,6 +689,12 @@ static WKUserContentController *userContentController(BOOL usingPrivateBrowsing)
+@@ -691,6 +707,12 @@ static WKUserContentController *userContentController(BOOL usingPrivateBrowsing)
      return self;
  }
  
@@ -87,7 +87,7 @@ index 7acd00700..99cea88cf 100644
  - (void)assignWindow:(TestWebExtensionWindow *)window
  {
      _window = window;
-@@ -1043,11 +1065,16 @@ static WKUserContentController *userContentController(BOOL usingPrivateBrowsing)
+@@ -1061,11 +1083,16 @@ static WKUserContentController *userContentController(BOOL usingPrivateBrowsing)
  }
  
  - (TestWebExtensionTab *)openNewTabAtIndex:(NSUInteger)index

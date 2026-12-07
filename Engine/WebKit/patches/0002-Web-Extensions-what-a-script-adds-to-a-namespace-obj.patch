@@ -19,7 +19,7 @@ Measured (release, 10 runs, against the base): 200 000 reads of browser.runtime 
 188.4 MB against 188.5.
 
 diff --git a/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.cpp b/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.cpp
-index f48321695..88426a277 100644
+index e5c9bbbc9..446503955 100644
 --- a/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.cpp
 +++ b/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.cpp
 @@ -40,6 +40,7 @@
@@ -55,7 +55,7 @@ index f48321695..88426a277 100644
  {
      ASSERT(context);
 diff --git a/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.h b/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.h
-index cd071fe49..8db831324 100644
+index e143c348e..557fb388a 100644
 --- a/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.h
 +++ b/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.h
 @@ -59,10 +59,15 @@ class WebExtensionCallbackHandler;

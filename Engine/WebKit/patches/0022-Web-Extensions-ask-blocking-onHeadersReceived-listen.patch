@@ -13,7 +13,7 @@ Not covered: a 304 to a revalidation the web process makes itself (its
 memory cache) keeps the Content-* headers it has.
 
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-index 59914e967..a4f610c64 100644
+index 1f1208019..b0eff0f8b 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 @@ -1476,8 +1476,8 @@ void NetworkResourceLoader::startPreconnectTaskIgnoringContentRuleLists(NetworkL
@@ -69,7 +69,7 @@ index 59914e967..a4f610c64 100644
  #endif
  
  void NetworkResourceLoader::didReceiveResponse(ResourceResponse&& receivedResponse, PrivateRelayed privateRelayed, ResponseCompletionHandler&& completionHandler)
-@@ -2621,8 +2656,8 @@ void NetworkResourceLoader::tryStoreAsCacheEntry()
+@@ -2611,8 +2646,8 @@ void NetworkResourceLoader::tryStoreAsCacheEntry()
          return;
      }
  #if ENABLE(WK_WEB_EXTENSIONS)
@@ -80,7 +80,7 @@ index 59914e967..a4f610c64 100644
      if (m_webRequestListenersChangedResponseHeaders) {
          LOADER_RELEASE_LOG("tryStoreAsCacheEntry: Not storing cache entry because an extension changed the response headers");
          return;
-@@ -2705,6 +2740,11 @@ void NetworkResourceLoader::initializeReportingEndpoints(const ResourceResponse&
+@@ -2695,6 +2730,11 @@ void NetworkResourceLoader::initializeReportingEndpoints(const ResourceResponse&
  
  void NetworkResourceLoader::didRetrieveCacheEntry(std::unique_ptr<NetworkCache::Entry> entry)
  {
@@ -93,10 +93,10 @@ index 59914e967..a4f610c64 100644
      auto response = entry->response();
  
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-index d367ee71e..77fe5f192 100644
+index 7eabbc3a4..13c925e5f 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-@@ -346,6 +346,7 @@ private:
+@@ -345,6 +345,7 @@ private:
  #if ENABLE(WK_WEB_EXTENSIONS)
      void answerWithWebRequestSubstitute(const WebCore::ResourceRequest&, String&& mimeType, Vector<uint8_t>&& data);
      bool askWebRequestListenersAboutResponse(WebCore::ResourceResponse&, PrivateRelayed, ResponseCompletionHandler&);

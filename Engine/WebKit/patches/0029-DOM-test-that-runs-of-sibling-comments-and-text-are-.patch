@@ -10,10 +10,10 @@ sibling comments took 1.4 s to parse, 1.1 s to append by script and
 1.4 s to remove one by one.
 
 diff --git a/Tools/TestWebKitAPI/TestWebKitAPI.xcodeproj/project.pbxproj b/Tools/TestWebKitAPI/TestWebKitAPI.xcodeproj/project.pbxproj
-index ef7be3894..d9c5b6713 100644
+index 3bc8f1a3e..ffad05002 100644
 --- a/Tools/TestWebKitAPI/TestWebKitAPI.xcodeproj/project.pbxproj
 +++ b/Tools/TestWebKitAPI/TestWebKitAPI.xcodeproj/project.pbxproj
-@@ -610,6 +610,7 @@
+@@ -611,6 +611,7 @@
  				WebKit/WebPage/WebViewInspectorAttachmentTests.swift,
  				WebKit/WebPage/WebViewTests.swift,
  				WebKit/WKWebView/Challenge.swift,

@@ -18,7 +18,7 @@ Measured (release, 10 runs, against the base): 200 000 getURL calls 485 ms again
 against 79; web content memory unchanged.
 
 diff --git a/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.cpp b/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.cpp
-index 88426a277..c82fa91d6 100644
+index 446503955..6f0c73e2f 100644
 --- a/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.cpp
 +++ b/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.cpp
 @@ -549,6 +549,49 @@ static inline JSValueRef getCachedWrapper(JSContextRef context, JSWeakObjectMapR
@@ -80,7 +80,7 @@ index 88426a277..c82fa91d6 100644
      return wrapper;
  }
 diff --git a/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.h b/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.h
-index 8db831324..6f57b8c71 100644
+index 557fb388a..92a891843 100644
 --- a/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.h
 +++ b/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.h
 @@ -63,6 +63,11 @@ public:
