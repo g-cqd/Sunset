@@ -9,8 +9,8 @@ struct TabRowMenu: View {
     let tabs: TabsModel
     let item: Workspace.ItemID
     let animation: Animation?
-    /// The page's own items (Reload, Copy Address, Site Settings); not in the address bar's menu, which has them first.
-    var pageActions = true
+    /// Where the menu is shown: the address bar's lists the page's own items itself.
+    var scope = RowMenuScope.row
     /// The part of a split the menu was opened on; nil from the row or the address bar, which mean the focused part.
     var pane: PaneID?
 
@@ -41,9 +41,9 @@ struct TabRowMenu: View {
         } label: {
             MenuItemLabel("Change Icon\u{2026}", symbol: "face.smiling")
         }
-        RowShareMenu(tabs: tabs, row: .tab(item))
+        RowShareMenu(tabs: tabs, row: .tab(item), scope: scope)
         // What its panes' contents offer (a page's Reload, a document's other view).
-        if pageActions {
+        if scope.listsPageActions {
             PaneActionsMenu(tabs: tabs, panes: tabs.workspace.items.first { $0.id == item }?.panes ?? []) {
                 tabs.select(item: item)
             }

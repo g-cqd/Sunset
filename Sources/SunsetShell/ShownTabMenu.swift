@@ -12,9 +12,9 @@ package struct ShownTabMenu: View {
 
     package var body: some View {
         if let entry = tabs.shownEntry {
-            KeptEntryMenu(tabs: tabs, entry: entry, editsInPlace: false)
+            KeptEntryMenu(tabs: tabs, entry: entry, editsInPlace: false, scope: .addressBar)
         } else if let item = tabs.workspace.selectedID {
-            TabRowMenu(tabs: tabs, item: item, animation: nil, pageActions: false)
+            TabRowMenu(tabs: tabs, item: item, animation: nil, scope: .addressBar)
         }
     }
 }

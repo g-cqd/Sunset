@@ -10,6 +10,8 @@ struct KeptEntryMenu: View {
     /// Whether the row can be renamed and given an icon where it is (the built-in bar's tabs cannot).
     var editsInPlace = true
     var animation: Animation?
+    /// Where the menu is shown: the address bar's lists the page's own items itself.
+    var scope = RowMenuScope.row
 
     private var isPinned: Bool {
         tabs.isPinned(entry.id)
@@ -47,8 +49,10 @@ struct KeptEntryMenu: View {
                     }
                 }
         }
-        RowShareMenu(tabs: tabs, row: .node(entry.id))
-        PaneActionsMenu(tabs: tabs, panes: entry.open?.panes ?? []) { tabs.select(entry: entry.id) }
+        RowShareMenu(tabs: tabs, row: .node(entry.id), scope: scope)
+        if scope.listsPageActions {
+            PaneActionsMenu(tabs: tabs, panes: entry.open?.panes ?? []) { tabs.select(entry: entry.id) }
+        }
         Divider()
         // Where it starts from: gone back to, or set to where it is now. Set it to where it is now with Option, open.
         Button(isPinned ? "Reset to Where It Was Pinned" : "Reset to Home") { tabs.reset(entry: entry.id) }

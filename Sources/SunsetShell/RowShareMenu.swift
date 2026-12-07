@@ -6,6 +6,7 @@ import SwiftUI
 struct RowShareMenu: View {
     let tabs: TabsModel
     let row: RowTarget
+    var scope = RowMenuScope.row
 
     var body: some View {
         let rows = tabs.rows(actingOn: row)
@@ -23,8 +24,8 @@ struct RowShareMenu: View {
                 )
             }
         }
-        // One open page has its own Copy Address among its actions.
-        if !addresses.isEmpty, rows.count > 1 || !showsPageActions {
+        // One open page has its own Copy Address among its actions, and the address bar's menu has it first.
+        if !addresses.isEmpty, scope.copiesAddress(rows: rows.count, rowListsPageActions: showsPageActions) {
             Button {
                 Clipboard.copyAndSay(
                     addresses.map(\.absoluteString).joined(separator: "\n"),
