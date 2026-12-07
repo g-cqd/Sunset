@@ -25,6 +25,9 @@ jobs:
     permissions:
       contents: read
       actions: write # a save prunes the caches it replaces
+    with:
+      # A sanitizer build that misses its cache takes close to an hour on a macOS runner (57 min on 2026-12-06).
+      timeout-minutes: 90
 
   scan:
     name: Code Scanning
