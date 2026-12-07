@@ -22,6 +22,9 @@ final class SunsetWebView: WKWebView {
     /// Page navigation state and actions for the background context menu.
     var pageNavState: () -> (canGoBack: Bool, canGoForward: Bool, hasURL: Bool) = { (false, false, false) }
     var onNavigateBack: () -> Void = {}
+    /// A swipe back with nothing to go back to: whether it closes the tab for its opener's, and doing it.
+    var canBackOut: () -> Bool = { false }
+    var onBackOut: () -> Void = {}
     var onNavigateForward: () -> Void = {}
     var onCopyPageAddress: () -> Void = {}
     var onPrintPage: () -> Void = {}
@@ -36,6 +39,11 @@ final class SunsetWebView: WKWebView {
     // Covered by the command bar's backdrop: no hover, no pointer shape.
     /// The person clicked or typed in it: for what a page may only ask right after (`WebContent.hasRecentUserInput`).
     var onUserInput: (() -> Void)?
+
+    override func scrollWheel(with event: NSEvent) {
+        if startsBackOut(event) { return trackBackOut(event) }
+        super.scrollWheel(with: event)
+    }
 
     override func mouseDown(with event: NSEvent) {
         onUserInput?()

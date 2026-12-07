@@ -139,6 +139,8 @@ package final class WebContent: PaneContent, PaneViewMaking {
     @ObservationIgnored package var spaceChoices: () -> [(id: UUID, name: String)] = { [] }
     /// Opens `url` in the Space `id`, as the site's rule says.
     @ObservationIgnored package var openInSpace: (URL, UUID) -> Void = { _, _ in }
+    /// A swipe back with nothing to go back to: whether it closes the tab for its opener's (`only`), else doing it.
+    @ObservationIgnored package var backOut: (_ only: Bool) -> Bool = { _ in false }
     /// The history visits are written to; nil keeps none (tests, and private pages).
     @ObservationIgnored package var history: HistoryStore?
     /// The profile its visits are noted in (its id); the app sets it.

@@ -39,4 +39,36 @@ import Testing
         harness.tabs.split(.right, with: opened, beside: FakeContent())
         #expect(harness.tabs.workspace.count == 2 && harness.tabs.workspace.selectedIndex == 1)
     }
+
+    /// A swipe back in a tab a link opened, before it went anywhere, closes it and shows its opener's page again (the owner,
+    /// 2026-12-07); any other tab has nothing to back out to.
+    @Test func `backing out of a tab a link opened closes it and shows its opener`() throws {
+        let harness = TabsHarness()
+        harness.tabs.newTab()
+        harness.tabs.newTab()
+        let first = harness.tabs.workspace.items[0].id
+        harness.tabs.select(item: first)
+        let opener = try #require(harness.made.first)
+        let opened = FakeContent()
+        harness.tabs.insertTab(opened, after: opener, show: true)
+        #expect(harness.tabs.workspace.count == 3)
+        #expect(harness.tabs.canBackOut(of: opened))
+        #expect(!harness.tabs.canBackOut(of: opener), "a tab no link opened")
+        #expect(harness.tabs.backOut(of: opened))
+        #expect(harness.tabs.workspace.count == 2)
+        #expect(harness.tabs.selectedID == first)
+        #expect(!harness.tabs.canBackOut(of: opened), "once only")
+    }
+
+    @Test func `no backing out once its opener is closed`() throws {
+        let harness = TabsHarness()
+        harness.tabs.newTab()
+        harness.tabs.newTab()
+        let opener = try #require(harness.made.first)
+        let opened = FakeContent()
+        harness.tabs.insertTab(opened, after: opener, show: false)
+        harness.tabs.close(item: harness.tabs.workspace.items[0].id)
+        #expect(!harness.tabs.canBackOut(of: opened))
+        #expect(!harness.tabs.backOut(of: opened))
+    }
 }

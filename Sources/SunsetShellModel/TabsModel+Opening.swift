@@ -52,7 +52,43 @@ extension TabsModel {
             ?? workspace.selectedIndex.map { $0 + 1 } ?? workspace.count
         let pane = workspace.addTab(at: index, show: show)
         register(content, as: pane)
+        if let from = self.pane(of: opener) { openers[pane] = from }
         onChange()
+    }
+
+    /// Going back from `content` with nothing to go back to: a tab a link opened, alone in it, is closed and the page it was
+    /// opened from shown again (the owner, 2026-12-07: a swipe back in a tab just opened went nowhere). False, and nothing
+    /// done, for any other tab, or when its opener has gone.
+    @discardableResult
+    package func backOut(of content: any PaneContent) -> Bool {
+        guard let target = backOutTarget(of: content) else { return false }
+        openers[target.pane] = nil
+        close(item: target.item.id)
+        guard workspace.items.contains(where: { $0.id == target.item.id }) == false else { return false }
+        select(item: target.opener.id)
+        focus(target.from)
+        return true
+    }
+
+    /// Whether going back from `content` with nothing to go back to would close its tab for its opener's (`backOut`).
+    package func canBackOut(of content: any PaneContent) -> Bool {
+        backOutTarget(of: content) != nil
+    }
+
+    /// What backing out of a tab acts on: its pane, the pane it was opened from, and the tab of each.
+    private struct BackOut {
+        let pane: PaneID
+        let from: PaneID
+        let item: Workspace.Item
+        let opener: Workspace.Item
+    }
+
+    private func backOutTarget(of content: any PaneContent) -> BackOut? {
+        guard let pane = pane(of: content), let from = openers[pane],
+            let item = workspace.item(containing: pane), item.panes == [pane],
+            let opener = workspace.item(containing: from), opener.id != item.id
+        else { return nil }
+        return BackOut(pane: pane, from: from, item: item, opener: opener)
     }
 
     /// `content` in a new pane on `edge` of the pane of `opener` (a kept entry's pane too), with the keyboard.

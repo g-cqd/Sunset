@@ -31,6 +31,11 @@ import SunsetWeb
             tabs.show(space: target, in: AppSpaces.all)
             tabs.newTab(PaneDescriptor(kind: WebContent.kind, state: ["url": url.absoluteString]))
         }
+        // A tab a link opened, swiped back before it went anywhere: closed, its opener's page shown again.
+        page.backOut = { [weak tabs, weak page] only in
+            guard let tabs, let page else { return false }
+            return only ? tabs.canBackOut(of: page) : tabs.backOut(of: page)
+        }
         page.onOpen = { [weak tabs, weak page] opened, placement in
             guard let tabs, let page else { return }
             wire(opened, in: tabs)

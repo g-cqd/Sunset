@@ -61,6 +61,9 @@ package final class TabsModel {
     /// The window closes with its Space's last tab; closing the shown tab shows the one before it (`tabs.*`).
     @ObservationIgnored package var closesWithLastTab = false
     @ObservationIgnored package var closeGoesBack = true
+    /// The pane of the page each tab a link opened was opened from (`insertTab`): backing out of the new tab before it went
+    /// anywhere goes back there (`backOut`).
+    @ObservationIgnored package var openers: [PaneID: PaneID] = [:]
     /// The swipe between Spaces under way on this window's sidebar, and the list's slide from one Space to another.
     @ObservationIgnored package var spaceSwipe = SpaceSwipe()
     package var slide = SpaceSlide()
