@@ -27,7 +27,8 @@
         "a layout that changes nothing keeps the animation; new text makes a new one",
         "a click on a folder folds it at once; a double click renames it and leaves it as it was",
         "a drag let go where nothing takes it ends when the mouse button is up",
-        "as WebKit's: actions and renotify ignored, silent read back and handed on, no requireInteraction"
+        "as WebKit's: actions and renotify ignored, silent read back and handed on, no requireInteraction",
+        "the click reaches its notification's onclick and listeners once, and a page's own events do nothing"
       ]
     }
   },
