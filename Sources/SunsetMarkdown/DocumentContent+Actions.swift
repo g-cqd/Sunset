@@ -87,8 +87,8 @@ extension DocumentContent {
         NSWorkspace.shared.activateFileViewerSelecting([url])
     }
 
-    /// What a document adds to its tab's menu: the other view in place and beside (for rendered documents), plus
-    /// Reveal in Finder when opened from disk (t365).
+    /// What a document adds to its tab's menu: the other view in place and beside (for rendered documents), Reveal in
+    /// Finder when opened from disk (t365), and Export… for a copy anywhere.
     package var menuActions: [PaneMenuAction] {
         var actions: [PaneMenuAction] = []
         if canRender {
@@ -108,6 +108,11 @@ extension DocumentContent {
                     .symbol("finder")
             )
         }
+        // A copy anywhere: a document kept in Sunset had no way out but all of them together, from Settings.
+        actions.append(
+            PaneMenuAction("Export\u{2026}") { [weak self] in self?.exportWithPanel() }
+                .symbol("square.and.arrow.up.on.square")
+        )
         return actions
     }
 }
