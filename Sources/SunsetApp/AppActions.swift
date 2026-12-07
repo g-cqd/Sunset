@@ -129,7 +129,10 @@ final class AppActions {
 
     /// Closes the current tab: the tab of the built-in bar, or the window (which is the tab) with system tabs.
     func closeTab() {
-        if let tabs = keyTabs {
+        // A pop-up or peek is one page: ⌘W closes its window, not the window of tabs behind it (the owner, 2026-12-07).
+        if let window = Self.keyPopupWindow() {
+            window.performClose(nil)
+        } else if let tabs = keyTabs {
             tabs.closeSelected()
         } else {
             TabRegistry.shared.actingWindow?.performClose(nil)
@@ -143,7 +146,12 @@ final class AppActions {
     }
 
     func closeWindow() {
-        TabRegistry.shared.actingWindow?.performClose(nil)
+        (Self.keyPopupWindow() ?? TabRegistry.shared.actingWindow)?.performClose(nil)
+    }
+
+    /// The key window when it is a pop-up's or a peek's.
+    static func keyPopupWindow(key: NSWindow? = NSApp.keyWindow, popups: PopupWindowStore = .shared) -> NSWindow? {
+        popups.popup(in: key)?.window
     }
 
     /// Renames what the key window shows: in place when the sidebar is docked, with the dialog otherwise (the built-in bar's rows are small).

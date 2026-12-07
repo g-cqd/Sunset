@@ -1,3 +1,4 @@
+import AppKit
 import SunsetConfig
 import SunsetCore
 import SunsetPane
@@ -13,8 +14,14 @@ import SunsetWeb
         var page: WebContent?
         var terminal: TerminalModel?
 
-        /// What the acting window shows.
+        /// What the acting window shows: a pop-up's or peek's page when one has the keyboard, which has no tabs of its own
+        /// (⌘L and the page's commands did nothing in a peek: the owner, 2026-12-07).
         static var acting: Self {
+            acting(key: NSApp.keyWindow)
+        }
+
+        static func acting(key: NSWindow?, popups: PopupWindowStore = .shared) -> Self {
+            if let popup = popups.popup(in: key) { return Self(page: popup.page, terminal: nil) }
             let tabs = TabRegistry.shared.tabs(for: TabRegistry.shared.actingWindow)
             return Self(page: tabs?.selectedContent as? WebContent, terminal: tabs?.selectedTerminal)
         }

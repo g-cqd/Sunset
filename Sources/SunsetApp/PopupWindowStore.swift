@@ -51,6 +51,17 @@ import SunsetWebModel
         popups[id]
     }
 
+    /// The pop-up or peek `window` shows, if it shows one: the window commands act on when it has the keyboard.
+    func popup(in window: NSWindow?) -> Popup? {
+        guard let window else { return nil }
+        return popups.values.first { $0.window === window }
+    }
+
+    /// Adds `popup` under `id`, as `open` does once its page is made: for a test of what acts on it.
+    func insert(_ popup: Popup, id: UUID) {
+        popups[id] = popup
+    }
+
     /// Its window is in place: sized as the page asked, centred on the window that acts.
     func attach(_ id: UUID, window: NSWindow) {
         guard let popup = popups[id], popup.window !== window else { return }
