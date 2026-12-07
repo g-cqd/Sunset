@@ -14,10 +14,9 @@
 # - the two notarisations, the SBOM and the update packages' tool run at the same time;
 # - an update package covers the latest release before this one only (and the other variant): older installs take the zip.
 #
-# Needs: Signing.local.xcconfig and the Developer ID (as package-release.sh), the notary credentials (notarize-app.sh), and
-# the signing host ($SUNSET_SIGN_HOST, default gcqd-dev) for the index's key, the tag's signature and GitHub.
-# The signing host is told what this side knows: its commands' arguments expand here, on purpose.
-# shellcheck disable=SC2029
+# Needs: Signing.local.xcconfig and the Developer ID (as package-release.sh), the notary credentials (notarize-app.sh), the
+# index's key (~/.config/sunset-signing/release-index-main.pem, or $SUNSET_SIGN_HOST to sign it there), a git that signs
+# tags as the maintainer, and gh signed in to the repository's owner.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -35,16 +34,15 @@ case "$tag" in
     v[0-9]*.[0-9]*.[0-9]*) ;;
     *) echo "release: $tag is not a version tag (v1.2.3 or v1.2.3-alpha.1)" >&2; exit 2 ;;
 esac
-host="${SUNSET_SIGN_HOST:-gcqd-dev}"
-repo="g-cqd/sunset"
-vm_repo="${SUNSET_VM_REPO:-Developer/family/Sunset}"
+host="${SUNSET_SIGN_HOST:-}"
+repo="g-cqd/Sunset"
 started=$SECONDS
 phase() { printf '\n== %s (%dm%02ds)\n' "$1" $(((SECONDS - started) / 60)) $(((SECONDS - started) % 60)) >&2; }
 
 phase "commit"
 git fetch -q origin main --tags
 if [ -z "$commit" ]; then
-    commit="$(ssh "$host" "gh run list --repo $repo --workflow CI --branch main --status success --limit 1 --json headSha --jq '.[0].headSha'")"
+    commit="$(gh run list --repo "$repo" --workflow CI --branch main --status success --limit 1 --json headSha --jq '.[0].headSha')"
     [ -n "$commit" ] || { echo "release: no commit of main has passed CI" >&2; exit 1; }
 fi
 commit="$(git rev-parse --verify "$commit^{commit}")"
@@ -152,30 +150,24 @@ Scripts/sign-release-index.sh "$tag" "$build" "$notes" "$dist" "$host" > "$logs/
 (cd "$dist" && shasum -a 256 -c ./*.sha256 > /dev/null)
 
 phase "the signed tag and the GitHub release"
-remote="/tmp/sunset-release-$tag"
-ssh "$host" "cd ~/$vm_repo && git fetch -q origin --tags &&
-    { git rev-parse -q --verify 'refs/tags/$tag' > /dev/null ||
-        { git tag -s '$tag' '$commit' -m 'Sunset $version (build $build)' && git push -q origin '$tag'; }; } &&
-    rm -rf '$remote' && mkdir -p '$remote'"
-tar -cf - -C "$dist" . | ssh "$host" "tar -xf - -C '$remote'"
-scp -q "$notes" "$host:$remote.md"
-prerelease=""
-case "$tag" in *-*) prerelease="--prerelease" ;; esac
+git fetch -q origin --tags
+if ! git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
+    git tag -s "$tag" "$commit" -m "Sunset $version (build $build)"
+    git push -q origin "$tag"
+fi
+prerelease=()
+case "$tag" in *-*) prerelease=(--prerelease) ;; esac
 title="Sunset ${tag#v} (build $build)"
 # The tag's own workflow may have published its build first: then these assets replace its.
-ssh "$host" "cd ~/$vm_repo &&
-    if gh release view '$tag' --repo $repo > /dev/null 2>&1; then
-        gh release upload '$tag' '$remote'/* --clobber --repo $repo &&
-        gh release edit '$tag' --repo $repo --title '$title' --notes-file '$remote.md' $prerelease
-    else
-        gh release create '$tag' '$remote'/* --repo $repo --title '$title' --notes-file '$remote.md' --verify-tag $prerelease
-    fi && rm -rf '$remote' '$remote.md' &&
-    gh api repos/$repo/releases/tags/'$tag' --jq '.assets | length'" | tail -1 | {
-    # gh prints the release's address first: the count is the last line.
-    read -r count
-    [ "$count" -ge 12 ] || { echo "release: the release has $count assets, not 12" >&2; exit 1; }
-    echo "published: $count assets" >&2
-}
+if gh release view "$tag" --repo "$repo" > /dev/null 2>&1; then
+    gh release upload "$tag" "$dist"/* --clobber --repo "$repo"
+    gh release edit "$tag" --repo "$repo" --title "$title" --notes-file "$notes" "${prerelease[@]}" > /dev/null
+else
+    gh release create "$tag" "$dist"/* --repo "$repo" --title "$title" --notes-file "$notes" --verify-tag "${prerelease[@]}" > /dev/null
+fi
+count="$(gh api "repos/$repo/releases/tags/$tag" --jq '.assets | length')"
+[ "$count" -ge 12 ] || { echo "release: the release has $count assets, not 12" >&2; exit 1; }
+echo "published: $count assets" >&2
 
 if [ "$install" = 1 ]; then
     phase "installing"

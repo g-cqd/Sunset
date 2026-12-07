@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds and signs `release-index.json` + `release-index.json.sig` (ADR-0125) for a release directory containing the
-# packaged zips and `.deltas` archives. Signs with the Ed25519 key on the signing Mac (`~/.config/sunset-signing/release-index-main.pem`).
+# packaged zips and `.deltas` archives. Signs with the Ed25519 key in `~/.config/sunset-signing/release-index-main.pem`.
 #
 #   Scripts/sign-release-index.sh TAG BUILD NOTES_FILE DIST_DIR [SIGN_HOST]
 #

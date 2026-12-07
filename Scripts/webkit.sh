@@ -20,11 +20,11 @@
 #                                      sparse checkout (only the ~70 files our patches touch); reports which patches apply,
 #                                      which upstream already took, or which patch broke without touching $SUNSET_WEBKIT
 #
-# $SUNSET_WEBKIT: where the tree is; default ~/Developer/g-cqd/webkit-spike/WebKit.
+# $SUNSET_WEBKIT: where the tree is; default ~/Developer/webkit/WebKit.
 set -eu
 cd "$(dirname "$0")/.."
 here="$PWD"
-tree="${SUNSET_WEBKIT:-$HOME/Developer/g-cqd/webkit-spike/WebKit}"
+tree="${SUNSET_WEBKIT:-$HOME/Developer/webkit/WebKit}"
 base="$(cat Engine/WebKit/base)"
 patches="$here/Engine/WebKit/patches"
 known="$here/Engine/WebKit/known-failures"

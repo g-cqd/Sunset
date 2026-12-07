@@ -22,13 +22,13 @@
 #   ~/.config/sunset-signing/webkit.provisionprofile (beside the notary's credentials, never in the repository). With it,
 #   the team entitlements of the native build (App/Sunset.team.entitlements) for this identifier, the team read from the
 #   profile; without it, an ad hoc build's (no team keychain group: Sunset keeps its keys in its vault).
-# $SUNSET_WEBKIT: the WebKit tree (default ~/Developer/g-cqd/webkit-spike/WebKit).
+# $SUNSET_WEBKIT: the WebKit tree (default ~/Developer/webkit/WebKit).
 set -eu
 cd "$(dirname "$0")/.."
 here="$PWD"
 built="${1:-.build/app-release/Sunset.app}"
 output="${2:-.build/app-webkit}"
-tree="${SUNSET_WEBKIT:-$HOME/Developer/g-cqd/webkit-spike/WebKit}"
+tree="${SUNSET_WEBKIT:-$HOME/Developer/webkit/WebKit}"
 products="$tree/WebKitBuild/Release"
 [ -x "$built/Contents/MacOS/Sunset" ] || { echo "make-webkit-app: no Sunset at $built" >&2; exit 1; }
 [ -d "$products/WebKit.framework" ] || { echo "make-webkit-app: no WebKit build at $products" >&2; exit 1; }

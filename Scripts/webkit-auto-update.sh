@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Automated WebKit engine update, build, test, and release (roadmap 0115, ADR-0127).
 #
-# Runs on a Mac with the warm WebKit build tree ($SUNSET_WEBKIT, ~40 GB) and access to the signing VM (gcqd-dev):
+# Runs on the maintainer's Mac, with the warm WebKit build tree ($SUNSET_WEBKIT, ~40 GB), the index's signing key and a git and
+# gh that sign and publish as the maintainer:
 #   1. Checks whether an update is due:
 #        --mode=daily   runs only if `Scripts/webkit.sh behind` reports a security advisory newer than Engine/WebKit/base
 #        --mode=weekly  runs unconditionally (default)
@@ -12,9 +13,9 @@
 #      Release WebKit, runs TestWebKitAPI + layout tests against Engine/WebKit/known-failures, moves Engine/WebKit/base
 #      and re-exports patches only if everything passes.
 #   4. Commits the updated Engine/WebKit/base + patches + release notes (auto-incrementing the next alpha/patch tag),
-#      pushes signed commits via push-vm.sh (Gigi + GPG 9FE7C7E8522EE497), creates and pushes the GPG-signed tag.
+#      pushes them signed, creates and pushes the signed tag.
 #   5. Builds and notarizes both variants (native + WebKit), builds both SSDLTA2 `.deltas` archives, signs
-#      `release-index.json` + `.sig` on gcqd-dev, verifies SHA-256 + Ed25519 signature, and publishes the GitHub release.
+#      `release-index.json` + `.sig`, verifies SHA-256 + Ed25519 signature, and publishes the GitHub release.
 #   6. On failure at any step: leaves `main` untouched (if before push) and records a diagnostic report in a GitHub issue.
 #
 #   Scripts/webkit-auto-update.sh [--mode=daily|weekly|force] [--dry-run] [--commit=SHA] [--no-release]
@@ -51,9 +52,6 @@ if ! mkdir "$lock_dir" 2>/dev/null; then
 fi
 trap 'rm -rf "$lock_dir"' EXIT
 
-sign_host="${SUNSET_SIGN_HOST:-gcqd-dev}"
-push_vm="${SUNSET_PUSH_VM:-$HOME/.local/share/sunset-agent/push-vm.sh}"
-vm_subpath="${SUNSET_VM_SUBPATH:-Developer/family/Sunset}"
 log_dir="${SUNSET_WEBKIT_LOG_DIR:-$HOME/Library/Logs/Sunset}"
 mkdir -p "$log_dir"
 run_log="$log_dir/webkit-auto-update-$(date +%Y%m%d-%H%M%S).log"
@@ -69,9 +67,8 @@ report_failure() {
     local body
     # shellcheck disable=SC2016 # literal Markdown code fences
     body="$(printf 'Automated WebKit update failed at **%s** on %s.\n\n```\n%s\n```\n' "$stage" "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$detail")"
-    # Best-effort GitHub issue via the signing VM (credentials stay in the VM).
-    ssh -o ConnectTimeout=8 "$sign_host" "gh issue create --repo g-cqd/sunset --title $(printf '%q' "$title") --body $(printf '%q' "$body")" \
-        >> "$run_log" 2>&1 || true
+    # Best-effort GitHub issue.
+    gh issue create --repo g-cqd/Sunset --title "$title" --body "$body" >> "$run_log" 2>&1 || true
 }
 
 # Compute the next tag from the latest v* tag:
@@ -141,9 +138,9 @@ if [ "$behind_main" -ne 0 ]; then
     git merge -q --ff-only origin/main
 fi
 
-# Verify VM is reachable and unlocked before investing ~1h in a WebKit build.
-if ! ssh -o ConnectTimeout=8 "$sign_host" 'ssh-add -l >/dev/null 2>&1 && test -f ~/.config/sunset-signing/release-index-main.pem' >/dev/null 2>&1; then
-    report_failure "preflight" "Signing host $sign_host is unreachable, locked, or missing release-index-main.pem"
+# Check that this Mac can sign and publish before investing ~1h in a WebKit build.
+if [ ! -f "$HOME/.config/sunset-signing/release-index-main.pem" ] || ! gh auth status > /dev/null 2>&1; then
+    report_failure "preflight" "missing ~/.config/sunset-signing/release-index-main.pem, or gh is not signed in"
     exit 1
 fi
 
@@ -178,15 +175,14 @@ if [ "$new_base" = "$old_base" ] && [ -z "$(git status --porcelain Engine/WebKit
 fi
 log "WebKit updated: ${old_base:0:10} ($old_patches patches) -> ${new_base:0:10} ($new_patches patches)"
 
-# Step 4: commit engine update, generate release notes, push signed commits via VM, and tag.
+# Step 4: commit engine update, generate release notes, push signed commits, and tag.
 short_new="${new_base:0:10}"
 short_old="${old_base:0:10}"
 reason="scheduled weekly update"
 [ "$advisory_due" -eq 0 ] || reason="security advisory ($behind_out)"
 
 git add Engine/WebKit/base Engine/WebKit/patches
-git -c user.name=Gigi -c user.email=42325924+g-cqd@users.noreply.github.com commit -q \
-    -m "WebKit: update base to $short_new ($new_patches patches; $reason)"
+git commit -q -m "WebKit: update base to $short_new ($new_patches patches; $reason)"
 
 latest_tag="$(git tag --list 'v*' --sort=-v:refname | head -1)"
 tag="$(next_tag "$latest_tag")"
@@ -199,12 +195,11 @@ WebKit engine update ($reason).
 - WebKit \`$short_old\` ($old_patches patches) → \`$short_new\` ($new_patches patches); WebKit's test suites passed.
 EOF
     git add "$notes_file"
-    git -c user.name=Gigi -c user.email=42325924+g-cqd@users.noreply.github.com commit -q \
-        -m "Release notes for $tag"
+    git commit -q -m "Release notes for $tag"
 fi
 
-if ! "$push_vm" "$repo" "$vm_subpath" >> "$run_log" 2>&1; then
-    report_failure "push" "push-vm.sh failed; see local log $run_log"
+if ! git push -q origin main >> "$run_log" 2>&1; then
+    report_failure "push" "git push failed; see local log $run_log"
     exit 1
 fi
 
@@ -213,13 +208,12 @@ if [ "$do_release" -eq 0 ]; then
     exit 0
 fi
 
-# Create GPG-signed tag on VM and fetch back.
+# The signed tag.
 build="$(git rev-list --count HEAD)"
-# shellcheck disable=SC2029 # client-side expansion of verified local variables is intentional
-ssh "$sign_host" "cd ~/$vm_subpath && git fetch -q origin && git checkout -q main && git reset --hard -q origin/main && git tag -s '$tag' -m 'Sunset ${tag#v} (build $build)' && git push origin '$tag'" >> "$run_log" 2>&1
-git fetch -q --tags origin
+git tag -s "$tag" -m "Sunset ${tag#v} (build $build)"
+git push -q origin "$tag" >> "$run_log" 2>&1
 
-# Step 5: package both variants (native + WebKit), notarize, build SSDLTA2 deltas, sign index on VM, publish release.
+# Step 5: package both variants (native + WebKit), notarize, build SSDLTA2 deltas, sign the index, publish release.
 dist="$repo/.build/dist-auto"
 rm -rf "$dist" "$dist.build" "$repo/.build/app-package" "$repo/.build/app-webkit-release"
 if ! Scripts/package-release.sh "$tag" "$dist" >> "$run_log" 2>&1; then
@@ -229,28 +223,33 @@ fi
 
 notes_tmp="$(mktemp)"
 Scripts/release-notes.sh "$tag" "$build" > "$notes_tmp"
-if ! SUNSET_SIGN_HOST="$sign_host" Scripts/package-variants.sh "$tag" "$dist" "$notes_tmp" >> "$run_log" 2>&1; then
+if ! Scripts/package-variants.sh "$tag" "$dist" "$notes_tmp" >> "$run_log" 2>&1; then
     rm -f "$notes_tmp"
     report_failure "package-variants" "Scripts/package-variants.sh $tag failed (see $run_log)"
     exit 1
 fi
 
-# Upload assets via VM and publish GitHub release.
-remote_dist="/tmp/sunset-release-$tag"
-remote_notes="/tmp/sunset-release-$tag-notes.md"
-# shellcheck disable=SC2029 # client-side expansion of verified local variables is intentional
-tar -cf - -C "$dist" . | ssh "$sign_host" "rm -rf '$remote_dist' && mkdir -p '$remote_dist' && tar -xf - -C '$remote_dist'"
-scp -q "$notes_tmp" "$sign_host:$remote_notes"
-rm -f "$notes_tmp"
-
-prerelease_flag=""
-case "$tag" in *-*) prerelease_flag="--prerelease" ;; esac
-# shellcheck disable=SC2029 # client-side expansion of verified local variables is intentional
-# Release.yml may have published the native variant first: then this run's assets (both variants, one index) replace its.
-if ! ssh "$sign_host" "cd ~/$vm_subpath && if gh release view '$tag' --repo g-cqd/sunset > /dev/null 2>&1; then gh release upload '$tag' '$remote_dist'/* --clobber --repo g-cqd/sunset && gh release edit '$tag' --repo g-cqd/sunset --title 'Sunset ${tag#v} (build $build)' --notes-file '$remote_notes' $prerelease_flag; else gh release create '$tag' '$remote_dist'/* --repo g-cqd/sunset --title 'Sunset ${tag#v} (build $build)' --notes-file '$remote_notes' --verify-tag $prerelease_flag; fi && rm -rf '$remote_dist' '$remote_notes'" >> "$run_log" 2>&1; then
+# Publish the GitHub release. Release.yml may have published the native variant first: then this run's assets (both
+# variants, one index) replace its.
+prerelease_flag=()
+case "$tag" in *-*) prerelease_flag=(--prerelease) ;; esac
+title="Sunset ${tag#v} (build $build)"
+if gh release view "$tag" --repo g-cqd/Sunset > /dev/null 2>&1; then
+    publish() {
+        gh release upload "$tag" "$dist"/* --clobber --repo g-cqd/Sunset &&
+            gh release edit "$tag" --repo g-cqd/Sunset --title "$title" --notes-file "$notes_tmp" "${prerelease_flag[@]}"
+    }
+else
+    publish() {
+        gh release create "$tag" "$dist"/* --repo g-cqd/Sunset --title "$title" --notes-file "$notes_tmp" --verify-tag "${prerelease_flag[@]}"
+    }
+fi
+if ! publish >> "$run_log" 2>&1; then
+    rm -f "$notes_tmp"
     report_failure "publish-release" "gh release create $tag failed (see $run_log)"
     exit 1
 fi
+rm -f "$notes_tmp"
 
 rm -rf "$dist" "$dist.build" "$repo/.build/app-package" "$repo/.build/app-webkit-release"
 log "published $tag (build $build) with WebKit $short_new ($new_patches patches); summary: $update_summary"
