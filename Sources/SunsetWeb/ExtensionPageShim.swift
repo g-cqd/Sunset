@@ -176,7 +176,8 @@ enum ExtensionPageShim {
                   });
                 }
                 """
-        )
+        ),
+        requestFilters
     ]
 
     /// The parts in one script, each under its defect, run for each namespace root.
