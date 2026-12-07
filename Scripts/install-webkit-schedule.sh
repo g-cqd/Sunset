@@ -16,11 +16,15 @@ uid="$(id -u)"
 daily_label="studio.aemi.sunset.webkit-daily"
 weekly_label="studio.aemi.sunset.webkit-weekly"
 daily_plist="$agents/$daily_label.plist"
+# The jobs' PATH: the system's and Homebrew's, after the user's own ~/.local/bin when there is one (where a git or gh
+# wrapper that picks the maintainer's identity lives).
+path="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+if [ -d "$HOME/.local/bin" ]; then path="$HOME/.local/bin:$path"; fi
 weekly_plist="$agents/$weekly_label.plist"
 
 write_plist() {
-    local label="$1" mode="$2" schedule_xml="$3" path="$4"
-    cat > "$path" <<EOF
+    local label="$1" mode="$2" schedule_xml="$3" plist="$4"
+    cat > "$plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -38,7 +42,7 @@ write_plist() {
     <key>EnvironmentVariables</key>
     <dict>
         <key>PATH</key>
-        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <string>$path</string>
     </dict>
     <key>StartCalendarInterval</key>
     $schedule_xml
