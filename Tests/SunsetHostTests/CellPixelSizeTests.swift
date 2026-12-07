@@ -23,8 +23,9 @@ struct CellPixelSizeTests {
         // ESC [ 6 ; 2 0 ; 1 0 t
         let answer = "1b5b363b32303b313074"
         let told = await RealWait.until(within: .seconds(10)) {
-            let screen = await session.takeSnapshot()
-            return (0 ..< screen.rows).contains { screen.text(row: $0).filter { !$0.isWhitespace }.contains(answer) }
+            await session.reading { screen in
+                (0 ..< screen.rows).contains { screen.text(row: $0).filter { !$0.isWhitespace }.contains(answer) }
+            }
         }
         #expect(told)
     }

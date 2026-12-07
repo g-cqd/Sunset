@@ -17,10 +17,10 @@ struct SessionSecretsTests {
 
     @Test func `a paste's risks follow the program's bracketed-paste mode`() async throws {
         let plain = try await started("printf 'ready'; sleep 5")
-        #expect(await RealWait.until(within: .seconds(10)) { await plain.takeSnapshot().text(row: 0) == "ready" })
+        #expect(await RealWait.until(within: .seconds(10)) { await plain.reading { $0.text(row: 0) } == "ready" })
         #expect(await plain.pasteRisks("a\nb") == [.runs(lines: 1)])
         let bracketed = try await started("printf '\\033[?2004hready'; sleep 5")
-        #expect(await RealWait.until(within: .seconds(10)) { await bracketed.takeSnapshot().text(row: 0) == "ready" })
+        #expect(await RealWait.until(within: .seconds(10)) { await bracketed.reading { $0.text(row: 0) } == "ready" })
         #expect(await bracketed.pasteRisks("a\nb").isEmpty)
         #expect(await bracketed.pasteRisks("a\u{1B}b") == [.controlCharacters])
     }
@@ -29,7 +29,7 @@ struct SessionSecretsTests {
         let session = try await started(
             "printf 'start'; sleep 1; stty -echo; printf 'Password:'; sleep 1.5; stty echo; printf ' done'; sleep 5"
         )
-        #expect(await RealWait.until(within: .seconds(10)) { await session.takeSnapshot().text(row: 0) == "start" })
+        #expect(await RealWait.until(within: .seconds(10)) { await session.reading { $0.text(row: 0) } == "start" })
         #expect(!session.asksSecret())
         #expect(await RealWait.until(within: .seconds(10)) { session.asksSecret() })
         #expect(await RealWait.until(within: .seconds(10)) { !session.asksSecret() })
@@ -37,7 +37,7 @@ struct SessionSecretsTests {
 
     @Test func `echo off in raw mode (an editor, a shell's line editor) is not a password prompt`() async throws {
         let session = try await started("stty -echo -icanon; printf 'raw'; sleep 5")
-        #expect(await RealWait.until(within: .seconds(10)) { await session.takeSnapshot().text(row: 0) == "raw" })
+        #expect(await RealWait.until(within: .seconds(10)) { await session.reading { $0.text(row: 0) } == "raw" })
         #expect(!session.asksSecret())
     }
 }

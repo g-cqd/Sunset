@@ -11,10 +11,10 @@ private func waitFor(_ session: TerminalSession, seconds: Int = 10, _ condition:
     async -> Bool
 {
     await withDeadline(within: .seconds(seconds)) {
-        if condition(await session.takeSnapshot()) { return true }
+        if await session.reading(condition) { return true }
         for await update in session.updates {
-            if case .closed = update { return condition(await session.takeSnapshot()) }
-            if condition(await session.takeSnapshot()) { return true }
+            if case .closed = update { return await session.reading(condition) }
+            if await session.reading(condition) { return true }
         }
         return false
     } ?? false
@@ -30,7 +30,7 @@ private func started(_ script: String, columns: Int = 80, rows: Int = 24) async 
     @Test func `output reaches the screen`() async throws {
         let session = try await started("printf 'hello\\r\\nworld'")
         #expect(await waitFor(session) { $0.text(row: 1) == "world" })
-        #expect(await session.takeSnapshot().text(row: 0) == "hello")
+        #expect(await session.reading { $0.text(row: 0) } == "hello")
     }
 
     @Test func `the status gives the title, directory and progress without a snapshot`() async throws {
@@ -115,7 +115,7 @@ private func started(_ script: String, columns: Int = 80, rows: Int = 24) async 
         await session.resize(columns: 100, rows: 30)
         await session.send(Array("\n".utf8))
         #expect(await waitFor(session) { $0.text(row: 2) == "30 100" })
-        #expect(await session.takeSnapshot().columns == 100)
+        #expect(await session.reading { $0.columns } == 100)
     }
 
     @Test func `the end of the program is an update with its exit status`() async throws {
@@ -136,12 +136,10 @@ private func started(_ script: String, columns: Int = 80, rows: Int = 24) async 
         let session = try await started("printf 'one\\r\\ntwo'; read x; printf '\\033[1;1Hchanged'; read y")
         #expect(await waitFor(session) { $0.text(row: 1) == "two" })
         // The wait took snapshots; what changed since the last one is what the next one shows.
-        let quiet = await session.takeSnapshot()
-        #expect((0 ..< quiet.rows).allSatisfy { !quiet.isDirty(row: $0) })
+        #expect(await session.reading { screen in (0 ..< screen.rows).allSatisfy { !screen.isDirty(row: $0) } })
         await session.send(Array("\n".utf8))
         #expect(await waitFor(session) { $0.text(row: 0) == "changed" })
-        let after = await session.takeSnapshot()
-        #expect((0 ..< after.rows).allSatisfy { !after.isDirty(row: $0) })
+        #expect(await session.reading { screen in (0 ..< screen.rows).allSatisfy { !screen.isDirty(row: $0) } })
     }
 
     @Test func `a flood of output is all processed and the updates coalesce`() async throws {
@@ -150,9 +148,11 @@ private func started(_ script: String, columns: Int = 80, rows: Int = 24) async 
         for await update in session.updates {
             if case .changed = update { changes += 1 }
         }
-        let screen = await session.takeSnapshot()
-        #expect((0 ..< screen.rows).contains { screen.text(row: $0) == "60000" })
-        #expect(screen.scrollbackCount == 10_000, "the history keeps its limit")
+        let (shown, kept) = await session.reading { screen in
+            ((0 ..< screen.rows).contains { screen.text(row: $0) == "60000" }, screen.scrollbackCount)
+        }
+        #expect(shown)
+        #expect(kept == 10_000, "the history keeps its limit")
         #expect(changes >= 1)
     }
 
@@ -177,10 +177,12 @@ private func started(_ script: String, columns: Int = 80, rows: Int = 24) async 
     @Test func `the host's default colours reach the screen, and the consumer is told`() async throws {
         let session = try await started("sleep 5")
         await session.setDefaultColors(foreground: RGB(9, 8, 7), background: RGB(1, 2, 3), cursor: nil)
-        let screen = await session.takeSnapshot()
-        #expect(screen.palette.foreground == RGB(9, 8, 7))
-        #expect(screen.palette.background == RGB(1, 2, 3))
-        #expect(screen.hasDirtyRows, "the renderer is to draw the new colours")
+        let (foreground, background, dirty) = await session.reading { screen in
+            (screen.palette.foreground, screen.palette.background, screen.hasDirtyRows)
+        }
+        #expect(foreground == RGB(9, 8, 7))
+        #expect(background == RGB(1, 2, 3))
+        #expect(dirty, "the renderer is to draw the new colours")
         await session.stop()
     }
 }
