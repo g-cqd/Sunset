@@ -184,7 +184,7 @@ let package = Package(
             "SunsetStorage",
             [
                 "SunsetRuntime", .product(name: "AemiIO", package: "Aemi"),
-                .product(name: "AemiJSON", package: "AemiJSON")
+                .product(name: "AemiKernels", package: "Aemi"), .product(name: "AemiJSON", package: "AemiJSON")
             ]
         ),
         tests("SunsetStorageTests", ["SunsetTestSupport", "SunsetStorage"]),

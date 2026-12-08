@@ -36,7 +36,7 @@ struct KeePassHeader {
 
     /// Reads the header of `file`; its version 4 and every field a KDBX 4 database must have.
     init(_ file: [UInt8]) throws(KeePassFile.Failure) {
-        var reader = ByteReader(file)
+        var reader = KeePassReader(file)
         guard try reader.take(8) == Self.signature else { throw .notKeePass }
         _ = try reader.uint16()
         let major = try reader.uint16()
@@ -113,7 +113,7 @@ struct KeePassHeader {
 
     /// A variant dictionary: version 1.x, then items of a type byte, a named key and a value, until a 0 type.
     static func variants(_ value: [UInt8]) throws(KeePassFile.Failure) -> [String: [UInt8]] {
-        var reader = ByteReader(value)
+        var reader = KeePassReader(value)
         guard try reader.uint16() >> 8 == 1 else { throw .damaged }
         var items: [String: [UInt8]] = [:]
         while true {

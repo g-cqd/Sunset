@@ -1,14 +1,14 @@
-import Foundation
+package import Foundation
 
 /// The files of a zip archive, read in memory (PKWARE APPNOTE: its central directory, each file stored or DEFLATE'd):
-/// a 1Password export (`.1pux`). Zip64, encryption and other methods are refused; every size and offset is checked
+/// a 1Password export (`.1pux`), a browser extension's package. Zip64, encryption and other methods are refused; every size and offset is checked
 /// against the archive, and the files inflated together are bounded.
-enum ZipReader {
+package enum ZipReader {
     /// The most bytes an archive's files may inflate to, together.
-    static let largest = 1 << 30
+    package static let largest = 1 << 30
 
     /// The archive's files by name; nil when it is not a zip this reads.
-    static func files(_ data: Data) -> [String: Data]? {
+    package static func files(_ data: Data) -> [String: Data]? {
         let bytes = [UInt8](data)
         guard let end = endOfDirectory(bytes) else { return nil }
         var reader = ByteReader(bytes)
@@ -66,23 +66,28 @@ enum ZipReader {
 
     /// A file's bytes from its local header: stored, or inflated to exactly its size.
     private static func contents(_ bytes: [UInt8], at local: Int, packed: Int, size: Int, method: UInt16)
-        throws(KeePassFile.Failure) -> [UInt8]
+        throws(Inflate.Damaged) -> [UInt8]
     {
-        guard local <= bytes.count else { throw .damaged }
+        guard local <= bytes.count else { throw Inflate.Damaged() }
         var reader = ByteReader(Array(bytes[local...]))
-        guard try reader.uint32() == 0x0403_4B50 else { throw .damaged }
-        _ = try reader.take(22)
-        let name = Int(try reader.uint16())
-        let extra = Int(try reader.uint16())
-        _ = try reader.take(name + extra)
-        let data = try reader.take(packed)
+        let data: [UInt8]
+        do {
+            guard try reader.uint32() == 0x0403_4B50 else { throw Inflate.Damaged() }
+            _ = try reader.take(22)
+            let name = Int(try reader.uint16())
+            let extra = Int(try reader.uint16())
+            _ = try reader.take(name + extra)
+            data = try reader.take(packed)
+        } catch {
+            throw Inflate.Damaged()
+        }
         switch method {
             case 0: return data
             case 8:
                 let inflated = try Inflate.raw(data, largest: size)
-                guard inflated.count == size else { throw .damaged }
+                guard inflated.count == size else { throw Inflate.Damaged() }
                 return inflated
-            default: throw .damaged
+            default: throw Inflate.Damaged()
         }
     }
 }

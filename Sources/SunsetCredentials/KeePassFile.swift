@@ -41,7 +41,7 @@ enum KeePassFile {
     static func open(_ data: Data, password: String, keyFile: Data? = nil) throws(Failure) -> Contents {
         let file = [UInt8](data)
         let header = try KeePassHeader(file)
-        var reader = ByteReader(Array(file[header.end...]))
+        var reader = KeePassReader(Array(file[header.end...]))
         let hash = try reader.take(32)
         let headerMAC = try reader.take(32)
         guard Array(SHA256.hash(data: header.bytes)) == hash else { throw .damaged }
@@ -180,7 +180,7 @@ enum KeePassFile {
 
     /// The inner header (its protected values' stream, its attachments), then the XML.
     private static func inner(_ plain: [UInt8]) throws(Failure) -> Contents {
-        var reader = ByteReader(plain)
+        var reader = KeePassReader(plain)
         var streamID: UInt32 = 0
         var streamKey: [UInt8] = []
         var attachments: [Data] = []
@@ -197,7 +197,7 @@ enum KeePassFile {
                     else { throw .unsupportedCipher }
                     return Contents(xml: Data(rest), attachments: attachments, protected: stream)
                 case 1:
-                    var value = ByteReader(value)
+                    var value = KeePassReader(value)
                     streamID = try value.uint32()
                 case 2: streamKey = value
                 case 3: attachments.append(Data(value.dropFirst()))

@@ -1,4 +1,5 @@
 import Foundation
+import SunsetStorage
 
 /// A gzip member's data, inflated (RFC 1952: its header, a DEFLATE stream, its trailer): a KeePass database's payload.
 /// The inflated size is bounded: a small file inflating past it is refused, not followed.
@@ -20,6 +21,6 @@ enum Gunzip {
         }
         if flags & 2 != 0 { start += 2 }
         guard start < data.count - 8 else { throw .damaged }
-        return try Inflate.raw(Array(data[start ..< data.count - 8]), largest: largest)
+        do { return try Inflate.raw(Array(data[start ..< data.count - 8]), largest: largest) } catch { throw .damaged }
     }
 }
