@@ -64,6 +64,9 @@ package final class TabsModel {
     /// The pane of the page each tab a link opened was opened from (`insertTab`): backing out of the new tab before it went
     /// anywhere goes back there (`backOut`).
     @ObservationIgnored package var openers: [PaneID: PaneID] = [:]
+    /// The page each kept pane shows a peek of (`TabsModel+Peek`), and how far a swipe has taken it (0 to 1).
+    package var peeks: [PaneID: any PaneContent] = [:]
+    package var peekSwipes: [PaneID: Double] = [:]
     /// The swipe between Spaces under way on this window's sidebar, and the list's slide from one Space to another.
     @ObservationIgnored package var spaceSwipe = SpaceSwipe()
     package var slide = SpaceSlide()

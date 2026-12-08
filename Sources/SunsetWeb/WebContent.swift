@@ -139,8 +139,8 @@ package final class WebContent: PaneContent, PaneViewMaking {
     @ObservationIgnored package var spaceChoices: () -> [(id: UUID, name: String)] = { [] }
     /// Opens `url` in the Space `id`, as the site's rule says.
     @ObservationIgnored package var openInSpace: (URL, UUID) -> Void = { _, _ in }
-    /// A swipe back with nothing to go back to: whether it closes the tab for its opener's (`only`), else doing it.
-    @ObservationIgnored package var backOut: (_ only: Bool) -> Bool = { _ in false }
+    /// What the page asks of the window's tabs (backing out, a peek), answered by them; false where nothing does.
+    @ObservationIgnored package var tabRequest: (TabRequest) -> Bool = { _ in false }
     /// The history visits are written to; nil keeps none (tests, and private pages).
     @ObservationIgnored package var history: HistoryStore?
     /// The profile its visits are noted in (its id); the app sets it.
@@ -155,7 +155,6 @@ package final class WebContent: PaneContent, PaneViewMaking {
     @ObservationIgnored var savedHistory: Data?
     @ObservationIgnored var observations: [NSKeyValueObservation] = []
     @ObservationIgnored var coordinator: WebCoordinator?
-    /// Hosts whose untrusted certificate the person chose to accept, for this page (Visit Anyway).
     /// The certificates Visit Anyway trusted on this page, each the one shown (`CertificateExceptions`).
     @ObservationIgnored var acceptedCertificates = CertificateExceptions()
     /// Hosts the person chose to load over http on this page, HTTPS having failed ("ask", `web.httpsUpgrade`).

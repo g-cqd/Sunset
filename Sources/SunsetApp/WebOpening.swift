@@ -1,7 +1,9 @@
 import Foundation
 import SunsetPane
 import SunsetShell
+import SunsetSiteData
 import SunsetWeb
+import SunsetWebModel
 
 /// Where the pages a page opens go: a tab right after it, not shown; a split beside it; a window of its own.
 @MainActor enum WebOpening {
@@ -32,9 +34,17 @@ import SunsetWeb
             tabs.newTab(PaneDescriptor(kind: WebContent.kind, state: ["url": url.absoluteString]))
         }
         // A tab a link opened, swiped back before it went anywhere: closed, its opener's page shown again.
-        page.backOut = { [weak tabs, weak page] only in
+        page.tabRequest = { [weak tabs, weak page] request in
             guard let tabs, let page else { return false }
-            return only ? tabs.canBackOut(of: page) : tabs.backOut(of: page)
+            switch request {
+                case .canBackOut: return tabs.canBackOut(of: page)
+                case .backOut: return tabs.backOut(of: page)
+                case .backOutProgress(let progress):
+                    guard let pane = tabs.paneUnder(peek: page) else { return false }
+                    tabs.peekSwipes[pane] = progress
+                    return true
+                case .peek(let url): return peek(url, from: page, in: tabs)
+            }
         }
         page.onOpen = { [weak tabs, weak page] opened, placement in
             guard let tabs, let page else { return }
@@ -54,4 +64,17 @@ import SunsetWeb
             }
         }
     }
+
+    /// A link of a pinned or favourite page to another site opens over the page (`docs/design/0010-peek-overlay.md`).
+    private static func peek(_ url: URL, from page: WebContent, in tabs: TabsModel) -> Bool {
+        guard tabs.isKept(page),
+            PeekRules.peeks(from: page.url, to: url, registrable: { suffixes?.registrableDomain(of: $0) })
+        else { return false }
+        let peek = WebContent(url: url, settings: page.settings)
+        wire(peek, in: tabs)
+        return tabs.openPeek(peek, over: page)
+    }
+
+    /// The public suffix list, read once.
+    private static let suffixes = try? PublicSuffixList.bundled()
 }

@@ -61,6 +61,11 @@ extension TabsModel {
     /// done, for any other tab, or when its opener has gone.
     @discardableResult
     package func backOut(of content: any PaneContent) -> Bool {
+        // A peek backs out to the page it is over.
+        if let pane = paneUnder(peek: content) {
+            closePeek(over: pane)
+            return true
+        }
         guard let target = backOutTarget(of: content) else { return false }
         openers[target.pane] = nil
         close(item: target.item.id)
@@ -72,7 +77,7 @@ extension TabsModel {
 
     /// Whether going back from `content` with nothing to go back to would close its tab for its opener's (`backOut`).
     package func canBackOut(of content: any PaneContent) -> Bool {
-        backOutTarget(of: content) != nil
+        paneUnder(peek: content) != nil || backOutTarget(of: content) != nil
     }
 
     /// What backing out of a tab acts on: its pane, the pane it was opened from, and the tab of each.

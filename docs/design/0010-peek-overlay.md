@@ -7,8 +7,9 @@ window: a look at it that goes as easily as it came, or becomes a tab of Today w
 
 - From a pinned or favourite page only (the kept pages: `SidebarPart.pinned`, `.favorites`); a page of Today keeps opening
   links as it does now.
-- On a click that would go to another site than the kept page's own (its registrable domain: `example.com` for
-  `mail.example.com`), whether the link opens in the page or asks for a new tab.
+- On a click on a link the page would open in itself, to another site than the kept page's own: by registrable domain
+  (`example.com` for `mail.example.com`), so a subdomain of the page's own site does not peek.
+- Not on a link that asks for a new tab (`target="_blank"`): it keeps opening a tab.
 - Not on a click with a modifier: ⌘-click still opens a tab after, ⌥-click still downloads.
 - Not when the page itself goes there without a click (a redirect, a script): the kept page goes as it does now.
 - A link inside the peek opens in the peek, whatever its site: it is the peek's page that is browsed.
@@ -17,7 +18,8 @@ window: a look at it that goes as easily as it came, or becomes a tab of Today w
 
 ## How it looks
 
-- A card over the kept page's pane, the pane's whole width and height less a margin on each side (letterboxed): the kept
+- A card over the kept page's pane, the pane's whole width and height less a margin on each side (letterboxed: 6% of the
+  pane's shorter side, at least 24 points and at most 64; the top margin holds the card's buttons): the kept
   page shows in the margin, blurred and dimmed with the address bar's backdrop material, so the card reads as above it.
 - The card has the window's corner radius, concentric with the pane, and a shadow as a popover's.
 - Above the card, in the margin: Close (×) on the leading side, Expand on the trailing side, the peek's address between them
@@ -27,8 +29,8 @@ window: a look at it that goes as easily as it came, or becomes a tab of Today w
 ## What it does
 
 - Close, Escape, ⌘W, or a click in the margin closes the peek; the kept page is as it was, its scroll kept.
-- Expand makes the peek a tab of Today, right after the selected one, shown, with its history (back goes where the peek
-  went); the kept page stays as it was.
+- Expand makes the peek a tab of Today, right after the selected tab of Today, shown, with its history (back goes where
+  the peek went); the kept page stays as it was.
 - ⌘L edits the peek's address; ⌘R reloads it; Find (⌘F) finds in it. What the address bar shows while a peek is open is
   the peek's.
 - A swipe back with two fingers moves the card with the fingers, less and less the further it goes
@@ -45,10 +47,9 @@ window: a look at it that goes as easily as it came, or becomes a tab of Today w
   extended with the card's offset while it is tracked.
 - Expand moves the `WebContent` into a tab (`TabsModel.insertTab`), as a pop-up is moved into a Space's tabs.
 
-## For the owner to decide
+## Decided (the owner, 2026-12-07)
 
-1. Whether a link to a subdomain of the kept page's own site (`docs.example.com` from `example.com`) peeks: by registrable
-   domain it does not.
-2. Whether a link the page opens in a new tab (`target="_blank"`) peeks too, or keeps opening a tab.
-3. The margin: a fixed size (as the window's padding), or a share of the pane's size.
-4. Whether Expand puts the tab after the selected one, or at the top of Today.
+1. A subdomain of the page's own site does not peek (registrable domain).
+2. A link that asks for a new tab keeps opening one.
+3. The margin is a share of the pane, bounded (above).
+4. Expand puts the tab after the selected tab of Today.

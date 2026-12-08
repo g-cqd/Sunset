@@ -25,7 +25,9 @@ extension SunsetWebView {
             options: [.lockDirection, .clampGestureAmount],
             dampenAmountThresholdMin: 0,
             max: 1
-        ) { [weak self] _, phase, isComplete, _ in
+        ) { [weak self] amount, phase, isComplete, _ in
+            // A peek follows the fingers (`PeekRules.followed`); a tab does nothing until the swipe is let go.
+            if !done { self?.onBackOutProgress(phase == .cancelled ? 0 : Double(amount)) }
             guard !done, isComplete else { return }
             done = true
             if phase == .ended { self?.onBackOut() }

@@ -64,6 +64,13 @@ import WebKit
         {
             return .download
         }
+        // A plain click from a pinned or favourite page to another site peeks over the page (the window's tabs decide).
+        if action.navigationType == .linkActivated, action.targetFrame?.isMainFrame == true,
+            action.modifierFlags.isDisjoint(with: [.command, .option, .shift, .control]),
+            let url = action.request.url, let content, content.tabRequest(.peek(url))
+        {
+            return .cancel
+        }
         guard action.navigationType == .linkActivated, action.modifierFlags.contains(.command),
             let url = action.request.url,
             let content

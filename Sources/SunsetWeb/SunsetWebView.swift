@@ -25,6 +25,7 @@ final class SunsetWebView: WKWebView {
     /// A swipe back with nothing to go back to: whether it closes the tab for its opener's, and doing it.
     var canBackOut: () -> Bool = { false }
     var onBackOut: () -> Void = {}
+    var onBackOutProgress: (Double) -> Void = { _ in }
     var onNavigateForward: () -> Void = {}
     var onCopyPageAddress: () -> Void = {}
     var onPrintPage: () -> Void = {}

@@ -132,6 +132,9 @@ final class AppActions {
         // A pop-up or peek is one page: ⌘W closes its window, not the window of tabs behind it (the owner, 2026-12-07).
         if let window = Self.keyPopupWindow() {
             window.performClose(nil)
+        } else if let tabs = keyTabs, let pane = tabs.shownPane, tabs.peek(over: pane) != nil {
+            // ⌘W closes a peek before the tab under it.
+            tabs.closePeek(over: pane)
         } else if let tabs = keyTabs {
             tabs.closeSelected()
         } else {

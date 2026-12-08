@@ -179,8 +179,9 @@ extension WebContent {
             )
         }
         view.onNavigateBack = { [weak self] in self?.webView?.goBack() }
-        view.canBackOut = { [weak self] in self?.backOut(true) ?? false }
-        view.onBackOut = { [weak self] in _ = self?.backOut(false) }
+        view.canBackOut = { [weak self] in self?.tabRequest(.canBackOut) ?? false }
+        view.onBackOut = { [weak self] in _ = self?.tabRequest(.backOut) }
+        view.onBackOutProgress = { [weak self] progress in _ = self?.tabRequest(.backOutProgress(progress)) }
         view.onNavigateForward = { [weak self] in self?.webView?.goForward() }
         view.onCopyPageAddress = { [weak self] in if let self { Feedback.give(copyAddress()) } }
         view.onPrintPage = { [weak self] in self?.printPage() }

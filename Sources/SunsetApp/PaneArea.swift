@@ -3,6 +3,7 @@ import SunsetHost
 import SunsetMetrics
 import SunsetPane
 import SunsetShell
+import SunsetShellModel
 import SunsetTerminal
 import SwiftUI
 import UniformTypeIdentifiers
@@ -67,6 +68,7 @@ struct PaneArea: View {
                             let drop = item.isSplit && frame.minY <= bounds.minY + 0.5 ? barInset : 0
                             paneView(content, pane: pane, item: item, frame: frame, bounds: bounds)
                                 .frame(width: frame.width, height: frame.height)
+                                .overlay { peekOverlay(over: pane, item: item, size: frame.size, radius: radius) }
                                 .frame(width: frame.width, height: max(frame.height - drop, 0), alignment: .top)
                                 .modifier(
                                     TerminalCard(

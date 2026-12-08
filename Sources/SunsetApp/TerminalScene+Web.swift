@@ -11,8 +11,9 @@ import SwiftUI
 /// Where the address of the focused page is typed: the field at the top of the docked sidebar, the window bar (also while the sidebar is
 /// not docked), or a row in each page. Nothing while a terminal has the keyboard.
 extension TerminalScene {
+    /// The page the address bar shows and edits: a peek's while one is open over the shown pane.
     var focusedPage: WebContent? {
-        tabs.selectedContent as? WebContent
+        tabs.actingContent as? WebContent
     }
 
     /// The placement the settings ask for (`Configuration.addressPlace`).

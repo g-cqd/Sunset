@@ -23,7 +23,8 @@ import SunsetWeb
         static func acting(key: NSWindow?, popups: PopupWindowStore = .shared) -> Self {
             if let popup = popups.popup(in: key) { return Self(page: popup.page, terminal: nil) }
             let tabs = TabRegistry.shared.tabs(for: TabRegistry.shared.actingWindow)
-            return Self(page: tabs?.selectedContent as? WebContent, terminal: tabs?.selectedTerminal)
+            // A peek over the shown pane, while open: ⌘L edits its address, ⌘R reloads it (docs/design/0010).
+            return Self(page: tabs?.actingContent as? WebContent, terminal: tabs?.selectedTerminal)
         }
     }
 
