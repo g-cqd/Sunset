@@ -13,8 +13,8 @@ extension SunsetWebView {
         return !pageNavState().canGoBack && canBackOut()
     }
 
-    /// Sideways, and towards back (left to right on the trackpad).
-    static func isBackSwipe(deltaX: CGFloat, deltaY: CGFloat) -> Bool {
+    /// Sideways, and towards back (left to right on the trackpad). Of the two numbers only: off the main actor too.
+    nonisolated static func isBackSwipe(deltaX: CGFloat, deltaY: CGFloat) -> Bool {
         deltaX > 0 && abs(deltaX) > abs(deltaY) * 2
     }
 
