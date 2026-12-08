@@ -12,7 +12,7 @@ import WebKit
 /// A probe, run by hand: a real extension's popup, opened on a page's tab as the app opens it, draws text.
 /// `SUNSET_PROBE_EXTENSION` names a package (a `.xpi`, `.crx`, `.zip` or a folder); without it the test does nothing.
 extension ExtensionHostTests {
-    @Test(.timeLimit(.minutes(2)))
+    @Test(.timeLimit(.minutes(3)))
     func `probe: a real extension's popup draws its page`() async throws {
         guard let path = ProcessInfo.processInfo.environment["SUNSET_PROBE_EXTENSION"] else { return }
         let root = URL(filePath: NSTemporaryDirectory()).appending(path: "extprobe-\(UUID().uuidString)")
@@ -51,7 +51,8 @@ extension ExtensionHostTests {
         try await waitUntil(timeout: .seconds(20), label: "the popup asked for") { popup != nil }
         let view = try #require(popup)
         var text = ""
-        for _ in 0 ..< 100 where text.isEmpty {
+        // A first install loads its data before it answers: up to a minute.
+        for _ in 0 ..< 600 where text.isEmpty {
             await RealWait.pass(.milliseconds(100))
             text =
                 (try? await view.evaluateJavaScript("(document.body && document.body.innerText || '').trim()"))

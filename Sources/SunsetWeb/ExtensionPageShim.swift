@@ -177,7 +177,9 @@ enum ExtensionPageShim {
                 }
                 """
         ),
-        requestFilters
+        requestFilters,
+        badgeTextColor,
+        invalidRules
     ]
 
     /// The parts in one script, each under its defect, run for each namespace root.
@@ -190,6 +192,10 @@ enum ExtensionPageShim {
               Object.defineProperty(globalThis, "__sunsetKeptNamespaces", { value: kept });
               const put = (space, key, value) => {
                 if (space && !(key in space)) Object.defineProperty(space, key, { value, configurable: true, writable: true });
+              };
+              // In place of what is there: a method a part wraps.
+              const replace = (space, key, value) => {
+                try { Object.defineProperty(space, key, { value, configurable: true, writable: true }); } catch {}
               };
               const event = () => ({ addListener() {}, removeListener() {}, hasListener() { return false; } });
               for (const root of roots) {

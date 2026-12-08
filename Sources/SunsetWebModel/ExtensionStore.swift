@@ -46,8 +46,22 @@ package struct ExtensionStore {
             try FileManager.default.copyItem(at: source, to: folder.appending(path: file))
         } else {
             let zip = try ExtensionPackage.zip(from: Data(contentsOf: source))
-            file = id.uuidString + ".zip"
-            try zip.write(to: folder.appending(path: file), options: .atomic)
+            if let files = try ExtensionPackage.asBackgroundPage(zip) {
+                // Unpacked, its background run as a page (`ExtensionPackage.asBackgroundPage`).
+                file = id.uuidString
+                let root = folder.appending(path: file)
+                for (name, data) in files {
+                    let target = root.appending(path: name)
+                    try FileManager.default.createDirectory(
+                        at: target.deletingLastPathComponent(),
+                        withIntermediateDirectories: true
+                    )
+                    try data.write(to: target, options: .atomic)
+                }
+            } else {
+                file = id.uuidString + ".zip"
+                try zip.write(to: folder.appending(path: file), options: .atomic)
+            }
         }
         let entry = Installed(id: id, name: name, enabled: true, inPrivate: false, granted: granted, file: file)
         installed.append(entry)
