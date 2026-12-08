@@ -1,0 +1,61 @@
+name: Probe · Web tests on macOS 26
+on:
+  push:
+    branches: ["probe/dnr-macos26"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: g-cqd/swift-ci/setup-swift@7aa5bb62b57701ff1f02d3c180ed26212d4ef4b1 # v0.1.9
+        with:
+          swift-version: "6.4.2"
+      - name: Build the tests
+        run: swift build --build-tests 2>&1 | tail -5
+      - name: The whole web test target as CI runs it, line by line through a terminal, then the crash reports
+        env:
+          SWIFT_BACKTRACE: "enable=yes,interactive=no,threads=all,limit=80,demangle=yes"
+        run: |
+          set +e
+          sw_vers
+          before=$(date +%s)
+          script -q /dev/null swift test --skip-build --filter SunsetWebTests 2>&1 | while IFS= read -r line; do printf '%s %s\n' "$(date +%H:%M:%S)" "$line"; done > full.log
+          echo "RESULT [full, parallel, timestamped, pools kept] exit=${PIPESTATUS[0]}"
+          sleep 60
+          grep -h 'Date/Time' /Library/Logs/DiagnosticReports/*.gpuRestart 2>/dev/null | sort | uniq -c
+          python3 - <<'EOF'
+          import re
+          started, ended = {}, set()
+          for line in open('full.log', errors='replace'):
+              m = re.match(r'(\d\d:\d\d:\d\d) .*Test "(.+)" (started|passed|failed)', line)
+              if not m: continue
+              t, name, what = m.groups()
+              if what == 'started': started.setdefault(name, t)
+              else: ended.add(name)
+          print('IN FLIGHT AT THE END:')
+          for name, t in sorted(started.items(), key=lambda x: x[1]):
+              if name not in ended: print(' ', t, name[:150])
+          EOF
+          grep -nE "unexpected signal|Test run with|Crash|crashed|Fatal error|Thread [0-9]+ crashed|💣" full.log | head -20
+          n=$(grep -nE "💣|Program crashed|Thread [0-9]+ crashed" full.log | head -1 | cut -d: -f1)
+          [ -n "$n" ] && sed -n "$((n-5)),$((n+150))p" full.log
+          for d in ~/Library/Logs/DiagnosticReports /Library/Logs/DiagnosticReports; do
+            for f in "$d"/*; do
+              [ -f "$f" ] || continue
+              [ "$(stat -f %m "$f")" -ge "$before" ] || continue
+              echo "::group::crash report $f"
+              head -c 80000 "$f"
+              echo "::endgroup::"
+            done
+          done
+          exit 0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: probe-logs
+          path: full.log
