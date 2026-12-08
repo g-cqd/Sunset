@@ -72,6 +72,7 @@ struct BlobDownloadTests {
         let configuration = WKWebViewConfiguration()
         LocalPageLinks.install(in: configuration.userContentController) { [weak loader] in loader?.onLink($0) }
         let view = WKWebView(frame: CGRect(x: 0, y: 0, width: 400, height: 300), configuration: configuration)
+        TestProcessPools.keep(view)
         view.navigationDelegate = loader
         loader.view = view
         let before = Set(DownloadCenter.shared.items.map(ObjectIdentifier.init))

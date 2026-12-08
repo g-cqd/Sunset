@@ -38,7 +38,7 @@ extension WebContent {
             configuration.mediaTypesRequiringUserActionForPlayback =
                 permissions.answer(.autoplay, for: host) == .allow ? [] : .audio
         }
-        let view = SunsetWebView(frame: .zero, configuration: configuration)
+        let view = TestProcessPools.keep(SunsetWebView(frame: .zero, configuration: configuration))
         openAsExtensionTab(in: configuration.webExtensionController)
         // Ads and trackers blocked, unless paused for the site.
         ContentBlocker.shared.attach(view, host: url?.host(), blocks: settings.blocking, profile: settings.profile)

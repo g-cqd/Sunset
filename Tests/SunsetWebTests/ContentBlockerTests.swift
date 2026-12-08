@@ -23,6 +23,7 @@ struct ContentBlockerTests {
     /// Whether the element `ad` of a page loaded in a new view, on `blocker` for `host`, is hidden.
     private func hidden(on blocker: ContentBlocker, host: String) async throws -> Bool {
         let view = WKWebView(frame: CGRect(x: 0, y: 0, width: 200, height: 100))
+        TestProcessPools.keep(view)
         let window = NSWindow(contentRect: view.frame, styleMask: [.borderless], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.contentView = view

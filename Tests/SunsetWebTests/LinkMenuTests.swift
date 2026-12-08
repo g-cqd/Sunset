@@ -20,6 +20,7 @@ struct LinkMenuTests {
 
     @Test func `Open Link in New Tab is top-level and the remaining placements live in Open Link In submenu`() throws {
         let view = SunsetWebView(frame: .zero, configuration: WKWebViewConfiguration())
+        TestProcessPools.keep(view)
         let webKit = WebKitItem()
         let original = NSMenuItem(
             title: "Open Link in New Window",
@@ -54,6 +55,7 @@ struct LinkMenuTests {
         throws
     {
         let view = SunsetWebView(frame: .zero, configuration: WKWebViewConfiguration())
+        TestProcessPools.keep(view)
         var navigatedBack = false
         var copied = false
         view.pageNavState = { (canGoBack: true, canGoForward: false, hasURL: true) }
@@ -86,6 +88,7 @@ struct LinkMenuTests {
     @Test func `WebKit's image and video items say they open a tab, and that they were chosen; others are left`() throws
     {
         let view = SunsetWebView(frame: .zero, configuration: WKWebViewConfiguration())
+        TestProcessPools.keep(view)
         let webKit = WebKitItem()
         let menu = NSMenu()
         for (identifier, title) in [

@@ -12,6 +12,7 @@ import WebKit
 struct WebViewHostTests {
     @Test func `a host of no size leaves the page at its size; once it has one, the page takes it`() {
         let view = WKWebView(frame: CGRect(x: 0, y: 0, width: 900, height: 700))
+        TestProcessPools.keep(view)
         let old = NSView(frame: view.frame)
         old.addSubview(view)
         let host = WebViewHostView(webView: view)

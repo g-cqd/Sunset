@@ -26,6 +26,7 @@ struct HiddenElementsTests {
 
     private func view(on blocker: ContentBlocker, host: String) async -> (WKWebView, NSWindow) {
         let view = WKWebView(frame: CGRect(x: 0, y: 0, width: 300, height: 200))
+        TestProcessPools.keep(view)
         let window = NSWindow(contentRect: view.frame, styleMask: [.borderless], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.contentView = view

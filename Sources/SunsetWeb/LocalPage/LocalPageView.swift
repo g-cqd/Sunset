@@ -43,6 +43,7 @@ package struct LocalPageView: NSViewRepresentable {
         let loader = context.coordinator
         LocalPageLinks.install(in: configuration.userContentController) { [weak loader] in loader?.onLink($0) }
         let view = WKWebView(frame: .zero, configuration: configuration)
+        TestProcessPools.keep(view)
         view.navigationDelegate = loader
         loader.view = view
         context.coordinator.show(wanted)

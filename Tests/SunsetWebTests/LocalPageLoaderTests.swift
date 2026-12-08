@@ -42,6 +42,7 @@ struct LocalPageLoaderTests {
         let configuration = WKWebViewConfiguration()
         LocalPageLinks.install(in: configuration.userContentController) { [weak loader] in loader?.onLink($0) }
         let view = WKWebView(frame: CGRect(x: 0, y: 0, width: 400, height: 300), configuration: configuration)
+        TestProcessPools.keep(view)
         view.navigationDelegate = loader
         loader.view = view
         loader.show(.init(text: Self.html("Saved", tall: true), file: file, allowsNetwork: false))
