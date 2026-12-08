@@ -140,6 +140,9 @@ extension Configuration {
         /// A link from another app (Sunset the Mac's browser) opens in a peek window: back, forward, an address field, moved to a
         /// Space by the person. Off, a tab of the window in front.
         public var peekLinks = true
+        /// A link from a pinned or favourite page to another site opens over the page, as a peek (docs/design/0010). Off, it
+        /// opens in the page.
+        public var peekFromKept = true
         /// Switch straight to a newly opened link tab (⌘-click, Open Link in New Tab) or focus a peek window as soon as
         /// it opens; off, link tabs wait behind and peek windows open without stealing focus.
         public var focusOpenedTabOrPeek = false

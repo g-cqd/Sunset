@@ -218,4 +218,8 @@ extension AppConfiguration {
     var focusesOpenedTabOrPeek: Bool {
         configuration.web.focusOpenedTabOrPeek
     }
+
+    var peeksFromKept: Bool {
+        configuration.web.peekFromKept
+    }
 }

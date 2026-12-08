@@ -1,5 +1,5 @@
 {
-  "fingerprints": [
+  "fingerprints" : [
     "130feaf68dd1586a",
     "14aa0fffba66ebf3",
     "1528fada486deab1",
@@ -71,6 +71,7 @@
     "7cd6a704ff72fb8f",
     "816254e5be8bf0b8",
     "84a427d59ce11ad7",
+    "86a1cef963c4cfa4",
     "8729d392c2e7262e",
     "8bdbaae5608df4c7",
     "8d2c0d3a62f2c70",
@@ -87,13 +88,12 @@
     "a9b3e4e86312e829",
     "ad5b597092a26ce4",
     "adc1d39a3ba63f6",
-    "af42dd3b29633bc1",
     "b05ea0df46c71cf5",
     "b285670646cc85aa",
     "b323624c27ee67c5",
     "b50667231ac9f95c",
+    "b67047e7af1ce488",
     "b6c2350c7e5e4a74",
-    "b829e3dabbc6d65a",
     "bd9c9e63936b21b5",
     "bdaa10f0eb8559ae",
     "bfc460c46410dbdc",
@@ -125,6 +125,6 @@
     "f979c5f696a89278",
     "f9c3f2c1050f27ca"
   ],
-  "tool": "dolly",
-  "version": 1
+  "tool" : "dolly",
+  "version" : 1
 }

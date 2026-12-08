@@ -55,6 +55,9 @@ import Testing
         #expect(Configuration().web.peekLinks)
         let read = try ConfigurationParser.parse(#"{ "web": { "peekLinks": false } }"#)
         #expect(!read.configuration.web.peekLinks && read.issues.isEmpty)
+        #expect(Configuration().web.peekFromKept)
+        let off = try ConfigurationParser.parse(#"{ "web": { "peekFromKept": false } }"#)
+        #expect(!off.configuration.web.peekFromKept && off.issues.isEmpty)
     }
 
     /// Which pop-ups open in a pop-up window: those the page sizes, by default.

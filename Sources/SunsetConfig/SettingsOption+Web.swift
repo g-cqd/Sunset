@@ -120,6 +120,14 @@ extension SettingsOption {
             )
             .noted("A peek has back, forward and an address; Open in moves its page to a Space as a tab. Off, a tab."),
             toggle(
+                "web.peekFromKept",
+                "Peek from pinned and favorite pages",
+                "peek pinned favorite favourite kept link other site over card",
+                \.web.peekFromKept,
+                label: "Open links to other sites from pinned and favorite pages over the page"
+            )
+            .noted("Close it, or Open in Today to keep it as a tab. Off, the link opens in the page."),
+            toggle(
                 "web.openLinksInSunset",
                 "Open terminal links in Sunset",
                 "link browser cmd-click",

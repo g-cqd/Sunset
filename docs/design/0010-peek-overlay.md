@@ -13,7 +13,7 @@ window: a look at it that goes as easily as it came, or becomes a tab of Today w
 - Not on a click with a modifier: ⌘-click still opens a tab after, ⌥-click still downloads.
 - Not when the page itself goes there without a click (a redirect, a script): the kept page goes as it does now.
 - A link inside the peek opens in the peek, whatever its site: it is the peek's page that is browsed.
-- Off with `web.peekFromKept` (on by default); the window's peek of a link from another app (`web.peekLinks`) is a
+- Off with `web.peekFromKept` (on by default; Settings, Web: Peek from pinned and favorite pages); the window's peek of a link from another app (`web.peekLinks`) is a
   separate setting and unchanged.
 
 ## How it looks

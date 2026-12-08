@@ -67,7 +67,7 @@ import SunsetWebModel
 
     /// A link of a pinned or favourite page to another site opens over the page (`docs/design/0010-peek-overlay.md`).
     private static func peek(_ url: URL, from page: WebContent, in tabs: TabsModel) -> Bool {
-        guard tabs.isKept(page),
+        guard AppConfiguration.shared.peeksFromKept, tabs.isKept(page),
             PeekRules.peeks(from: page.url, to: url, registrable: { suffixes?.registrableDomain(of: $0) })
         else { return false }
         let peek = WebContent(url: url, settings: page.settings)
