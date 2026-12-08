@@ -215,5 +215,6 @@ enum ExtensionPageShim {
         )
         SafariParity.turnOn(on: pages.preferences)
         configuration.webViewConfiguration = pages
+        TestProcessPools.keep(configuration: pages)
     }
 }

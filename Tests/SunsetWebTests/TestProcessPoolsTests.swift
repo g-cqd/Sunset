@@ -30,4 +30,12 @@ struct TestProcessPoolsTests {
         page = nil
         #expect(TestProcessPools.kept.contains { pool(of: $0) === ownPool }, "and still kept once the page is gone")
     }
+
+    @Test func `an extension controller's pages keep the pool they share`() throws {
+        let configuration = WKWebExtensionController.Configuration.nonPersistent()
+        ExtensionPageShim.install(on: configuration)
+        let pages = try #require(configuration.webViewConfiguration)
+        let shared = try #require(pool(of: pages))
+        #expect(TestProcessPools.kept.contains { pool(of: $0) === shared })
+    }
 }

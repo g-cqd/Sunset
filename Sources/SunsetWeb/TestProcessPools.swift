@@ -20,6 +20,14 @@ enum TestProcessPools {
         private(set) static var kept: [WKWebViewConfiguration] = []
     #endif
 
+    /// Keeps `configuration`'s pool for the life of a test process, as an extension controller's pages share it; does
+    /// nothing elsewhere.
+    static func keep(configuration: WKWebViewConfiguration) {
+        #if DEBUG
+            if isTestProcess { kept.append(configuration) }
+        #endif
+    }
+
     /// Keeps `view`'s pool for the life of a test process; does nothing elsewhere.
     /// - Returns: `view`.
     @discardableResult
