@@ -55,6 +55,13 @@ struct ExtensionBackgroundPageTests {
         #expect(try ExtensionPackage.asBackgroundPage(Self.zip(["manifest.json": scripts, "s.js": ""])) == nil)
     }
 
+    /// A package this reader cannot read is WebKit's to judge, as before the rewrite: installing the start of a zip, as the
+    /// store's tests do, was refused (CI, 2026-12-08).
+    @Test func `an archive this reader cannot read is installed as it came`() throws {
+        #expect(try ExtensionPackage.asBackgroundPage(ExtensionPackageTests.zipStart) == nil)
+        #expect(try ExtensionPackage.asBackgroundPage(Data("not a zip".utf8)) == nil)
+    }
+
     @Test func `an entry outside the package's folder is refused`() {
         #expect(ExtensionPackage.isInside("js/bg.js"))
         #expect(ExtensionPackage.isInside("_locales/en/messages.json"))

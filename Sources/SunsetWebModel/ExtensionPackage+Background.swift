@@ -8,9 +8,11 @@ internal import SunsetStorage
 /// Firefox runs it so.
 extension ExtensionPackage {
     /// The files to install in place of `zip`: unpacked, the manifest's `service_worker` left out, when the manifest
-    /// names both; nil to install the zip as it is. Refused when an entry would land outside the package's folder.
+    /// names both; nil to install the zip as it is, also when this reader cannot read it. Refused when an entry would land
+    /// outside the package's folder.
     package static func asBackgroundPage(_ zip: Data) throws(Refused) -> [String: Data]? {
-        guard let files = ZipReader.files(zip) else { throw Refused(reason: "an archive that cannot be read") }
+        // One this reader cannot read is kept as it came: WebKit's loader is the judge of it, as before.
+        guard let files = ZipReader.files(zip) else { return nil }
         guard let manifest = files["manifest.json"], let rewritten = pageManifest(manifest) else { return nil }
         for name in files.keys where !isInside(name) {
             throw Refused(reason: "an archive with a file outside its folder: \(name)")
