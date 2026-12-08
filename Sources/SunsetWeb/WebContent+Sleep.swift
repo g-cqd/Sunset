@@ -4,9 +4,10 @@ import WebKit
 /// A page not on screen lets go of its view to free its memory: its address, its history and its place in it are kept
 /// (`interactionState`), and its picture; shown again, it is made again there.
 extension WebContent {
-    /// Whether something would be lost or broken by unloading it now: it plays, captures, or holds a dialog or a question.
+    /// Whether something would be lost or broken by unloading it now: it plays, captures, holds a dialog or a question, or
+    /// has its inspector open (a page made again has none: a tab swiped back to in its Space came back without it).
     package var mustStayLoaded: Bool {
-        playsSound || captureMark != nil || dialog != nil || credentialRequest != nil
+        playsSound || captureMark != nil || dialog != nil || credentialRequest != nil || isInspectorVisible
     }
 
     /// Lets the view go, when it is not on screen and nothing keeps it.

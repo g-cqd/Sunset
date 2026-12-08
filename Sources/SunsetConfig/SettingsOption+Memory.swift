@@ -13,8 +13,8 @@ extension SettingsOption {
                 digits: 0
             )
             .noted(
-                "A page loads again, where it was, when it is shown. Pages that play, capture, are pinned or kept awake "
-                    + "stay; 0 never unloads by time."
+                "A page loads again, where it was, when it is shown. Pages that play, capture, are pinned, are kept awake "
+                    + "or show their Web Inspector stay; 0 never unloads by time."
             ),
             toggle(
                 "web.unloadUnderPressure",

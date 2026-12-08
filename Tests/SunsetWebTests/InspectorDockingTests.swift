@@ -185,4 +185,36 @@ struct InspectorDockingTests {
         #expect(!shown.webView.frame.intersects(inspector.frame) && inspector.frame.height > 50)
         #expect(abs(shown.webView.frame.union(inspector.frame).height - shown.bounds.height) < 1.5, "no band left")
     }
+
+    /// Seen live (2026-12-08): swiping to another Space and back, the tab that had its inspector docked came back without it.
+    /// Hidden in the Space left, the page was among those page sleep unloads (under memory pressure, the one hidden the
+    /// longest goes first), and made again it had no inspector. An open inspector keeps its page loaded.
+    @Test func `docked, the page hidden in a Space left is not unloaded, and shown again has its inspector`()
+        async throws
+    {
+        let (window, host, page) = try await hosted()
+        defer {
+            page.closeInspector()
+            window.close()
+            page.stop()
+        }
+        await page.showInspector(docked: true)
+        #expect(await RealWait.until { host.isInspectorDocked })
+        // Another Space shown: the tab's pane goes, and the page is hidden.
+        window.contentView = NSView()
+        WebViewHost.dismantleNSView(host, coordinator: ())
+        page.setState(focused: false, visible: false)
+        #expect(page.mustStayLoaded)
+        #expect(!page.unload(), "the page with its inspector open was unloaded")
+        // Back to the Space: a new pane for the page, with its inspector.
+        let view = try #require(page.webView)
+        page.setState(focused: false, visible: true)
+        let shown = WebViewHostView(webView: view)
+        window.contentView = shown
+        shown.frame = window.contentView?.bounds ?? .zero
+        shown.place()
+        shown.layoutSubtreeIfNeeded()
+        #expect(await RealWait.until { (shown.subviews.first { $0 !== shown.webView }?.frame.height ?? 0) > 50 })
+        #expect(page.isInspectorVisible)
+    }
 }
