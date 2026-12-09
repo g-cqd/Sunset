@@ -40,25 +40,31 @@ struct SidebarClickTests {
     }
 
     /// Presses and releases at `point` (from the top left), `count` times as one multiple click.
-    func click(_ window: NSWindow, at point: CGPoint, count: Int = 1) async {
+    ///
+    /// Uses synthetic timestamps 20 ms apart and drains the main run loop without suspending across `Task`s: yielding
+    /// `@MainActor` via `await` between the clicks of a double click lets other suites run in between and stretch the
+    /// gap past `NSEvent.doubleClickInterval`, turning the double click into two single clicks under CI load.
+    func click(_ window: NSWindow, at point: CGPoint, count: Int = 1) {
         let at = CGPoint(x: point.x, y: (window.contentView?.bounds.height ?? 0) - point.y)
+        let base = ProcessInfo.processInfo.systemUptime
+        var step = 0
         for number in 1 ... count {
             for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
                 if let event = NSEvent.mouseEvent(
                     with: type,
                     location: at,
                     modifierFlags: [],
-                    timestamp: ProcessInfo.processInfo.systemUptime,
+                    timestamp: base + Double(step) * 0.02,
                     windowNumber: window.windowNumber,
                     context: nil,
-                    eventNumber: 0,
+                    eventNumber: step,
                     clickCount: number,
                     pressure: 1
                 ) {
                     window.sendEvent(event)
                 }
-                // Between a press and its release, and between two clicks; nothing after the last release.
-                if type == .leftMouseDown || number < count { await RealWait.pass(.milliseconds(20)) }
+                step += 1
+                if type == .leftMouseDown || number < count { RunLoop.main.run(mode: .default, before: Date()) }
             }
         }
     }
@@ -91,7 +97,7 @@ struct SidebarClickTests {
         let window = await hosted()
         defer { window.close() }
         #expect(tabs.workspace.selectedIndex == 2)
-        await click(window, at: row(0))
+        click(window, at: row(0))
         let took = try #require(await looks { tabs.workspace.selectedIndex == 0 }, "the click did nothing")
         #expect(took <= Self.atOnce, "the tab was shown \(took * 5) ms after the click")
     }
@@ -102,7 +108,7 @@ struct SidebarClickTests {
         let window = await hosted()
         defer { window.close() }
         let first = tabs.workspace.items[0].id
-        await click(window, at: row(0), count: 2)
+        click(window, at: row(0), count: 2)
         #expect(await looks { tabs.renamingRow == .tab(first) } != nil, "the double click did not rename")
         #expect(tabs.workspace.selectedIndex == 0)
     }

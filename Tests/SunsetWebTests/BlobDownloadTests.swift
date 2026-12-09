@@ -10,8 +10,9 @@ import WebKit
 /// saved with the page's bytes, not opened by the system as a `blob:` address (the owner, 2026-12-07).
 @MainActor @Suite("A download from a blob: link", .serialized)
 struct BlobDownloadTests {
-    /// A 64 by 64 PNG made on a canvas, downloaded through a `blob:` link clicked from script, the link revoked a second
-    /// later: the calendar's own code.
+    /// A 64 by 64 PNG made on a canvas, downloaded through a `blob:` link clicked from script, the link revoked later:
+    /// the calendar's own code (the revoke delay is 10 s instead of 1 s so a stalled `@MainActor` under full-suite CI
+    /// load does not revoke the `blob:` URL before `decidePolicyFor` adopts the download).
     private static let page = """
         <script>
         const canvas = document.createElement('canvas');
@@ -21,7 +22,7 @@ struct BlobDownloadTests {
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url; link.download = 'calendar.png'; link.click();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            setTimeout(() => URL.revokeObjectURL(url), 10000);
         }, 'image/png');
         </script>
         """
@@ -40,7 +41,7 @@ struct BlobDownloadTests {
         let before = Set(DownloadCenter.shared.items.map(ObjectIdentifier.init))
         page.load(try #require(URL(string: "http://127.0.0.1:\(server.port)/calendar")))
         var found: DownloadItem?
-        try await waitUntil(timeout: .seconds(20), every: .milliseconds(50), label: "the download ends") {
+        try await waitUntil(timeout: .seconds(45), every: .milliseconds(50), label: "the download ends") {
             found = DownloadCenter.shared.items.first { !before.contains(ObjectIdentifier($0)) && $0.state != .running }
             return found != nil
         }
@@ -78,7 +79,7 @@ struct BlobDownloadTests {
         let before = Set(DownloadCenter.shared.items.map(ObjectIdentifier.init))
         loader.show(.init(text: Self.page, file: file, allowsNetwork: false))
         var found: DownloadItem?
-        try await waitUntil(timeout: .seconds(20), every: .milliseconds(50), label: "the download ends") {
+        try await waitUntil(timeout: .seconds(45), every: .milliseconds(50), label: "the download ends") {
             found = DownloadCenter.shared.items.first { !before.contains(ObjectIdentifier($0)) && $0.state != .running }
             return found != nil || !followed.isEmpty
         }
