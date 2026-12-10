@@ -44,24 +44,24 @@ let package = Package(
         .executable(name: "sunset", targets: ["SunsetControlTool"])
     ],
     dependencies: [
-        .package(url: "https://github.com/g-cqd/Obfuscation.git", from: "0.1.0"),
-        .package(url: "https://github.com/g-cqd/Aemi.git", from: "0.1.0"),
-        .package(url: "https://github.com/g-cqd/TerminalKit.git", from: "0.1.0"),
+        .package(url: "https://github.com/g-cqd/Obfuscation.git", from: "0.1.1"),
+        .package(url: "https://github.com/g-cqd/Aemi.git", from: "0.1.5"),
+        .package(url: "https://github.com/g-cqd/TerminalKit.git", from: "0.1.1"),
         .package(
             url: "https://github.com/g-cqd/AemiMarkdown.git",
-            from: "0.1.0"
+            from: "0.1.1"
         ),
-        .package(url: "https://github.com/g-cqd/AemiJSON.git", from: "0.1.4"),
+        .package(url: "https://github.com/g-cqd/AemiJSON.git", from: "0.2.5"),
         .package(
             url: "https://github.com/g-cqd/AemiMCP.git",
-            from: "0.1.0",
+            from: "0.1.1",
             traits: []
         ),
-        .package(url: "https://github.com/g-cqd/AemiRegex.git", from: "0.1.0"),
-        .package(url: "https://github.com/g-cqd/AemiCSV.git", from: "1.0.2"),
+        .package(url: "https://github.com/g-cqd/AemiRegex.git", from: "0.1.1"),
+        .package(url: "https://github.com/g-cqd/AemiCSV.git", from: "1.1.1"),
         .package(
             url: "https://github.com/g-cqd/AemiFX.git",
-            from: "0.1.0"
+            from: "0.1.1"
         )
     ],
     targets: [
