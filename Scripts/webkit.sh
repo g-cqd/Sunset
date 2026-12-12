@@ -29,7 +29,7 @@ base="$(cat Engine/WebKit/base)"
 patches="$here/Engine/WebKit/patches"
 known="$here/Engine/WebKit/known-failures"
 release="$tree/WebKitBuild/Release"
-git_wk() { git -C "$tree" -c core.hooksPath=/dev/null -c rerere.enabled=true -c user.name=Gigi \
+git_wk() { git -C "$tree" -c core.hooksPath=/dev/null -c commit.gpgsign=false -c rerere.enabled=true -c user.name=Gigi \
     -c user.email=42325924+g-cqd@users.noreply.github.com "$@"; }
 now() { date +%s; }
 took() { echo "webkit: $1 in $(($(now) - $2)) s"; }
@@ -265,8 +265,13 @@ check)
         git_wk fetch -q --depth 1 --filter=blob:none origin main
         target="$(git_wk rev-parse FETCH_HEAD)"
     fi
-    # Fetch base too so git am -3 has 3-way merge ancestors when a patch touches moved context.
-    fetch_commit "$base" || true
+    # Hydrate base blobs + intermediate patch blobs into the local object store so `git am -3`
+    # always has exact 3-way merge ancestors (fetching `--filter=blob:none` alone leaves base blobs
+    # and post-earlier-patch blobs missing, causing false `sha1 information is lacking` failures).
+    if fetch_commit "$base"; then
+        git_wk checkout -q --detach "$base"
+        git_wk am -q "$patches"/*.patch 2> /dev/null || git_wk am --abort 2> /dev/null || true
+    fi
     apply_series "$target"
     took "check passed on $target" "$start"
     [ ! -s "$tree.dropped" ] || { echo "webkit: dropped (already upstream):"; cat "$tree.dropped"; }
