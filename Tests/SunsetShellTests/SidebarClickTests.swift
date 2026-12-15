@@ -1,4 +1,5 @@
 import AppKit
+import Foundation
 import SunsetMetrics
 import SunsetPane
 import SunsetTestSupport
