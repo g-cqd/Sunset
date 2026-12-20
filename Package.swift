@@ -45,7 +45,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/g-cqd/Obfuscation.git", from: "0.1.2"),
-        .package(url: "https://github.com/g-cqd/Aemi.git", from: "0.1.11"),
+        .package(url: "https://github.com/g-cqd/Aemi.git", from: "0.1.13"),
         .package(url: "https://github.com/g-cqd/TerminalKit.git", from: "0.1.3"),
         .package(
             url: "https://github.com/g-cqd/AemiMarkdown.git",
@@ -58,7 +58,7 @@ let package = Package(
             traits: []
         ),
         .package(url: "https://github.com/g-cqd/AemiRegex.git", from: "0.1.2"),
-        .package(url: "https://github.com/g-cqd/AemiCSV.git", from: "1.1.2"),
+        .package(url: "https://github.com/g-cqd/AemiCSV.git", from: "1.1.3"),
         .package(
             url: "https://github.com/g-cqd/AemiFX.git",
             from: "0.1.3"
