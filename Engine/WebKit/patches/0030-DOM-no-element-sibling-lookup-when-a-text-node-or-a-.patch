@@ -20,7 +20,7 @@ comments, text and elements under :first-child, :last-child,
 styles as the system's WebKit and Chrome Canary.
 
 diff --git a/Source/WebCore/dom/ContainerNode.cpp b/Source/WebCore/dom/ContainerNode.cpp
-index da960aeff..794150aae 100644
+index da960aef..794150aa 100644
 --- a/Source/WebCore/dom/ContainerNode.cpp
 +++ b/Source/WebCore/dom/ContainerNode.cpp
 @@ -219,6 +219,11 @@ static ContainerNode::ChildChange makeChildChangeForRemoval(Node& childToRemove,
@@ -78,17 +78,17 @@ index da960aeff..794150aae 100644
      return {
          changeType,
 diff --git a/Source/WebCore/style/ChildChangeInvalidation.cpp b/Source/WebCore/style/ChildChangeInvalidation.cpp
-index 0d823c0a3..54027eddc 100644
+index 0d823c0a..56a5794e 100644
 --- a/Source/WebCore/style/ChildChangeInvalidation.cpp
 +++ b/Source/WebCore/style/ChildChangeInvalidation.cpp
-@@ -284,6 +284,10 @@ void ChildChangeInvalidation::traverseRemovedElements(NOESCAPE const Function& f
-     if (isInsertionForStyle(m_childChange) && m_childChange.type != ContainerNode::ChildChange::Type::AllChildrenReplaced)
-         return;
- 
+@@ -281,6 +281,10 @@ NODELETE static bool needsDescendantTraversal(const RuleFeatureSet& features)
+ template<typename Function>
+ void ChildChangeInvalidation::traverseRemovedElements(NOESCAPE const Function& function)
+ {
 +    // A text node or a comment removed takes no element with it (and its change has no element siblings).
 +    if (m_childChange.type == ContainerNode::ChildChange::Type::TextRemoved || m_childChange.type == ContainerNode::ChildChange::Type::NonContentsChildRemoved)
 +        return;
 +
-     Ref resolver = parentElement().styleResolver();
-     auto& features = resolver->ruleSets().features();
-     bool needsDescendantTraversal = Style::needsDescendantTraversal(features);
+     if (isInsertionForStyle(m_childChange) && m_childChange.type != ContainerNode::ChildChange::Type::AllChildrenReplaced)
+         return;
+ 
