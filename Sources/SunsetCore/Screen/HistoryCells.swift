@@ -1,4 +1,10 @@
-internal import Darwin
+#if canImport(Darwin)
+    internal import Darwin
+#elseif canImport(Glibc)
+    internal import Glibc
+#elseif canImport(Musl)
+    internal import Musl
+#endif
 
 /// The cells of one history chunk, in memory it owns and gives back to the system when the last copy of the history that holds it lets go.
 ///
@@ -108,7 +114,12 @@ final class HistoryCells: @unchecked Sendable {
     }
 
     private static func map(_ bytes: Int) -> UnsafeMutableRawPointer? {
-        let mapping = unsafe mmap(nil, bytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0)
+        #if canImport(Darwin)
+            let flags = MAP_PRIVATE | MAP_ANON
+        #else
+            let flags = MAP_PRIVATE | MAP_ANONYMOUS
+        #endif
+        let mapping = unsafe mmap(nil, bytes, PROT_READ | PROT_WRITE, flags, -1, 0)
         guard let mapping = unsafe mapping, unsafe mapping != MAP_FAILED else { return nil }
         return unsafe mapping
     }
