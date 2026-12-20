@@ -65,7 +65,9 @@ struct SidebarClickTests {
                     window.sendEvent(event)
                 }
                 step += 1
-                if type == .leftMouseDown || number < count { RunLoop.main.run(mode: .default, before: Date()) }
+                if type == .leftMouseDown || number < count {
+                    RunLoop.main.run(mode: .default, before: .distantPast)
+                }
             }
         }
     }
