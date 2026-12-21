@@ -1,6 +1,6 @@
+import AemiKernel
 import CoreImage
 @preconcurrency import ScreenCaptureKit
-import Synchronization
 
 /// What the person picked in macOS's picker, captured: its last complete frame kept, at most 1920 wide and 30 a second,
 /// handed to the page as a tab's frames are.
@@ -16,7 +16,7 @@ final class ScreenStream: NSObject, SCStreamOutput, SCStreamDelegate, Sendable {
     }
 
     /// Written by ScreenCaptureKit's queue, read by the page's frame requests.
-    private let state = Mutex(State())
+    private let state = Lock(State())
     private static let images = CIContext()
     private static let widest = 1920.0
 

@@ -1,5 +1,5 @@
+internal import AemiKernel
 internal import Darwin
-internal import Synchronization
 
 /// Reads a pseudo-terminal's output on the thread that calls `run`, and hands every read to the caller at once, on that same thread.
 ///
@@ -12,7 +12,7 @@ final class OutputPump: Sendable {
     private let master: Int32
     /// Wakes the pump's wait to stop it.
     private let stopping = WakePipe()
-    private let polls = Mutex(0)
+    private let polls = Lock(0)
     private static let readSize = 128 * 1024
 
     init(master: Int32) {

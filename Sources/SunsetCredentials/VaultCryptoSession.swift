@@ -1,13 +1,13 @@
 internal import AemiJSON
+import AemiKernel
 public import Foundation
 import SunsetStorage
-import Synchronization
 
 /// Pure, testable in-process core of `SunsetVaultService.xpc`: holds unlocked vault keys in `SecretBuffer`s keyed by
 /// vault UUID and performs `WrappedKey.unwrap` + `Seal(.vaultRecord)` seal/open without ever exporting raw key bytes.
 public final class VaultCryptoSession: Sendable {
     /// The held keys, by vault.
-    private let keys = Mutex<[UUID: SecretBuffer]>([:])
+    private let keys = Lock<[UUID: SecretBuffer]>([:])
 
     public init() {}
 

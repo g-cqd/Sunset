@@ -1,8 +1,8 @@
 import AVFAudio
+import AemiKernel
 import Foundation
 import SunsetRuntime
 import SunsetShellModel
-import Synchronization
 
 /// Streams `WelcomeOpeningScore` through `AVAudioEngine` alongside the welcome opening (`WelcomeOpeningPlayer`).
 /// Starts the engine and returns its presentation latency so the visual clock can lock onto the exact moment sound
@@ -45,10 +45,10 @@ import Synchronization
     /// Thread-safe handle to the score shared with CoreAudio's real-time render thread; keeps `AVAudioEngine` confined
     /// to `@MainActor` (the macOS 26.5 SDK does not mark `AVAudioEngine` as `Sendable`).
     private final class Renderer: Sendable {
-        private let state: Mutex<WelcomeOpeningScore>
+        private let state: Lock<WelcomeOpeningScore>
 
         init(score: WelcomeOpeningScore) {
-            self.state = Mutex(score)
+            self.state = Lock(score)
         }
 
         func fadeOut() {

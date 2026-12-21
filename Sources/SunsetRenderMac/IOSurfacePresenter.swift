@@ -1,7 +1,7 @@
+internal import AemiKernel
 internal import CoreGraphics
 public import IOSurface
 public import SunsetRender
-internal import Synchronization
 
 /// Keeps each frame in an `IOSurface`, which a layer shows as its contents and the compositor reads on the GPU, so that no frame is turned into an image
 /// and colour-converted on the CPU (that conversion was most of an idle window's cost). The surfaces are tagged sRGB, which is what the renderer draws in.
@@ -21,7 +21,7 @@ public final class IOSurfacePresenter: FramePresenter, Sendable {
         var size = (width: 0, height: 0)
     }
 
-    private let state = Mutex(State())
+    private let state = Lock(State())
 
     public init() {}
 

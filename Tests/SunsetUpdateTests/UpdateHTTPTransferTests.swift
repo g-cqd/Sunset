@@ -1,5 +1,5 @@
+import AemiKernel
 import Foundation
-import Synchronization
 import Testing
 
 @testable import SunsetUpdate
@@ -56,7 +56,7 @@ struct UpdateHTTPTransferTests {
     @Test func `data transfer streams progress across chunks and returns full payload`() async throws {
         var request = URLRequest(url: try #require(URL(string: "sunset-stub://updates.test/archive.deltas")))
         request.setValue("bytes=0-\(Self.body.count - 1)", forHTTPHeaderField: "Range")
-        let updates = Mutex<[(Int64, Int64)]>([])
+        let updates = Lock<[(Int64, Int64)]>([])
         let (data, http) = try await UpdateHTTPTransfer.data(
             for: request,
             configuration: stubConfiguration(),
@@ -76,7 +76,7 @@ struct UpdateHTTPTransferTests {
         let destination = FileManager.default.temporaryDirectory
             .appending(path: "sunset-http-test-\(UUID().uuidString).zip")
         defer { try? FileManager.default.removeItem(at: destination) }
-        let updates = Mutex<[(Int64, Int64)]>([])
+        let updates = Lock<[(Int64, Int64)]>([])
         let http = try await UpdateHTTPTransfer.download(
             from: url,
             to: destination,

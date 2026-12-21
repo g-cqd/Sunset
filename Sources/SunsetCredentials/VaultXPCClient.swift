@@ -1,6 +1,6 @@
 internal import AemiJSON
+import AemiKernel
 public import Foundation
-import Synchronization
 
 /// Client proxy talking to the embedded App-Sandboxed `SunsetVaultService.xpc` (`studio.aemi.sunset.vault` /
 /// `studio.aemi.sunset.dev.vault`) when bundled inside `Sunset.app`.
@@ -8,7 +8,7 @@ public final class VaultXPCClient: Sendable {
     public static let timeoutSeconds: TimeInterval = 5.0
 
     private let serviceName: String
-    private let connectionLock = Mutex<NSXPCConnection?>(nil)
+    private let connectionLock = Lock<NSXPCConnection?>(nil)
 
     public init(serviceName: String) {
         self.serviceName = serviceName

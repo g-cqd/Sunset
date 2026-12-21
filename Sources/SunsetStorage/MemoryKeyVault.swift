@@ -1,9 +1,9 @@
+import AemiKernel
 public import Foundation
-import Synchronization
 
 /// A vault in memory, for tests; `failing` makes it one that cannot be used.
 public final class MemoryKeyVault: KeyVault {
-    private let bytes = Mutex<Data?>(nil)
+    private let bytes = Lock<Data?>(nil)
     private let failing: Bool
 
     public init(failing: Bool = false) {

@@ -1,3 +1,4 @@
+internal import AemiKernel
 internal import CoreGraphics
 public import IOSurface
 internal import Metal
@@ -5,7 +6,6 @@ public import SunsetCore
 public import SunsetRender
 public import SunsetRenderMac
 public import SunsetRuntime
-internal import Synchronization
 
 /// The Metal renderer behind `IOSurfaceRenderer`: the CPU renderer works out the frame's operations (`CPURenderer.record`) and `MetalCompositor` draws them
 /// straight into the next of three `IOSurface`s the layer shows (the one just shown is never written: the compositor may still be reading it). That surface
@@ -21,8 +21,8 @@ public actor MetalSurfaceRenderer: IOSurfaceRenderer {
     private var ring: SurfaceRing?
     /// How long without frames lets the window's third surface go (`SurfaceRing`).
     private var quietAfter = Duration.seconds(1)
-    private nonisolated let shown = Mutex<IOSurface?>(nil)
-    private nonisolated let failed = Mutex(false)
+    private nonisolated let shown = Lock<IOSurface?>(nil)
+    private nonisolated let failed = Lock(false)
     /// Whether a frame is being drawn, and the presents waiting for it to end, in order: the actor is free while the GPU draws (`present` suspends), so a
     /// second call may come in, and it must not touch the ring or the compositor before the first is done.
     private var drawing = false

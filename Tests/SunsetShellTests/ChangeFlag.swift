@@ -1,8 +1,8 @@
-import Synchronization
+import AemiKernel
 
 /// Raised once a change is noticed, from whichever thread notices it.
 final class ChangeFlag: Sendable {
-    private let raised = Mutex(false)
+    private let raised = Lock(false)
 
     var isRaised: Bool {
         raised.withLock { $0 }

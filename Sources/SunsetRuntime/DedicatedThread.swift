@@ -1,13 +1,13 @@
+internal import AemiKernel
 internal import Darwin
 internal import Foundation
-internal import Synchronization
 
 /// A thread of its own that runs the jobs of the tasks that prefer it (`Task(executorPreference:)`), so that blocking work (waiting for a pseudo-terminal to
 /// have output, or to take input) ties up this thread and never one of the cooperative pool. There is no Dispatch: the thread waits on a pipe that
 /// enqueuing writes a byte to, and the jobs wait in a list under a mutex.
 public final class DedicatedThread: TaskExecutor, Sendable {
-    private let jobs = Mutex<[UnownedJob]>([])
-    private let stopped = Mutex(false)
+    private let jobs = Lock<[UnownedJob]>([])
+    private let stopped = Lock(false)
     private let wakeRead: Int32
     private let wakeWrite: Int32
 

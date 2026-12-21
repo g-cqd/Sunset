@@ -1,5 +1,5 @@
+internal import AemiKernel
 package import Foundation
-internal import Synchronization
 
 /// One fetch of `WebFetch`: its body read as it comes, a piece at a time, and dropped past `limit`; a redirect followed only
 /// to where the first address could go (`WebFetch.reaches`); and, when the address was checked, the answer kept only if the
@@ -13,7 +13,7 @@ final class FetchDelegate: NSObject, URLSessionDataDelegate, Sendable {
         var done: CheckedContinuation<(data: Data, response: URLResponse)?, Never>?
     }
 
-    private let state = Mutex(State())
+    private let state = Lock(State())
     private let limit: Int
     private let page: URL?
     private let proxied: Bool

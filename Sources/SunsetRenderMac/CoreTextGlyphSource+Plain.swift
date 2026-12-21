@@ -1,8 +1,8 @@
+internal import AemiKernel
 internal import CoreGraphics
 internal import CoreText
 internal import Foundation
 public import SunsetRender
-internal import Synchronization
 
 /// Whether shaping changes nothing in a run (`GlyphSource.runIsPlain`): the renderer then draws its characters and keeps no bitmap of it.
 extension CoreTextGlyphSource {

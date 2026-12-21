@@ -1,5 +1,5 @@
+internal import AemiKernel
 public import Foundation
-internal import Synchronization
 
 /// Ephemeral HTTP transfer helpers for updates (`data` for byte-range fetches, `download` for full archives) that use
 /// delegate-driven `URLSession` tasks so redirect validation and incremental byte progress actually fire. Swift's
@@ -46,7 +46,7 @@ public enum UpdateHTTPTransfer {
         private var response: HTTPURLResponse?
         private var moveError: (any Error)?
         private var moved = false
-        private let continuation = Mutex<CheckedContinuation<(Data, HTTPURLResponse), any Error>?>(nil)
+        private let continuation = Lock<CheckedContinuation<(Data, HTTPURLResponse), any Error>?>(nil)
 
         init(destination: URL?, allowRedirect: @escaping RedirectPolicy, onProgress: ProgressHandler?) {
             self.destination = destination

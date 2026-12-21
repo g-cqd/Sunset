@@ -1,5 +1,5 @@
+internal import AemiKernel
 internal import Darwin
-internal import Synchronization
 
 extension PTYProcess {
     // MARK: Output

@@ -1,4 +1,4 @@
-import Synchronization
+import AemiKernel
 
 /// A file's writes (the session's), one at a time and the newest last, from any thread: a write is numbered when it is
 /// asked for; one that comes to the disk after a newer one has been written is dropped, so that a save in the background
@@ -6,7 +6,7 @@ import Synchronization
 public final class NewestWrites: Sendable {
     public init() {}
 
-    private let state = Mutex((asked: 0, written: 0))
+    private let state = Lock((asked: 0, written: 0))
 
     /// The number of the next write.
     public func next() -> Int {

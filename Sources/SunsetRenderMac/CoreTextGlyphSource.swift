@@ -1,8 +1,8 @@
+internal import AemiKernel
 internal import CoreGraphics
 internal import CoreText
 internal import Foundation
 public import SunsetRender
-internal import Synchronization
 
 /// Rasterises text with a macOS font (any installed monospaced font; CoreText substitutes fonts for what it lacks: CJK, emoji). `metrics` gives the cell
 /// size that font implies.
@@ -18,7 +18,7 @@ public final class CoreTextGlyphSource: GlyphSource, @unchecked Sendable {
     /// Precomputed safe ASCII bitsets per style (regular, bold, italic, boldItalic) for zero-shaping plain runs (t241).
     private var asciiSafe: ASCIISafeSets
     /// What each character is alone, by style and UTF-16 unit (`CoreTextGlyphSource+Plain`).
-    let alone = Mutex<[UInt32: AloneGlyph]>([:])
+    let alone = Lock<[UInt32: AloneGlyph]>([:])
 
     public let fullName: String
 

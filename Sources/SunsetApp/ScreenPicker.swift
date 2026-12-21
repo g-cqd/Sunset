@@ -1,13 +1,13 @@
+import AemiKernel
 import AppKit
 @preconcurrency import ScreenCaptureKit
-import Synchronization
 
 /// macOS's own picker of a screen, a window or an app ("clicking on screen and windows i'd expect to get the native
 /// experience"). WebKit, in an app, shows none: answered yes it takes the main screen or a window of its choosing
 /// (probed). The picker needs no screen recording permission: what the person picks is what is shared.
 final class ScreenPicker: NSObject, SCContentSharingPickerObserver, Sendable {
     /// The pick waiting for the picker's answer.
-    private let waiting = Mutex<CheckedContinuation<Picked?, Never>?>(nil)
+    private let waiting = Lock<CheckedContinuation<Picked?, Never>?>(nil)
 
     /// What was picked, handed once from the picker's thread to the main actor.
     private struct Picked: @unchecked Sendable { let filter: SCContentFilter }

@@ -1,6 +1,6 @@
+internal import AemiKernel
 internal import Darwin
 internal import Foundation
-internal import Synchronization
 
 /// Tells when a file may have changed: written in place, replaced by an atomic save (an editor writes a temporary file and renames it over the original),
 /// created, or deleted. No Dispatch (FSEvents needs a dispatch queue): one kqueue on a thread of its own, watching the file and the directory it is in (or the
@@ -15,7 +15,7 @@ public final class FileWatcher: Sendable {
     private let path: String
     private let settle: Duration
     private let stopWake = WakePipe()
-    private let wakeups = Mutex(0)
+    private let wakeups = Lock(0)
 
     public init(path: String, settle: Duration = .milliseconds(100)) {
         self.path = path

@@ -1,5 +1,5 @@
+import AemiKernel
 internal import Foundation
-import Synchronization
 
 public enum SettingsSearch {
     /// The entries that match `query`, best first. Every word of the query must be found, in any order, in the title or the keywords (case and accents
@@ -26,7 +26,7 @@ public enum SettingsSearch {
     }
 
     /// An entry's title and all its words, folded once and kept (folding every entry again on every keystroke).
-    private static let cache = Mutex([String: (title: String, haystack: String)]())
+    private static let cache = Lock([String: (title: String, haystack: String)]())
 
     private static func folded(_ entry: SettingsEntry) -> (title: String, haystack: String) {
         let key = entry.id + "\u{1F}" + entry.title

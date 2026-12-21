@@ -1,7 +1,7 @@
+import AemiKernel
 internal import Darwin
 import Foundation
 import SunsetRuntime
-import Synchronization
 
 /// The app's end of the control socket: each connection sends request lines and is answered, line for line, by
 /// `handle`, told who asks (`ControlPeer`). Off unless the app starts it (`control.enabled`). Its waits (for the next
@@ -10,7 +10,7 @@ public final class ControlServer: Sendable {
     public typealias Handler = @Sendable (ControlRequest, ControlPeer) async -> ControlReply
 
     private let path: String
-    private let listener: Mutex<UnixSocket?> = Mutex(nil)
+    private let listener: Lock<UnixSocket?> = Lock(nil)
 
     public init(path: String = ControlPath.standard) {
         self.path = path

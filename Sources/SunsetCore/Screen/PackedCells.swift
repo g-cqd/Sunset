@@ -1,4 +1,4 @@
-internal import Synchronization
+internal import AemiKernel
 
 /// The cells of one history chunk in packed form. It is a class so that every copy of the history (a snapshot for the renderer) shares the packed bytes and the
 /// decoded cells: a line is decoded once, on the first read, and the decoded cells stay until `releaseDecoded()` (idle again), so that scrolling through the
@@ -8,7 +8,7 @@ final class PackedCells: Sendable {
     let count: Int
     private let codec: any HistoryCodec
     /// In memory given back to the system once released and read by no one (`HistoryCells`): scrolling through a packed history decodes all of it.
-    private let decoded = Mutex<HistoryCells?>(nil)
+    private let decoded = Lock<HistoryCells?>(nil)
 
     init(bytes: [UInt8], count: Int, codec: any HistoryCodec) {
         self.bytes = bytes

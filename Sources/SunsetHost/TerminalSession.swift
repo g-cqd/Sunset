@@ -1,3 +1,4 @@
+internal import AemiKernel
 public import SunsetCore
 public import SunsetRuntime
 internal import Synchronization

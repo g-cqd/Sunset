@@ -1,7 +1,7 @@
+import AemiKernel
 import AemiTestKit
 import Foundation
 import MarkdownLookKit
-import Synchronization
 import Testing
 
 @testable import SunsetDocuments
@@ -217,7 +217,7 @@ struct OpenDocumentMergingTests {
         try write(disk, to: path)
         // The first comparison is held until the test has typed; the next ones run.
         let (comparing, typed) = (AsyncLatch(), AsyncLatch())
-        let held = Mutex(true)
+        let held = Lock(true)
         document.merging = { base, mine, theirs, kind in
             if held.withLock({ first in
                 defer { first = false }

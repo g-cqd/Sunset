@@ -1,8 +1,8 @@
-import Synchronization
+import AemiKernel
 
 /// A flag set from a task.
 final class Flag: Sendable {
-    private let state = Mutex(false)
+    private let state = Lock(false)
 
     var value: Bool {
         state.withLock { $0 }

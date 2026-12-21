@@ -1,6 +1,6 @@
+internal import AemiKernel
 internal import Darwin
 internal import SunsetRuntime
-internal import Synchronization
 
 /// A child process on a pseudo-terminal: the platform seam of the host (white paper section 9; the core imports none of this). The child is the leader of a
 /// session of its own with the slave as its controlling terminal; `resize` sets the window size, which the kernel reports to the foreground group as
@@ -8,7 +8,7 @@ internal import Synchronization
 public final class PTYProcess: Sendable {
     public let processID: Int32
     let master: Int32
-    let reaped = Mutex(false)
+    let reaped = Lock(false)
     let readThread = DedicatedThread.start()
     let writeThread = DedicatedThread.start()
     let outbox: AsyncStream<[UInt8]>.Continuation
@@ -22,10 +22,10 @@ public final class PTYProcess: Sendable {
 
     /// Bytes waiting to be written and sends dropped: shared with the writer task.
     final class Counters: Sendable {
-        let queued = Mutex(0)
-        let dropped = Mutex(0)
-        let readWakeups = Mutex(0)
-        let readWaits = Mutex(0)
+        let queued = Lock(0)
+        let dropped = Lock(0)
+        let readWakeups = Lock(0)
+        let readWaits = Lock(0)
     }
 
     /// The most input kept waiting for a child that is not reading it (a paste into a stuck program must not grow memory without bound).
