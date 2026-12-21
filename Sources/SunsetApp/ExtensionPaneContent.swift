@@ -131,9 +131,23 @@ final class ExtensionPaneContent: PaneContent, PaneViewMaking {
 
     func attach(connection: NSXPCConnection) {
         activeConnection?.invalidate()
+        guard let peer = PeerIdentityVerifier.verify(connection: connection),
+            peer.isValid, peer.bundleIdentifier == bundleID
+        else {
+            connection.invalidate()
+            activeConnection = nil
+            crashMessage = "Peer code-signing identity verification failed"
+            return
+        }
         activeConnection = connection
         crashMessage = nil
 
+        let registry = AppNativeExtensions.shared.registry
+        let isBundled = registry.extensionEntry(forBundleID: bundleID)?.isBundledFirstParty ?? false
+        registry.grantStore.verifyAndUpdatePin(peer: peer, isFirstPartyBundled: isBundled)
+        if let grant = registry.grantStore.grant(for: bundleID) {
+            sendHostMessage(.updateGrantedScopes(Array(grant.effectiveScopes)))
+        }
         sendHostMessage(
             .openPane(
                 sessionID: sessionID,
@@ -141,10 +155,18 @@ final class ExtensionPaneContent: PaneContent, PaneViewMaking {
                 state: persistedState,
                 initialDirectory: activeDirectory
             )
-        ) { [weak self] _ in
-            Task { @MainActor in self?.verifyConnectedPeer() }
-        }
+        )
         sendContextUpdate()
+
+        guard manifest == nil else { return }
+        sendHostMessage(.describeManifest) { [weak self] reply in
+            guard case .manifest(let fetched) = reply else { return }
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.manifest = fetched
+                registry.registerManifest(fetched, for: self.bundleID, peer: peer)
+            }
+        }
     }
 
     func handleDeactivation(error: (any Error)?) {
@@ -158,25 +180,6 @@ final class ExtensionPaneContent: PaneContent, PaneViewMaking {
 
     func makeView(_ context: PaneViewContext) -> AnyView {
         AnyView(ExtensionPaneView(content: self, context: context))
-    }
-
-    private func verifyConnectedPeer() {
-        guard let conn = activeConnection, let peer = PeerIdentityVerifier.verify(connection: conn) else { return }
-        let registry = AppNativeExtensions.shared.registry
-        let isBundled = registry.extensionEntry(forBundleID: bundleID)?.isBundledFirstParty ?? false
-        registry.grantStore.verifyAndUpdatePin(peer: peer, isFirstPartyBundled: isBundled)
-        if let grant = registry.grantStore.grant(for: bundleID) {
-            sendHostMessage(.updateGrantedScopes(Array(grant.effectiveScopes)))
-        }
-        guard manifest == nil else { return }
-        sendHostMessage(.describeManifest) { [weak self] reply in
-            guard case .manifest(let fetched) = reply else { return }
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                self.manifest = fetched
-                registry.registerManifest(fetched, for: self.bundleID, peer: peer)
-            }
-        }
     }
 
     private func sendContextUpdate() {

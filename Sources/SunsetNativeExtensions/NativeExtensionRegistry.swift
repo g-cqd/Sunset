@@ -98,8 +98,9 @@ public final class NativeExtensionRegistry {
                     {
                         return (ext, handler.paneKind)
                     }
-                } else if (!extLower.isEmpty && handler.extensions.contains(extLower))
-                    || handler.filenames.contains(filename)
+                } else if !isDirectory,
+                    (!extLower.isEmpty && handler.extensions.contains { $0.lowercased() == extLower })
+                        || handler.filenames.contains(filename)
                 {
                     return (ext, handler.paneKind)
                 }
@@ -145,6 +146,11 @@ public final class NativeExtensionRegistry {
 
     public func setInPrivate(_ allowed: Bool, for bundleID: String) {
         grantStore.setInPrivate(allowed, for: bundleID)
+        revision &+= 1
+    }
+
+    public func reapprove(bundleID: String, scopes: Set<SunsetExtensionScope>) {
+        grantStore.approve(bundleIdentifier: bundleID, peer: nil, scopes: scopes, enabled: true)
         revision &+= 1
     }
 

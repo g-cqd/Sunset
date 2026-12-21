@@ -108,4 +108,58 @@ struct SunsetExtensionKitTests {
         #expect(SunsetExtensionPointID.extensionPaneKind(from: "terminal") == nil)
         #expect(SunsetExtensionPointID.extensionPaneKind(from: "ext.") == nil)
     }
+
+    @Test("Wire codec rejects duplicate JSON keys via AemiJSON")
+    func wireCodecRejectsDuplicateKeys() {
+        let smuggled = Data(#"{"id":"a","id":"b","displayName":"X","summary":"","version":"1"}"#.utf8) as NSData
+        #expect(throws: (any Error).self) {
+            _ = try SunsetExtensionCodec.decode(SunsetExtensionManifest.self, from: smuggled)
+        }
+    }
+
+    @MainActor
+    @Test("SunsetExtensionBridge isolates multiple simultaneous SunsetPaneSession instances")
+    func multiPaneSessionIsolation() {
+        let manifest = SunsetExtensionManifest(
+            id: "atelier.git-diff",
+            displayName: "Git Diff",
+            summary: "Viewer",
+            version: "1.0.0"
+        )
+        let bridge = SunsetExtensionBridge(manifest: manifest)
+        let idA = UUID()
+        let idB = UUID()
+
+        // Pane A opens before view claims; Pane B claims before openPane arrives (tests both orderings!).
+        bridge.handleHostMessage(
+            .openPane(sessionID: idA, kind: "git-diff", state: ["repo": "/repoA"], initialDirectory: "/repoA")
+        )
+        let sessionA = bridge.claimSession()
+        let sessionB = bridge.claimSession()
+        bridge.handleHostMessage(
+            .openPane(sessionID: idB, kind: "git-diff", state: ["repo": "/repoB"], initialDirectory: "/repoB")
+        )
+
+        #expect(sessionA.sessionID == idA)
+        #expect(sessionA.state["repo"] == "/repoA")
+        #expect(sessionB.sessionID == idB)
+        #expect(sessionB.state["repo"] == "/repoB")
+
+        // Theme & commands target only the matching session.
+        var commandsA: [String] = []
+        var commandsB: [String] = []
+        sessionA.onCommand = { id, _ in commandsA.append(id) }
+        sessionB.onCommand = { id, _ in commandsB.append(id) }
+
+        bridge.handleHostMessage(.updateContext(sessionID: idB, context: SunsetThemeContext(isDark: false)))
+        #expect(sessionA.theme.isDark == true)
+        #expect(sessionB.theme.isDark == false)
+
+        bridge.handleHostMessage(.invokeCommand(commandID: "refresh", sessionID: idA, arguments: [:]))
+        #expect(commandsA == ["refresh"])
+        #expect(commandsB.isEmpty)
+
+        bridge.releaseSession(sessionA)
+        bridge.releaseSession(sessionB)
+    }
 }

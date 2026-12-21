@@ -128,7 +128,7 @@ struct NativeExtensionsSettings: View {
                 Spacer()
                 Button("Re-approve") {
                     let scopes = Set(requested).filter { $0.tier != .elevated }
-                    registry.grantStore.approve(bundleIdentifier: ext.id, peer: nil, scopes: scopes, enabled: true)
+                    registry.reapprove(bundleID: ext.id, scopes: scopes)
                     AppNativeExtensions.shared.broadcastGrantedScopes(for: ext.id)
                 }
             }
@@ -221,5 +221,6 @@ extension NativeExtensionsSettings {
                     .foregroundStyle(.secondary)
             }
         }
+        .disabled(grant == nil || grant?.enabled != true || grant?.needsReapproval == true)
     }
 }
