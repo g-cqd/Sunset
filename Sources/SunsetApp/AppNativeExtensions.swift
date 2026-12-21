@@ -91,6 +91,24 @@ final class AppNativeExtensions {
         return pane
     }
 
+    func descriptorForMatchingFile(_ path: String) -> PaneDescriptor? {
+        guard !ManagedPolicy.current.forbidsExtensions else { return nil }
+        let url = URL(filePath: path)
+        guard let match = registry.matchingFileHandler(for: url) else { return nil }
+        let ext = url.pathExtension.lowercased()
+        let isDir = (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
+        var state: [String: String] = [:]
+        if isDir {
+            state["directory"] = path
+            state["repo"] = path
+        } else if ext == "patch" || ext == "diff" {
+            state["patch"] = path
+        } else {
+            state["file"] = path
+        }
+        return PaneDescriptor(kind: SunsetExtensionPointID.descriptorKind(for: match.paneKind), state: state)
+    }
+
     func openNewPane(
         extensionEntry: DiscoveredNativeExtension,
         paneKind: SunsetExtensionManifest.PaneKindSpec,

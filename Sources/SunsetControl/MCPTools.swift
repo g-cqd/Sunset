@@ -51,6 +51,24 @@ enum MCPTools {
             name: "list_commands",
             description: "Lists the commands of Sunset's menus: name, title, key.",
             schema: MCPSchema.object()
+        ),
+        MCPTool(
+            name: "list_extensions",
+            description:
+                "Lists discovered native Sunset extensions: bundle id, display name, enabled state, pane kinds, and granted scopes.",
+            schema: MCPSchema.object()
+        ),
+        MCPTool(
+            name: "open_extension",
+            description:
+                "Opens a pane provided by an enabled native Sunset extension (for example 'atelier.git-diff').",
+            schema: MCPSchema.object(
+                properties: [
+                    "kind": MCPSchema.string("Extension pane kind from list_extensions (e.g. 'atelier.git-diff')"),
+                    "directory": MCPSchema.string("Optional repository or folder path to open in the extension")
+                ],
+                required: ["kind"]
+            )
         )
     ]
 
@@ -62,6 +80,13 @@ enum MCPTools {
         switch name {
             case "list_panes": return ControlRequest(.list)
             case "list_commands": return ControlRequest(.commands)
+            case "list_extensions": return ControlRequest(.extensions)
+            case "open_extension":
+                return ControlRequest(
+                    .openExtension,
+                    pane: try arguments.string("kind"),
+                    text: try arguments.string("directory")
+                )
             case "read_pane":
                 return ControlRequest(
                     .read,

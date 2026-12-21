@@ -60,11 +60,23 @@ extension AppActions {
         guard AppConfiguration.shared.presentation.hostsTabsInWindow else {
             for path in paths {
                 if !tabs.isPrivateWindow { tabs.shelf.noteFile(path) }
-                newTab(kind: .forFile(path))
+                let descriptor = AppNativeExtensions.shared.descriptorForMatchingFile(path) ?? .forFile(path)
+                newTab(kind: descriptor)
             }
             return
         }
-        tabs.open(files: paths)
+        var standardPaths: [String] = []
+        for path in paths {
+            if let extDescriptor = AppNativeExtensions.shared.descriptorForMatchingFile(path) {
+                if !tabs.isPrivateWindow { tabs.shelf.noteFile(path) }
+                tabs.newTab(extDescriptor)
+            } else {
+                standardPaths.append(path)
+            }
+        }
+        if !standardPaths.isEmpty {
+            tabs.open(files: standardPaths)
+        }
     }
 
     /// A window has its tabs: the files that waited for one open in it, and the settings when they were asked for with no

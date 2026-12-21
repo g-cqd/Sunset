@@ -1,0 +1,50 @@
+; id: authorizeScope
+; claim: formal contract and trap-freedom proof for ExtensionAuthorizationPolicy.authorizeScope(isBaseline:needsReapproval:declaredInManifest:grantedByUser:)
+; expect: sat unsat unsat unsat unsat unsat unsat
+(set-logic QF_BV)
+(declare-const |isBaseline| (_ BitVec 64))
+(declare-const |needsReapproval| (_ BitVec 64))
+(declare-const |declaredInManifest| (_ BitVec 64))
+(declare-const |grantedByUser| (_ BitVec 64))
+
+; obligation: authorizeScope_non_vacuity (preconditions of `ExtensionAuthorizationPolicy.authorizeScope(isBaseline:needsReapproval:declaredInManifest:grantedByUser:)` are satisfiable (non-vacuous))
+(push)
+(assert (and (bvsge |isBaseline| (_ bv0 64)) (bvsle |isBaseline| (_ bv1 64)) (bvsge |needsReapproval| (_ bv0 64)) (bvsle |needsReapproval| (_ bv1 64)) (bvsge |declaredInManifest| (_ bv0 64)) (bvsle |declaredInManifest| (_ bv1 64)) (bvsge |grantedByUser| (_ bv0 64)) (bvsle |grantedByUser| (_ bv1 64))))
+(check-sat)
+(pop)
+
+; obligation: authorizeScope_ensures_1 (postcondition `result >= 0` holds on all exit paths)
+(push)
+(assert (or (and (and (and (bvsge |isBaseline| (_ bv0 64)) (bvsle |isBaseline| (_ bv1 64)) (bvsge |needsReapproval| (_ bv0 64)) (bvsle |needsReapproval| (_ bv1 64)) (bvsge |declaredInManifest| (_ bv0 64)) (bvsle |declaredInManifest| (_ bv1 64)) (bvsge |grantedByUser| (_ bv0 64)) (bvsle |grantedByUser| (_ bv1 64))) (= |isBaseline| (_ bv1 64))) (not (bvsge (_ bv1 64) (_ bv0 64)))) (and (and (and (bvsge |isBaseline| (_ bv0 64)) (bvsle |isBaseline| (_ bv1 64)) (bvsge |needsReapproval| (_ bv0 64)) (bvsle |needsReapproval| (_ bv1 64)) (bvsge |declaredInManifest| (_ bv0 64)) (bvsle |declaredInManifest| (_ bv1 64)) (bvsge |grantedByUser| (_ bv0 64)) (bvsle |grantedByUser| (_ bv1 64))) (not (= |isBaseline| (_ bv1 64)))) (not (bvsge (ite (and (and (= |needsReapproval| (_ bv0 64)) (= |declaredInManifest| (_ bv1 64))) (= |grantedByUser| (_ bv1 64))) (_ bv1 64) (_ bv0 64)) (_ bv0 64))))))
+(check-sat)
+(pop)
+
+; obligation: authorizeScope_ensures_2 (postcondition `result <= 1` holds on all exit paths)
+(push)
+(assert (or (and (and (and (bvsge |isBaseline| (_ bv0 64)) (bvsle |isBaseline| (_ bv1 64)) (bvsge |needsReapproval| (_ bv0 64)) (bvsle |needsReapproval| (_ bv1 64)) (bvsge |declaredInManifest| (_ bv0 64)) (bvsle |declaredInManifest| (_ bv1 64)) (bvsge |grantedByUser| (_ bv0 64)) (bvsle |grantedByUser| (_ bv1 64))) (= |isBaseline| (_ bv1 64))) (not (bvsle (_ bv1 64) (_ bv1 64)))) (and (and (and (bvsge |isBaseline| (_ bv0 64)) (bvsle |isBaseline| (_ bv1 64)) (bvsge |needsReapproval| (_ bv0 64)) (bvsle |needsReapproval| (_ bv1 64)) (bvsge |declaredInManifest| (_ bv0 64)) (bvsle |declaredInManifest| (_ bv1 64)) (bvsge |grantedByUser| (_ bv0 64)) (bvsle |grantedByUser| (_ bv1 64))) (not (= |isBaseline| (_ bv1 64)))) (not (bvsle (ite (and (and (= |needsReapproval| (_ bv0 64)) (= |declaredInManifest| (_ bv1 64))) (= |grantedByUser| (_ bv1 64))) (_ bv1 64) (_ bv0 64)) (_ bv1 64))))))
+(check-sat)
+(pop)
+
+; obligation: authorizeScope_ensures_3 (postcondition `implies(isBaseline == 1, result == 1)` holds on all exit paths)
+(push)
+(assert (or (and (and (and (bvsge |isBaseline| (_ bv0 64)) (bvsle |isBaseline| (_ bv1 64)) (bvsge |needsReapproval| (_ bv0 64)) (bvsle |needsReapproval| (_ bv1 64)) (bvsge |declaredInManifest| (_ bv0 64)) (bvsle |declaredInManifest| (_ bv1 64)) (bvsge |grantedByUser| (_ bv0 64)) (bvsle |grantedByUser| (_ bv1 64))) (= |isBaseline| (_ bv1 64))) (not (=> (= |isBaseline| (_ bv1 64)) (= (_ bv1 64) (_ bv1 64))))) (and (and (and (bvsge |isBaseline| (_ bv0 64)) (bvsle |isBaseline| (_ bv1 64)) (bvsge |needsReapproval| (_ bv0 64)) (bvsle |needsReapproval| (_ bv1 64)) (bvsge |declaredInManifest| (_ bv0 64)) (bvsle |declaredInManifest| (_ bv1 64)) (bvsge |grantedByUser| (_ bv0 64)) (bvsle |grantedByUser| (_ bv1 64))) (not (= |isBaseline| (_ bv1 64)))) (not (=> (= |isBaseline| (_ bv1 64)) (= (ite (and (and (= |needsReapproval| (_ bv0 64)) (= |declaredInManifest| (_ bv1 64))) (= |grantedByUser| (_ bv1 64))) (_ bv1 64) (_ bv0 64)) (_ bv1 64)))))))
+(check-sat)
+(pop)
+
+; obligation: authorizeScope_ensures_4 (postcondition `implies(isBaseline == 0 && needsReapproval == 1, result == 0)` holds on all exit paths)
+(push)
+(assert (or (and (and (and (bvsge |isBaseline| (_ bv0 64)) (bvsle |isBaseline| (_ bv1 64)) (bvsge |needsReapproval| (_ bv0 64)) (bvsle |needsReapproval| (_ bv1 64)) (bvsge |declaredInManifest| (_ bv0 64)) (bvsle |declaredInManifest| (_ bv1 64)) (bvsge |grantedByUser| (_ bv0 64)) (bvsle |grantedByUser| (_ bv1 64))) (= |isBaseline| (_ bv1 64))) (not (=> (and (= |isBaseline| (_ bv0 64)) (= |needsReapproval| (_ bv1 64))) (= (_ bv1 64) (_ bv0 64))))) (and (and (and (bvsge |isBaseline| (_ bv0 64)) (bvsle |isBaseline| (_ bv1 64)) (bvsge |needsReapproval| (_ bv0 64)) (bvsle |needsReapproval| (_ bv1 64)) (bvsge |declaredInManifest| (_ bv0 64)) (bvsle |declaredInManifest| (_ bv1 64)) (bvsge |grantedByUser| (_ bv0 64)) (bvsle |grantedByUser| (_ bv1 64))) (not (= |isBaseline| (_ bv1 64)))) (not (=> (and (= |isBaseline| (_ bv0 64)) (= |needsReapproval| (_ bv1 64))) (= (ite (and (and (= |needsReapproval| (_ bv0 64)) (= |declaredInManifest| (_ bv1 64))) (= |grantedByUser| (_ bv1 64))) (_ bv1 64) (_ bv0 64)) (_ bv0 64)))))))
+(check-sat)
+(pop)
+
+; obligation: authorizeScope_ensures_5 (postcondition `implies(isBaseline == 0 && declaredInManifest == 0, result == 0)` holds on all exit paths)
+(push)
+(assert (or (and (and (and (bvsge |isBaseline| (_ bv0 64)) (bvsle |isBaseline| (_ bv1 64)) (bvsge |needsReapproval| (_ bv0 64)) (bvsle |needsReapproval| (_ bv1 64)) (bvsge |declaredInManifest| (_ bv0 64)) (bvsle |declaredInManifest| (_ bv1 64)) (bvsge |grantedByUser| (_ bv0 64)) (bvsle |grantedByUser| (_ bv1 64))) (= |isBaseline| (_ bv1 64))) (not (=> (and (= |isBaseline| (_ bv0 64)) (= |declaredInManifest| (_ bv0 64))) (= (_ bv1 64) (_ bv0 64))))) (and (and (and (bvsge |isBaseline| (_ bv0 64)) (bvsle |isBaseline| (_ bv1 64)) (bvsge |needsReapproval| (_ bv0 64)) (bvsle |needsReapproval| (_ bv1 64)) (bvsge |declaredInManifest| (_ bv0 64)) (bvsle |declaredInManifest| (_ bv1 64)) (bvsge |grantedByUser| (_ bv0 64)) (bvsle |grantedByUser| (_ bv1 64))) (not (= |isBaseline| (_ bv1 64)))) (not (=> (and (= |isBaseline| (_ bv0 64)) (= |declaredInManifest| (_ bv0 64))) (= (ite (and (and (= |needsReapproval| (_ bv0 64)) (= |declaredInManifest| (_ bv1 64))) (= |grantedByUser| (_ bv1 64))) (_ bv1 64) (_ bv0 64)) (_ bv0 64)))))))
+(check-sat)
+(pop)
+
+; obligation: authorizeScope_ensures_6 (postcondition `implies(isBaseline == 0 && grantedByUser == 0, result == 0)` holds on all exit paths)
+(push)
+(assert (or (and (and (and (bvsge |isBaseline| (_ bv0 64)) (bvsle |isBaseline| (_ bv1 64)) (bvsge |needsReapproval| (_ bv0 64)) (bvsle |needsReapproval| (_ bv1 64)) (bvsge |declaredInManifest| (_ bv0 64)) (bvsle |declaredInManifest| (_ bv1 64)) (bvsge |grantedByUser| (_ bv0 64)) (bvsle |grantedByUser| (_ bv1 64))) (= |isBaseline| (_ bv1 64))) (not (=> (and (= |isBaseline| (_ bv0 64)) (= |grantedByUser| (_ bv0 64))) (= (_ bv1 64) (_ bv0 64))))) (and (and (and (bvsge |isBaseline| (_ bv0 64)) (bvsle |isBaseline| (_ bv1 64)) (bvsge |needsReapproval| (_ bv0 64)) (bvsle |needsReapproval| (_ bv1 64)) (bvsge |declaredInManifest| (_ bv0 64)) (bvsle |declaredInManifest| (_ bv1 64)) (bvsge |grantedByUser| (_ bv0 64)) (bvsle |grantedByUser| (_ bv1 64))) (not (= |isBaseline| (_ bv1 64)))) (not (=> (and (= |isBaseline| (_ bv0 64)) (= |grantedByUser| (_ bv0 64))) (= (ite (and (and (= |needsReapproval| (_ bv0 64)) (= |declaredInManifest| (_ bv1 64))) (= |grantedByUser| (_ bv1 64))) (_ bv1 64) (_ bv0 64)) (_ bv0 64)))))))
+(check-sat)
+(pop)

@@ -5,10 +5,14 @@ extension ExtensionBroker {
     func dispatchElevated(_ request: SunsetBrokerRequest, ctx: RequestContext) async -> SunsetBrokerResponse {
         switch request {
             case .readTerminal(let paneID, let maxLines):
+                let bounded = ExtensionAuthorizationPolicy.clampedTerminalReadLines(
+                    requested: min(max(maxLines, -1_000_000), 1_000_000),
+                    maxCap: 20_000
+                )
                 return .text(
                     ctx.delegate.readTerminal(
                         paneID: paneID,
-                        maxLines: min(max(maxLines, 1), 20_000),
+                        maxLines: bounded,
                         includePrivate: ctx.allowPrivate,
                         redactNoEcho: true
                     )

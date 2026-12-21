@@ -1,0 +1,52 @@
+; id: admitsOpenPaneKind
+; claim: formal contract and trap-freedom proof for ExtensionAuthorizationPolicy.admitsOpenPaneKind(isExtensionKind:isValidSlug:stateKeys:maxKeys:stateBytes:maxBytes:)
+; expect: sat unsat unsat unsat unsat unsat unsat
+(set-logic QF_BV)
+(declare-const |isExtensionKind| (_ BitVec 64))
+(declare-const |isValidSlug| (_ BitVec 64))
+(declare-const |stateKeys| (_ BitVec 64))
+(declare-const |maxKeys| (_ BitVec 64))
+(declare-const |stateBytes| (_ BitVec 64))
+(declare-const |maxBytes| (_ BitVec 64))
+
+; obligation: admitsOpenPaneKind_non_vacuity (preconditions of `ExtensionAuthorizationPolicy.admitsOpenPaneKind(isExtensionKind:isValidSlug:stateKeys:maxKeys:stateBytes:maxBytes:)` are satisfiable (non-vacuous))
+(push)
+(assert (and (bvsge |isExtensionKind| (_ bv0 64)) (bvsle |isExtensionKind| (_ bv1 64)) (bvsge |isValidSlug| (_ bv0 64)) (bvsle |isValidSlug| (_ bv1 64)) (bvsge |stateKeys| (_ bv0 64)) (bvsge |maxKeys| (_ bv0 64)) (bvsge |stateBytes| (_ bv0 64)) (bvsge |maxBytes| (_ bv0 64))))
+(check-sat)
+(pop)
+
+; obligation: admitsOpenPaneKind_ensures_1 (postcondition `result >= 0` holds on all exit paths)
+(push)
+(assert (and (and (bvsge |isExtensionKind| (_ bv0 64)) (bvsle |isExtensionKind| (_ bv1 64)) (bvsge |isValidSlug| (_ bv0 64)) (bvsle |isValidSlug| (_ bv1 64)) (bvsge |stateKeys| (_ bv0 64)) (bvsge |maxKeys| (_ bv0 64)) (bvsge |stateBytes| (_ bv0 64)) (bvsge |maxBytes| (_ bv0 64))) (not (bvsge (ite (and (and (and (= |isExtensionKind| (_ bv1 64)) (= |isValidSlug| (_ bv1 64))) (bvsle |stateKeys| |maxKeys|)) (bvsle |stateBytes| |maxBytes|)) (_ bv1 64) (_ bv0 64)) (_ bv0 64)))))
+(check-sat)
+(pop)
+
+; obligation: admitsOpenPaneKind_ensures_2 (postcondition `result <= 1` holds on all exit paths)
+(push)
+(assert (and (and (bvsge |isExtensionKind| (_ bv0 64)) (bvsle |isExtensionKind| (_ bv1 64)) (bvsge |isValidSlug| (_ bv0 64)) (bvsle |isValidSlug| (_ bv1 64)) (bvsge |stateKeys| (_ bv0 64)) (bvsge |maxKeys| (_ bv0 64)) (bvsge |stateBytes| (_ bv0 64)) (bvsge |maxBytes| (_ bv0 64))) (not (bvsle (ite (and (and (and (= |isExtensionKind| (_ bv1 64)) (= |isValidSlug| (_ bv1 64))) (bvsle |stateKeys| |maxKeys|)) (bvsle |stateBytes| |maxBytes|)) (_ bv1 64) (_ bv0 64)) (_ bv1 64)))))
+(check-sat)
+(pop)
+
+; obligation: admitsOpenPaneKind_ensures_3 (postcondition `implies(isExtensionKind == 0, result == 0)` holds on all exit paths)
+(push)
+(assert (and (and (bvsge |isExtensionKind| (_ bv0 64)) (bvsle |isExtensionKind| (_ bv1 64)) (bvsge |isValidSlug| (_ bv0 64)) (bvsle |isValidSlug| (_ bv1 64)) (bvsge |stateKeys| (_ bv0 64)) (bvsge |maxKeys| (_ bv0 64)) (bvsge |stateBytes| (_ bv0 64)) (bvsge |maxBytes| (_ bv0 64))) (not (=> (= |isExtensionKind| (_ bv0 64)) (= (ite (and (and (and (= |isExtensionKind| (_ bv1 64)) (= |isValidSlug| (_ bv1 64))) (bvsle |stateKeys| |maxKeys|)) (bvsle |stateBytes| |maxBytes|)) (_ bv1 64) (_ bv0 64)) (_ bv0 64))))))
+(check-sat)
+(pop)
+
+; obligation: admitsOpenPaneKind_ensures_4 (postcondition `implies(isValidSlug == 0, result == 0)` holds on all exit paths)
+(push)
+(assert (and (and (bvsge |isExtensionKind| (_ bv0 64)) (bvsle |isExtensionKind| (_ bv1 64)) (bvsge |isValidSlug| (_ bv0 64)) (bvsle |isValidSlug| (_ bv1 64)) (bvsge |stateKeys| (_ bv0 64)) (bvsge |maxKeys| (_ bv0 64)) (bvsge |stateBytes| (_ bv0 64)) (bvsge |maxBytes| (_ bv0 64))) (not (=> (= |isValidSlug| (_ bv0 64)) (= (ite (and (and (and (= |isExtensionKind| (_ bv1 64)) (= |isValidSlug| (_ bv1 64))) (bvsle |stateKeys| |maxKeys|)) (bvsle |stateBytes| |maxBytes|)) (_ bv1 64) (_ bv0 64)) (_ bv0 64))))))
+(check-sat)
+(pop)
+
+; obligation: admitsOpenPaneKind_ensures_5 (postcondition `implies(stateKeys > maxKeys, result == 0)` holds on all exit paths)
+(push)
+(assert (and (and (bvsge |isExtensionKind| (_ bv0 64)) (bvsle |isExtensionKind| (_ bv1 64)) (bvsge |isValidSlug| (_ bv0 64)) (bvsle |isValidSlug| (_ bv1 64)) (bvsge |stateKeys| (_ bv0 64)) (bvsge |maxKeys| (_ bv0 64)) (bvsge |stateBytes| (_ bv0 64)) (bvsge |maxBytes| (_ bv0 64))) (not (=> (bvsgt |stateKeys| |maxKeys|) (= (ite (and (and (and (= |isExtensionKind| (_ bv1 64)) (= |isValidSlug| (_ bv1 64))) (bvsle |stateKeys| |maxKeys|)) (bvsle |stateBytes| |maxBytes|)) (_ bv1 64) (_ bv0 64)) (_ bv0 64))))))
+(check-sat)
+(pop)
+
+; obligation: admitsOpenPaneKind_ensures_6 (postcondition `implies(stateBytes > maxBytes, result == 0)` holds on all exit paths)
+(push)
+(assert (and (and (bvsge |isExtensionKind| (_ bv0 64)) (bvsle |isExtensionKind| (_ bv1 64)) (bvsge |isValidSlug| (_ bv0 64)) (bvsle |isValidSlug| (_ bv1 64)) (bvsge |stateKeys| (_ bv0 64)) (bvsge |maxKeys| (_ bv0 64)) (bvsge |stateBytes| (_ bv0 64)) (bvsge |maxBytes| (_ bv0 64))) (not (=> (bvsgt |stateBytes| |maxBytes|) (= (ite (and (and (and (= |isExtensionKind| (_ bv1 64)) (= |isValidSlug| (_ bv1 64))) (bvsle |stateKeys| |maxKeys|)) (bvsle |stateBytes| |maxBytes|)) (_ bv1 64) (_ bv0 64)) (_ bv0 64))))))
+(check-sat)
+(pop)

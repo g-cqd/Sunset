@@ -2,6 +2,8 @@ import Foundation
 import SunsetConfig
 import SunsetControl
 import SunsetCore
+import SunsetExtensionKit
+import SunsetNativeExtensions
 import SunsetPane
 import SunsetRuntime
 import SunsetShellModel
@@ -52,7 +54,45 @@ import SunsetWeb
             case .read: return read(request)
             case .type: return type(request)
             case .wait: return await wait(request)
+            case .extensions: return listExtensions()
+            case .openExtension: return openExtension(kind: request.pane ?? "", directory: request.text)
         }
+    }
+
+    private static func listExtensions() -> ControlReply {
+        let registry = AppNativeExtensions.shared.registry
+        let items = registry.extensions.map { ext in
+            let grant = registry.grantStore.grant(for: ext.id)
+            return ControlReply.Extension(
+                id: ext.id,
+                displayName: ext.displayName,
+                enabled: grant?.enabled ?? false,
+                paneKinds: ext.manifest?.paneKinds.map(\.kind) ?? [],
+                grantedScopes: Array(grant?.effectiveScopes ?? []).map(\.rawValue).sorted()
+            )
+        }
+        return ControlReply(extensions: items)
+    }
+
+    private static func openExtension(kind: String, directory: String?) -> ControlReply {
+        guard !kind.isEmpty else { return .failure("open-extension requires a pane kind (sunset extensions)") }
+        let descriptorKind = SunsetExtensionPointID.descriptorKind(for: kind)
+        guard let match = AppNativeExtensions.shared.registry.extensionEntry(forDescriptorKind: descriptorKind),
+            AppNativeExtensions.shared.registry.isEnabled(match.extension.id),
+            let paneSpec = match.extension.manifest?.paneKinds.first(where: { $0.kind == match.paneKind })
+        else {
+            return .failure("no enabled native extension for kind '\(kind)'")
+        }
+        var extra: [String: String] = [:]
+        if let directory, !directory.isEmpty {
+            guard let canonical = ExtensionBroker.canonicalAbsolutePath(directory) else {
+                return .failure("invalid directory path '\(directory)'")
+            }
+            extra["directory"] = canonical
+            extra["repo"] = canonical
+        }
+        AppNativeExtensions.shared.openNewPane(extensionEntry: match.extension, paneKind: paneSpec, extraState: extra)
+        return ControlReply(text: descriptorKind)
     }
 
     /// Every pane of every window's tabs, the window in front first.
@@ -92,6 +132,16 @@ import SunsetWeb
     }
 
     private static func run(_ name: String) -> ControlReply {
+        if name.hasPrefix("ext:") {
+            let parts = name.dropFirst(4).split(separator: ":", maxSplits: 1).map(String.init)
+            guard parts.count == 2,
+                let match = AppNativeExtensions.shared.registry.enabledCommands.first(where: {
+                    $0.extension.id == parts[0] && $0.command.id == parts[1]
+                })
+            else { return .failure("no enabled extension command \(name)") }
+            AppNativeExtensions.shared.invokeCommand(extensionEntry: match.extension, command: match.command, in: nil)
+            return ControlReply()
+        }
         guard let id = AppCommand.ID(rawValue: name) else { return .failure("no command \(name) (sunset commands)") }
         guard AppCommandRunner.isEnabled(id) else { return .failure("\(name) would do nothing now") }
         AppCommandRunner.run(id)

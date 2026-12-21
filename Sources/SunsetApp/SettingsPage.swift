@@ -1,5 +1,6 @@
 import SunsetAppCore
 import SunsetConfig
+import SunsetExtensionKit
 import SunsetNativeExtensions
 import SunsetPane
 import SunsetShell
@@ -39,6 +40,17 @@ struct SettingsPage: View {
             .compactMap { Self.byID[$0.id] }
             // The settings of a scope that is off are not found.
             .filter { SettingsSection.showsTopic($0.topic, features) }
+    }
+
+    private var matchingNativeExtensions: [DiscoveredNativeExtension] {
+        guard scoped == nil else { return [] }
+        let needle = content.query.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !needle.isEmpty else { return [] }
+        return AppNativeExtensions.shared.registry.extensionsWithSettings.filter { ext in
+            let keywords = (ext.manifest?.settingsKeywords ?? []).joined(separator: " ")
+            let hay = "\(ext.displayName) \(ext.manifest?.summary ?? "") \(keywords)".lowercased()
+            return hay.contains(needle)
+        }
     }
     /// The look the look settings edit (design 0009): the one chosen, else the one on screen.
     private var editing: SchemeEditing {
@@ -120,8 +132,21 @@ struct SettingsPage: View {
             if content.isSearching {
                 // Searched once a keystroke, then grouped: the results were searched again for each topic shown.
                 let found = results
+                let extMatches = matchingNativeExtensions
                 let byTopic = Dictionary(grouping: found, by: \.topic)
-                if found.isEmpty { ContentUnavailableView.search(text: content.query) }
+                if found.isEmpty && extMatches.isEmpty { ContentUnavailableView.search(text: content.query) }
+                if !extMatches.isEmpty {
+                    Section("Extensions") {
+                        ForEach(extMatches) { ext in
+                            Button {
+                                content.show(NativeExtensionsSettings.topicPrefix + ext.id)
+                            } label: {
+                                Label(ext.displayName, systemImage: ext.symbol)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
                 ForEach(SettingsSearch.panes(of: found.map(\.entry)), id: \.self) { topic in
                     Section(SettingsSection.heading(of: topic)) { rows(byTopic[topic] ?? []) }
                 }

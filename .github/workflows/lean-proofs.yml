@@ -1,0 +1,35 @@
+name: Lean Proofs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Proofs/**"
+      - "Sources/SunsetNativeExtensions/**"
+      - ".github/workflows/lean-proofs.yml"
+  pull_request:
+    paths:
+      - "Proofs/**"
+      - "Sources/SunsetNativeExtensions/**"
+      - ".github/workflows/lean-proofs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lean-proofs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  formal:
+    uses: g-cqd/swift-ci/.github/workflows/formal-proofs.yml@c991c35a75af4b4f03d8208c647b9b4bd4480856 # v0.3.4
+    with:
+      verify-paths: "Sources/SunsetNativeExtensions"
+      emit-smt2: "Proofs/smt"
+      emit-lean-project: "Proofs/SunsetSpec"
+      module-name: "SunsetSpec"
+      proof-paths: "Sources/SunsetNativeExtensions"
+      proof-config: ".fcheck.json"
+      lean-projects: '["Proofs/SunsetSpec"]'
+      lean-audit-module: "SunsetSpec"

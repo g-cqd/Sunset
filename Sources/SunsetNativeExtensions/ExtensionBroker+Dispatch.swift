@@ -60,23 +60,15 @@ extension ExtensionBroker {
     private func dispatchStandard(_ request: SunsetBrokerRequest, ctx: RequestContext) -> SunsetBrokerResponse {
         switch request {
             case .listPanes(let includePrivate):
-                let panes = ctx.delegate.listPanes(includePrivate: includePrivate && ctx.allowPrivate)
-                return .panes(ctx.allowPrivate ? panes : panes.filter { !$0.isPrivate })
+                let allow =
+                    ExtensionAuthorizationPolicy.admitsPrivateAccess(
+                        allowPrivateScope: ctx.allowPrivate ? 1 : 0,
+                        requestedPrivate: includePrivate ? 1 : 0
+                    ) == 1
+                let panes = ctx.delegate.listPanes(includePrivate: allow)
+                return .panes(allow ? panes : panes.filter { !$0.isPrivate })
             case .openPane(let kind, let state, let split):
-                guard let extKind = SunsetExtensionPointID.extensionPaneKind(from: kind),
-                    SunsetExtensionManifest.isValidSlug(extKind)
-                else {
-                    return .denied(
-                        scope: .workspaceManage,
-                        reason:
-                            "openPane only opens extension panes ('ext.<kind>'); use dedicated broker APIs for terminals, web, or files"
-                    )
-                }
-                guard SunsetExtensionCodec.validatePaneState(state) else {
-                    return .error("Pane state exceeds size or key-count limits")
-                }
-                return ctx.delegate.openPane(kind: kind, state: state, split: split).map { .paneOpened(paneID: $0) }
-                    ?? .error("Could not open pane '\(kind)'")
+                return handleOpenPane(kind: kind, state: state, split: split, ctx: ctx)
             case .openFile(let path, let line, let split):
                 guard let canonical = Self.canonicalAbsolutePath(path) else { return .error("Invalid file path") }
                 return ctx.delegate.openFile(canonicalPath: canonical, line: line, split: split)
@@ -116,6 +108,37 @@ extension ExtensionBroker {
             default:
                 return .error("Unhandled standard request")
         }
+    }
+
+    private func handleOpenPane(
+        kind: String,
+        state: [String: String],
+        split: Bool,
+        ctx: RequestContext
+    ) -> SunsetBrokerResponse {
+        let extKind = SunsetExtensionPointID.extensionPaneKind(from: kind)
+        let validSlug = extKind.map(SunsetExtensionManifest.isValidSlug) ?? false
+        let stateBytes = (try? JSONEncoder().encode(state).count) ?? (SunsetExtensionLimits.maxPaneStateBytes + 1)
+        let admitted = ExtensionAuthorizationPolicy.admitsOpenPaneKind(
+            isExtensionKind: extKind != nil ? 1 : 0,
+            isValidSlug: validSlug ? 1 : 0,
+            stateKeys: state.count,
+            maxKeys: SunsetExtensionLimits.maxPaneStateKeys,
+            stateBytes: stateBytes,
+            maxBytes: SunsetExtensionLimits.maxPaneStateBytes
+        )
+        guard admitted == 1 else {
+            if extKind == nil || !validSlug {
+                return .denied(
+                    scope: .workspaceManage,
+                    reason:
+                        "openPane only opens extension panes ('ext.<kind>'); use dedicated broker APIs for terminals, web, or files"
+                )
+            }
+            return .error("Pane state exceeds size or key-count limits")
+        }
+        return ctx.delegate.openPane(kind: kind, state: state, split: split).map { .paneOpened(paneID: $0) }
+            ?? .error("Could not open pane '\(kind)'")
     }
 
     private func handleAlert(

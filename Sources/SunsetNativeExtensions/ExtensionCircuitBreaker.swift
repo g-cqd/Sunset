@@ -18,7 +18,10 @@ public struct ExtensionCircuitBreaker: Sendable {
         var dates = (history[bundleID] ?? []).filter { now.timeIntervalSince($0) <= windowSeconds }
         dates.append(now)
         history[bundleID] = dates
-        if dates.count >= maxCrashes {
+        if ExtensionAuthorizationPolicy.circuitBreakerTrips(
+            crashesInWindow: dates.count,
+            maxCrashes: min(max(maxCrashes, 1), 100)
+        ) == 1 {
             tripped.insert(bundleID)
             return true
         }

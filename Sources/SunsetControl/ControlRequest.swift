@@ -13,6 +13,10 @@ public struct ControlRequest: Codable, Sendable, Equatable {
         case commands
         /// Until a terminal's screen shows a text, or the time is up.
         case wait
+        /// Native ExtensionKit extensions discovered by Sunset.
+        case extensions
+        /// Opens a pane provided by an enabled native extension (`pane` = kind, `text` = optional directory).
+        case openExtension = "open-extension"
     }
 
     public var verb: Verb

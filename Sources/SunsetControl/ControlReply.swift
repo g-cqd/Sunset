@@ -22,19 +22,49 @@ public struct ControlReply: Codable, Sendable, Equatable {
         }
     }
 
+    /// A native extension, as `extensions` tells it.
+    public struct Extension: Codable, Sendable, Equatable {
+        public var id: String
+        public var displayName: String
+        public var enabled: Bool
+        public var paneKinds: [String]
+        public var grantedScopes: [String]
+
+        public init(
+            id: String,
+            displayName: String,
+            enabled: Bool,
+            paneKinds: [String],
+            grantedScopes: [String]
+        ) {
+            self.id = id
+            self.displayName = displayName
+            self.enabled = enabled
+            self.paneKinds = paneKinds
+            self.grantedScopes = grantedScopes
+        }
+    }
+
     public var ok: Bool
     public var error: String?
     public var text: String?
     public var panes: [Pane]?
     public var commands: [String]?
+    public var extensions: [Extension]?
     /// For `read` of a terminal: the line to read from next (`since`) to get only what came after.
     public var next: Int?
 
-    public init(text: String? = nil, panes: [Pane]? = nil, commands: [String]? = nil) {
+    public init(
+        text: String? = nil,
+        panes: [Pane]? = nil,
+        commands: [String]? = nil,
+        extensions: [Extension]? = nil
+    ) {
         ok = true
         self.text = text
         self.panes = panes
         self.commands = commands
+        self.extensions = extensions
     }
 
     public static func failure(_ message: String) -> Self {

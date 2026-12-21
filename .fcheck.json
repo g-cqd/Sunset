@@ -1,0 +1,17 @@
+{
+  "proofs": {
+    "smt2": {
+      "paths": ["Proofs/smt"],
+      "solver": "aemiformal",
+      "verify": true
+    },
+    "require": [
+      "smt2:admitsOpenPaneKind",
+      "smt2:admitsPrivateAccess",
+      "smt2:authorizeHostAdmission",
+      "smt2:authorizeScope",
+      "smt2:circuitBreakerTrips",
+      "smt2:clampedTerminalReadLines"
+    ]
+  }
+}

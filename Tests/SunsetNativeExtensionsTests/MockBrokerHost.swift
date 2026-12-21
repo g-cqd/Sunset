@@ -20,6 +20,14 @@ final class MockBrokerHost: ExtensionBrokerHostDelegate {
     var lastFocusedIncludePrivate: Bool?
     var lastClosedIncludePrivate: Bool?
     var lastMetadata: SunsetPaneMetadata?
+    var lastAlertButtons: [String] = []
+    var lastReadTerminalMaxLines: Int?
+    var lastReadTerminalRedact: Bool?
+    var bookmarkResult: Data? = Data("bm".utf8)
+    var sampleDocuments: [SunsetPaneSummary] = [
+        SunsetPaneSummary(paneID: "doc-pub", spaceName: "Main", kind: "document", title: "Notes", isPrivate: false),
+        SunsetPaneSummary(paneID: "doc-priv", spaceName: "Private", kind: "document", title: "Secret", isPrivate: true)
+    ]
 
     init(root: URL) { self.extensionDataRoot = root }
 
@@ -39,6 +47,7 @@ final class MockBrokerHost: ExtensionBrokerHostDelegate {
         destructiveIndex: Int?
     ) async -> Int {
         lastAlertExtension = extensionName
+        lastAlertButtons = buttons
         return alertAnswer
     }
 
@@ -68,15 +77,21 @@ final class MockBrokerHost: ExtensionBrokerHostDelegate {
         return true
     }
     func activeTerminalDirectory(includePrivate: Bool) -> String? { "/Users/gc/Developer" }
-    func listDocuments(includePrivate: Bool) -> [SunsetPaneSummary] { [] }
+    func listDocuments(includePrivate: Bool) -> [SunsetPaneSummary] {
+        includePrivate ? sampleDocuments : sampleDocuments.filter { !$0.isPrivate }
+    }
     func readDocument(paneID: String, includePrivate: Bool) -> String? { "doc text" }
     func createDocument(title: String?, content: String) -> String? { "doc-1" }
-    func listWebTabs(includePrivate: Bool) -> [SunsetPaneSummary] { [] }
+    func listWebTabs(includePrivate: Bool) -> [SunsetPaneSummary] {
+        includePrivate ? samplePanes : samplePanes.filter { !$0.isPrivate }
+    }
     func postNotification(extensionName: String, title: String, body: String) { notificationsPosted += 1 }
     func writeClipboard(text: String) {}
     func updateStatusItem(bundleID: String, text: String?, symbol: String?, tooltip: String?) {}
     func readTerminal(paneID: String?, maxLines: Int, includePrivate: Bool, redactNoEcho: Bool) -> String? {
-        redactNoEcho ? "redacted-ok" : "raw"
+        lastReadTerminalMaxLines = maxLines
+        lastReadTerminalRedact = redactNoEcho
+        return redactNoEcho ? "redacted-ok" : "raw"
     }
     func writeTerminal(paneID: String?, text: String, includePrivate: Bool) -> Bool {
         terminalWritten.append(text)
@@ -87,7 +102,7 @@ final class MockBrokerHost: ExtensionBrokerHostDelegate {
         navigatedURLs.append(url)
         return true
     }
-    func createWorkspaceBookmark(canonicalPath: String, readWrite: Bool) -> Data? { Data("bm".utf8) }
+    func createWorkspaceBookmark(canonicalPath: String, readWrite: Bool) -> Data? { bookmarkResult }
     func readClipboard() -> String? { "clip" }
     func sendToAsk(prompt: String, contextTitle: String?, workingDirectory: String?) -> Bool { true }
 }

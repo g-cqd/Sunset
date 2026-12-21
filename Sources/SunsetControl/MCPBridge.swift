@@ -47,6 +47,11 @@ public struct MCPBridge {
             )
         }
         lines += reply.commands ?? []
+        for ext in reply.extensions ?? [] {
+            let state = ext.enabled ? "enabled" : "disabled"
+            let kinds = ext.paneKinds.isEmpty ? "none" : ext.paneKinds.joined(separator: ",")
+            lines.append("\(ext.id) (\(state)) \(ext.displayName) [kinds: \(kinds)]")
+        }
         if let text = reply.text { lines.append(text) }
         // A model follows a terminal by reading again from it.
         if let next = reply.next { lines.append("[next: \(next)]") }

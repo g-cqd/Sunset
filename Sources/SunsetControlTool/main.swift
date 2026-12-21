@@ -78,7 +78,11 @@ guard let verbName = words.first, let verb = ControlRequest.Verb(rawValue: verbN
 let rest = Array(words.dropFirst())
 var request = ControlRequest(verb, lines: lines, timeout: timeout, since: since)
 switch verb {
-    case .list, .commands: break
+    case .list, .commands, .extensions: break
+    case .openExtension:
+        guard rest.count == 1 || rest.count == 2 else { fail("open-extension takes a kind and an optional directory") }
+        request.pane = rest[0]
+        request.text = rest.count == 2 ? rest[1] : nil
     case .read: request.pane = rest.first ?? "shown"
     case .type, .wait:
         guard rest.count == 2 else { fail("\(verbName) takes a pane and a text") }
@@ -109,5 +113,12 @@ if let panes = reply.panes {
     }
 }
 if let commands = reply.commands { commands.forEach { print($0) } }
+if let extensions = reply.extensions {
+    for ext in extensions {
+        let mark = ext.enabled ? "*" : " "
+        let kinds = ext.paneKinds.joined(separator: ",")
+        print("\(mark) \(ext.id)  \(ext.displayName)  [\(kinds)]")
+    }
+}
 if let text = reply.text { print(text) }
 if let next = reply.next, since != nil { FileHandle.standardError.write(Data("next: \(next)\n".utf8)) }

@@ -45,6 +45,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/g-cqd/Obfuscation.git", from: "0.1.2"),
+        .package(url: "https://github.com/g-cqd/Contracts.git", from: "0.2.8"),
         .package(url: "https://github.com/g-cqd/Aemi.git", from: "0.1.14"),
         .package(url: "https://github.com/g-cqd/TerminalKit.git", from: "0.1.6"),
         .package(
@@ -116,7 +117,14 @@ let package = Package(
         ),
         module("SunsetExtensionKit", [.product(name: "AemiKernel", package: "aemi")]),
         tests("SunsetExtensionKitTests", ["SunsetExtensionKit"]),
-        module("SunsetNativeExtensions", ["SunsetExtensionKit", .product(name: "AemiKernel", package: "aemi")]),
+        module(
+            "SunsetNativeExtensions",
+            [
+                "SunsetExtensionKit",
+                .product(name: "AemiKernel", package: "aemi"),
+                .product(name: "Contracts", package: "Contracts")
+            ]
+        ),
         tests("SunsetNativeExtensionsTests", ["SunsetNativeExtensions", "SunsetExtensionKit"]),
         module(
             "SunsetApp",

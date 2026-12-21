@@ -65,6 +65,21 @@ public final class ExtensionBroker {
         guard currentInFlight < SunsetExtensionLimits.maxConcurrentBrokerCalls else {
             return .error("Too many concurrent host requests")
         }
+        let hostOK = ExtensionAuthorizationPolicy.authorizeHostAdmission(
+            mdmForbids: delegate.forbidsExtensionsByPolicy ? 1 : 0,
+            enabled: grant.enabled ? 1 : 0,
+            inFlight: currentInFlight,
+            maxInFlight: SunsetExtensionLimits.maxConcurrentBrokerCalls
+        )
+        let scopeOK = ExtensionAuthorizationPolicy.authorizeScope(
+            isBaseline: required.isImplicit ? 1 : 0,
+            needsReapproval: grant.needsReapproval ? 1 : 0,
+            declaredInManifest: manifestScopes.contains(required) ? 1 : 0,
+            grantedByUser: effective.contains(required) ? 1 : 0
+        )
+        guard hostOK == 1 && scopeOK == 1 else {
+            return .denied(scope: required, reason: "Denied by formal authorization policy")
+        }
         inFlightCounts[bundleID] = currentInFlight + 1
         defer { inFlightCounts[bundleID] = max(0, inFlightCounts[bundleID, default: 1] - 1) }
 
@@ -98,8 +113,11 @@ public final class ExtensionBroker {
     /// Deterministic, filesystem-safe isolated storage directory inside `extensionDataRoot` (`0700`).
     public static func isolatedStorageURL(root: URL, bundleID: String) -> URL {
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: ".-"))
-        let safeName = String(bundleID.unicodeScalars.map { allowed.contains($0) ? Character($0) : "_" })
-            .trimmingCharacters(in: CharacterSet(charactersIn: "."))
+        var safeName = String(bundleID.unicodeScalars.map { allowed.contains($0) ? Character($0) : "_" })
+        while safeName.contains("..") {
+            safeName = safeName.replacingOccurrences(of: "..", with: "_")
+        }
+        safeName = safeName.trimmingCharacters(in: CharacterSet(charactersIn: "."))
         return root.appendingPathComponent(safeName.isEmpty ? "extension" : safeName, isDirectory: true)
     }
 }
