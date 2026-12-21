@@ -54,7 +54,7 @@ let package = Package(
         .package(url: "https://github.com/g-cqd/AemiJSON.git", from: "0.2.9"),
         .package(
             url: "https://github.com/g-cqd/AemiMCP.git",
-            from: "0.1.4",
+            from: "0.1.5",
             traits: []
         ),
         .package(url: "https://github.com/g-cqd/AemiRegex.git", from: "0.1.2"),
