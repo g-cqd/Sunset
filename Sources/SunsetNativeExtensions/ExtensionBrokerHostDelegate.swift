@@ -35,8 +35,8 @@ public protocol ExtensionBrokerHostDelegate: AnyObject {
     func listPanes(includePrivate: Bool) -> [SunsetPaneSummary]
     func openPane(kind: String, state: [String: String], split: Bool) -> String?
     func openFile(canonicalPath: String, line: Int?, split: Bool) -> String?
-    func focusPane(paneID: String) -> Bool
-    func closePane(paneID: String) -> Bool
+    func focusPane(paneID: String, includePrivate: Bool) -> Bool
+    func closePane(paneID: String, includePrivate: Bool) -> Bool
     func activeTerminalDirectory(includePrivate: Bool) -> String?
     func listDocuments(includePrivate: Bool) -> [SunsetPaneSummary]
     func readDocument(paneID: String, includePrivate: Bool) -> String?

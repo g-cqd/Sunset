@@ -17,9 +17,15 @@ final class MockBrokerHost: ExtensionBrokerHostDelegate {
         SunsetPaneSummary(paneID: "priv-1", spaceName: "Private", kind: "web", title: "Bank", isPrivate: true)
     ]
 
+    var lastFocusedIncludePrivate: Bool?
+    var lastClosedIncludePrivate: Bool?
+    var lastMetadata: SunsetPaneMetadata?
+
     init(root: URL) { self.extensionDataRoot = root }
 
-    func updatePaneMetadata(bundleID: String, sessionID: UUID, metadata: SunsetPaneMetadata) {}
+    func updatePaneMetadata(bundleID: String, sessionID: UUID, metadata: SunsetPaneMetadata) {
+        lastMetadata = metadata
+    }
     func persistPaneState(bundleID: String, sessionID: UUID, state: [String: String]) {}
     func requestPaneFocus(bundleID: String, sessionID: UUID) {}
     func requestPaneClose(bundleID: String, sessionID: UUID) {}
@@ -53,8 +59,14 @@ final class MockBrokerHost: ExtensionBrokerHostDelegate {
         openedFiles.append(canonicalPath)
         return "file-pane"
     }
-    func focusPane(paneID: String) -> Bool { true }
-    func closePane(paneID: String) -> Bool { true }
+    func focusPane(paneID: String, includePrivate: Bool) -> Bool {
+        lastFocusedIncludePrivate = includePrivate
+        return true
+    }
+    func closePane(paneID: String, includePrivate: Bool) -> Bool {
+        lastClosedIncludePrivate = includePrivate
+        return true
+    }
     func activeTerminalDirectory(includePrivate: Bool) -> String? { "/Users/gc/Developer" }
     func listDocuments(includePrivate: Bool) -> [SunsetPaneSummary] { [] }
     func readDocument(paneID: String, includePrivate: Bool) -> String? { "doc text" }

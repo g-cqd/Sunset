@@ -18,6 +18,8 @@ final class AppNativeExtensions {
 
     var livePanes: [UUID: WeakPane] = [:]
     var statusItems: [String: StatusItem] = [:]
+    /// Canonical paths explicitly picked by the user via `openFilePanel` in this session (eligible for workspace bookmarks).
+    var userPickedPaths: Set<String> = []
 
     struct StatusItem: Equatable {
         let bundleID: String
@@ -51,7 +53,14 @@ final class AppNativeExtensions {
     }
 
     func broadcastGrantedScopes(for bundleID: String) {
-        let scopes = Array(registry.grantStore.grant(for: bundleID)?.effectiveScopes ?? [])
+        let grant = registry.grantStore.grant(for: bundleID)
+        let scopes = Array(grant?.effectiveScopes ?? [])
+        if grant?.enabled != true {
+            statusItems[bundleID] = nil
+            broker.revokeSessionApprovals(for: bundleID)
+        } else if !scopes.contains(.terminalWrite) {
+            broker.revokeSessionApprovals(for: bundleID)
+        }
         for pane in livePanes.values.compactMap(\.value) where pane.bundleID == bundleID {
             pane.pushGrantedScopes(scopes)
         }

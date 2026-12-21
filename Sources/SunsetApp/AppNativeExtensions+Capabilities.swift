@@ -7,6 +7,7 @@ import SunsetExtensionKit
 import SunsetMarkdown
 import SunsetPane
 import SunsetShellModel
+import SunsetStorage
 import SunsetTerminalModel
 import SunsetWeb
 
@@ -116,6 +117,17 @@ extension AppNativeExtensions {
     }
 
     func createWorkspaceBookmark(canonicalPath: String, readWrite: Bool) -> Data? {
+        // Hard block: never mint bookmarks inside Sunset's own private storage/vault directory.
+        let sunsetRoot = URL(filePath: StoragePlaces.current.directory).standardizedFileURL.resolvingSymlinksInPath()
+            .path
+        if canonicalPath == sunsetRoot || canonicalPath.hasPrefix(sunsetRoot + "/") {
+            return nil
+        }
+        // Only authorize paths contained within an open non-private Sunset workspace folder or a user-picked path.
+        let authorizedRoots = authorizedWorkspaceRoots()
+        guard authorizedRoots.contains(where: { canonicalPath == $0 || canonicalPath.hasPrefix($0 + "/") }) else {
+            return nil
+        }
         let options: URL.BookmarkCreationOptions =
             readWrite ? [.withSecurityScope] : [.withSecurityScope, .securityScopeAllowOnlyReadAccess]
         return try? URL(filePath: canonicalPath)
@@ -124,6 +136,25 @@ extension AppNativeExtensions {
                 includingResourceValuesForKeys: nil,
                 relativeTo: nil
             )
+    }
+
+    private func authorizedWorkspaceRoots() -> Set<String> {
+        var roots = userPickedPaths
+        for entry in TabRegistry.shared.allWindows() where !entry.tabs.isPrivateWindow {
+            for paneID in entry.tabs.workspace.items.flatMap(\.panes) {
+                guard let content = entry.tabs.content(paneID) else { continue }
+                if let dir = (content as? TerminalModel)?.directory, !dir.isEmpty {
+                    roots.insert(URL(filePath: dir).standardizedFileURL.resolvingSymlinksInPath().path)
+                } else if let doc = content as? DocumentContent, let file = doc.file {
+                    roots.insert(file.deletingLastPathComponent().standardizedFileURL.resolvingSymlinksInPath().path)
+                } else if let fileView = content as? FileViewContent {
+                    roots.insert(
+                        fileView.url.deletingLastPathComponent().standardizedFileURL.resolvingSymlinksInPath().path
+                    )
+                }
+            }
+        }
+        return roots
     }
 
     func readClipboard() -> String? { NSPasteboard.general.string(forType: .string) }

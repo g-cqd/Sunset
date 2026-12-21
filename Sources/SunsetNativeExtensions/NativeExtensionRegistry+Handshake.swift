@@ -132,15 +132,22 @@ extension NativeExtensionRegistry {
                 }
                 pending?.resume(with: result)
             }
+            let watchdog = Task {
+                try? await Task.sleep(for: .seconds(SunsetExtensionLimits.defaultRPCTimeoutSeconds))
+                finish(.failure(Self.handshakeError(14, "Manifest handshake timed out")))
+            }
             let proxy =
                 connection.remoteObjectProxyWithErrorHandler { error in
+                    watchdog.cancel()
                     finish(.failure(error))
                 } as? any SunsetExtensionXPCChannel
             guard let proxy else {
+                watchdog.cancel()
                 finish(.failure(Self.handshakeError(10, "Invalid extension XPC proxy")))
                 return
             }
             proxy.deliverHostFrame(payload, attachment: nil) { data, _ in
+                watchdog.cancel()
                 guard let data else {
                     finish(.failure(Self.handshakeError(11, "Empty manifest reply")))
                     return

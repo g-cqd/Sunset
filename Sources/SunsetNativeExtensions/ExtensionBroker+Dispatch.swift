@@ -13,7 +13,11 @@ extension ExtensionBroker {
     private func dispatchBaseline(_ request: SunsetBrokerRequest, ctx: RequestContext) async -> SunsetBrokerResponse {
         switch request {
             case .updateMetadata(let sessionID, let metadata):
-                ctx.delegate.updatePaneMetadata(bundleID: ctx.bundleID, sessionID: sessionID, metadata: metadata)
+                ctx.delegate.updatePaneMetadata(
+                    bundleID: ctx.bundleID,
+                    sessionID: sessionID,
+                    metadata: Self.clampedMetadata(metadata)
+                )
                 return .ok
             case .persistState(let sessionID, let state):
                 guard SunsetExtensionCodec.validatePaneState(state) else {
@@ -31,25 +35,15 @@ extension ExtensionBroker {
                 ctx.delegate.handleBubbledKeyEvent(bundleID: ctx.bundleID, sessionID: sessionID, chord: chord)
                 return .ok
             case .presentAlert(let title, let message, let buttons, let destructiveIndex):
-                let bounded = Array(buttons.prefix(4))
-                let clamped = destructiveIndex.flatMap { ($0 >= 0 && $0 < bounded.count) ? $0 : nil }
-                let idx = await ctx.delegate.presentAttributedAlert(
-                    extensionName: ctx.manifest.displayName,
-                    title: String(title.prefix(SunsetExtensionManifest.maxTitleLength)),
-                    message: String(message.prefix(1024)),
-                    buttons: bounded.isEmpty ? ["OK"] : bounded,
-                    destructiveIndex: clamped
+                return await handleAlert(
+                    title: title,
+                    message: message,
+                    buttons: buttons,
+                    destructiveIndex: destructiveIndex,
+                    ctx: ctx
                 )
-                return .alertResult(buttonIndex: idx)
             case .openFilePanel(let title, let files, let dirs, let multiple):
-                let picked = await ctx.delegate.openFilePanel(
-                    extensionName: ctx.manifest.displayName,
-                    title: String(title.prefix(SunsetExtensionManifest.maxTitleLength)),
-                    canChooseFiles: files,
-                    canChooseDirectories: dirs,
-                    allowsMultiple: multiple
-                )
-                return .paths(picked)
+                return await handleFilePanel(title: title, files: files, dirs: dirs, multiple: multiple, ctx: ctx)
             case .storageDirectory:
                 let dir = Self.isolatedStorageURL(root: ctx.delegate.extensionDataRoot, bundleID: ctx.bundleID)
                 try? FileManager.default.createDirectory(
@@ -69,6 +63,15 @@ extension ExtensionBroker {
                 let panes = ctx.delegate.listPanes(includePrivate: includePrivate && ctx.allowPrivate)
                 return .panes(ctx.allowPrivate ? panes : panes.filter { !$0.isPrivate })
             case .openPane(let kind, let state, let split):
+                guard let extKind = SunsetExtensionPointID.extensionPaneKind(from: kind),
+                    SunsetExtensionManifest.isValidSlug(extKind)
+                else {
+                    return .denied(
+                        scope: .workspaceManage,
+                        reason:
+                            "openPane only opens extension panes ('ext.<kind>'); use dedicated broker APIs for terminals, web, or files"
+                    )
+                }
                 guard SunsetExtensionCodec.validatePaneState(state) else {
                     return .error("Pane state exceeds size or key-count limits")
                 }
@@ -77,13 +80,13 @@ extension ExtensionBroker {
             case .openFile(let path, let line, let split):
                 guard let canonical = Self.canonicalAbsolutePath(path) else { return .error("Invalid file path") }
                 return ctx.delegate.openFile(canonicalPath: canonical, line: line, split: split)
-                    .map {
-                        .paneOpened(paneID: $0)
-                    } ?? .error("Could not open file")
+                    .map { .paneOpened(paneID: $0) } ?? .error("Could not open file")
             case .focusPane(let paneID):
-                return ctx.delegate.focusPane(paneID: paneID) ? .ok : .error("Pane not found")
+                return ctx.delegate.focusPane(paneID: paneID, includePrivate: ctx.allowPrivate)
+                    ? .ok : .error("Pane not found")
             case .closePane(let paneID):
-                return ctx.delegate.closePane(paneID: paneID) ? .ok : .error("Pane not found")
+                return ctx.delegate.closePane(paneID: paneID, includePrivate: ctx.allowPrivate)
+                    ? .ok : .error("Pane not found")
             case .activeTerminalDirectory:
                 return .directory(ctx.delegate.activeTerminalDirectory(includePrivate: ctx.allowPrivate))
             case .listDocuments:
@@ -106,7 +109,7 @@ extension ExtensionBroker {
                 ctx.delegate.updateStatusItem(
                     bundleID: ctx.bundleID,
                     text: text.map { String($0.prefix(64)) },
-                    symbol: symbol,
+                    symbol: symbol.map { String($0.prefix(64)) },
                     tooltip: tooltip.map { String($0.prefix(256)) }
                 )
                 return .ok
@@ -115,54 +118,48 @@ extension ExtensionBroker {
         }
     }
 
-    private func dispatchElevated(_ request: SunsetBrokerRequest, ctx: RequestContext) async -> SunsetBrokerResponse {
-        switch request {
-            case .readTerminal(let paneID, let maxLines):
-                return .text(
-                    ctx.delegate.readTerminal(
-                        paneID: paneID,
-                        maxLines: min(max(maxLines, 1), 20_000),
-                        includePrivate: ctx.allowPrivate,
-                        redactNoEcho: true
-                    )
-                )
-            case .writeTerminal(let paneID, let text):
-                return await handleTerminalWrite(paneID: paneID, text: text, ctx: ctx)
-            case .spawnTerminal(let directory, let command):
-                let canonicalDir = directory.flatMap(Self.canonicalAbsolutePath)
-                if directory != nil, canonicalDir == nil { return .error("Invalid directory path") }
-                return ctx.delegate.spawnTerminal(directory: canonicalDir, command: command)
-                    .map {
-                        .paneOpened(paneID: $0)
-                    } ?? .error("Could not spawn terminal")
-            case .navigateWeb(let paneID, let rawURL, let newTab):
-                guard let url = Self.validatedWebURL(rawURL) else {
-                    return .denied(scope: .webNavigate, reason: "Only http:// and https:// URLs are allowed")
-                }
-                return ctx.delegate.navigateWeb(
-                    paneID: paneID,
-                    url: url,
-                    newTab: newTab,
-                    includePrivate: ctx.allowPrivate
-                ) ? .ok : .error("Could not navigate web tab")
-            case .requestWorkspaceBookmark(let path, let readWrite):
-                guard let canonical = Self.canonicalAbsolutePath(path) else { return .error("Invalid workspace path") }
-                return ctx.delegate.createWorkspaceBookmark(canonicalPath: canonical, readWrite: readWrite)
-                    .map {
-                        .bookmark($0)
-                    } ?? .error("Could not create security-scoped bookmark")
-            case .readClipboard:
-                return .text(ctx.delegate.readClipboard())
-            case .sendToAsk(let prompt, let contextTitle, let workingDirectory):
-                let canonicalDir = workingDirectory.flatMap(Self.canonicalAbsolutePath)
-                return ctx.delegate.sendToAsk(
-                    prompt: prompt,
-                    contextTitle: contextTitle,
-                    workingDirectory: canonicalDir
-                ) ? .ok : .error("Ask bridge unavailable")
-            default:
-                return .error("Unhandled elevated request")
+    private func handleAlert(
+        title: String,
+        message: String,
+        buttons: [String],
+        destructiveIndex: Int?,
+        ctx: RequestContext
+    ) async -> SunsetBrokerResponse {
+        guard activeDialogs.insert(ctx.bundleID).inserted else {
+            return .error("A dialog from this extension is already open")
         }
+        defer { activeDialogs.remove(ctx.bundleID) }
+        let bounded = Array(buttons.prefix(4))
+        let clamped = destructiveIndex.flatMap { ($0 >= 0 && $0 < bounded.count) ? $0 : nil }
+        let idx = await ctx.delegate.presentAttributedAlert(
+            extensionName: ctx.manifest.displayName,
+            title: String(title.prefix(SunsetExtensionManifest.maxTitleLength)),
+            message: String(message.prefix(1024)),
+            buttons: bounded.isEmpty ? ["OK"] : bounded,
+            destructiveIndex: clamped
+        )
+        return .alertResult(buttonIndex: idx)
+    }
+
+    private func handleFilePanel(
+        title: String,
+        files: Bool,
+        dirs: Bool,
+        multiple: Bool,
+        ctx: RequestContext
+    ) async -> SunsetBrokerResponse {
+        guard activeDialogs.insert(ctx.bundleID).inserted else {
+            return .error("A dialog from this extension is already open")
+        }
+        defer { activeDialogs.remove(ctx.bundleID) }
+        let picked = await ctx.delegate.openFilePanel(
+            extensionName: ctx.manifest.displayName,
+            title: String(title.prefix(SunsetExtensionManifest.maxTitleLength)),
+            canChooseFiles: files,
+            canChooseDirectories: dirs,
+            allowsMultiple: multiple
+        )
+        return .paths(picked)
     }
 
     private func postNotification(title: String, body: String, ctx: RequestContext) -> SunsetBrokerResponse {
@@ -178,30 +175,16 @@ extension ExtensionBroker {
         return .ok
     }
 
-    private func handleTerminalWrite(paneID: String?, text: String, ctx: RequestContext) async -> SunsetBrokerResponse {
-        let needsPrompt: Bool =
-            switch ctx.grant.terminalWritePolicy {
-                case .allow: false
-                case .oncePerSession: !sessionApprovedTerminalWrite.contains(ctx.bundleID)
-                case .alwaysAsk: true
-            }
-        if needsPrompt {
-            let preview = String(text.prefix(120)).replacingOccurrences(of: "\n", with: "↵")
-            let answer = await ctx.delegate.presentAttributedAlert(
-                extensionName: ctx.manifest.displayName,
-                title: "Allow typing into terminal?",
-                message: "“\(ctx.manifest.displayName)” wants to send text to your terminal:\n\(preview)",
-                buttons: ["Cancel", "Allow"],
-                destructiveIndex: nil
-            )
-            guard answer == 1 else {
-                return .denied(scope: .terminalWrite, reason: "User declined terminal write")
-            }
-            if ctx.grant.terminalWritePolicy == .oncePerSession {
-                sessionApprovedTerminalWrite.insert(ctx.bundleID)
-            }
-        }
-        return ctx.delegate.writeTerminal(paneID: paneID, text: text, includePrivate: ctx.allowPrivate)
-            ? .ok : .error("Target terminal unavailable")
+    private static func clampedMetadata(_ metadata: SunsetPaneMetadata) -> SunsetPaneMetadata {
+        SunsetPaneMetadata(
+            title: String(metadata.title.prefix(SunsetExtensionManifest.maxTitleLength)),
+            detail: metadata.detail.map { String($0.prefix(200)) },
+            symbol: String(metadata.symbol.prefix(64)),
+            progress: metadata.progress.map { min(max($0, 0), 1) },
+            isEdited: metadata.isEdited,
+            closeWarning: metadata.closeWarning.map { String($0.prefix(300)) },
+            searchTerms: Array(metadata.searchTerms.prefix(32).map { String($0.prefix(80)) }),
+            activeDirectory: metadata.activeDirectory.flatMap(canonicalAbsolutePath)
+        )
     }
 }

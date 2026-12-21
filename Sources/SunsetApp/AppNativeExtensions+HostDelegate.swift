@@ -80,7 +80,12 @@ extension AppNativeExtensions: ExtensionBrokerHostDelegate {
             let button = alert.addButton(withTitle: label)
             if idx == destructiveIndex { button.hasDestructiveAction = true }
         }
-        let response = alert.runModal()
+        let response: NSApplication.ModalResponse
+        if let window = TabRegistry.shared.actingWindow ?? NSApp.keyWindow {
+            response = await alert.beginSheetModal(for: window)
+        } else {
+            response = alert.runModal()
+        }
         return max(0, response.rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue)
     }
 
@@ -96,7 +101,16 @@ extension AppNativeExtensions: ExtensionBrokerHostDelegate {
         panel.canChooseFiles = canChooseFiles
         panel.canChooseDirectories = canChooseDirectories
         panel.allowsMultipleSelection = allowsMultiple
-        return panel.runModal() == .OK ? panel.urls.map(\.path) : []
+        let response: NSApplication.ModalResponse
+        if let window = TabRegistry.shared.actingWindow ?? NSApp.keyWindow {
+            response = await panel.beginSheetModal(for: window)
+        } else {
+            response = panel.runModal()
+        }
+        guard response == .OK else { return [] }
+        let paths = panel.urls.map { $0.standardizedFileURL.resolvingSymlinksInPath().path }
+        userPickedPaths.formUnion(paths)
+        return paths
     }
 
     func listPanes(includePrivate: Bool) -> [SunsetPaneSummary] {
@@ -133,9 +147,9 @@ extension AppNativeExtensions: ExtensionBrokerHostDelegate {
         return openDescriptor(PaneDescriptor.forFile(canonicalPath), split: split)
     }
 
-    func focusPane(paneID: String) -> Bool {
+    func focusPane(paneID: String, includePrivate: Bool) -> Bool {
         guard let id = PaneID(uuidString: paneID) else { return false }
-        for entry in TabRegistry.shared.allWindows() {
+        for entry in TabRegistry.shared.allWindows() where includePrivate || !entry.tabs.isPrivateWindow {
             for item in entry.tabs.workspace.items where item.panes.contains(id) {
                 entry.tabs.select(item: item.id)
                 entry.tabs.focus(id)
@@ -146,9 +160,10 @@ extension AppNativeExtensions: ExtensionBrokerHostDelegate {
         return false
     }
 
-    func closePane(paneID: String) -> Bool {
+    func closePane(paneID: String, includePrivate: Bool) -> Bool {
         guard let id = PaneID(uuidString: paneID) else { return false }
-        for entry in TabRegistry.shared.allWindows() where entry.tabs.content(id) != nil {
+        for entry in TabRegistry.shared.allWindows()
+        where (includePrivate || !entry.tabs.isPrivateWindow) && entry.tabs.content(id) != nil {
             entry.tabs.close(pane: id)
             return true
         }

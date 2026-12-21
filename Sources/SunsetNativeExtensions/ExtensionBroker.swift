@@ -16,12 +16,19 @@ public final class ExtensionBroker {
     private let grantStore: NativeExtensionGrantStore
     private weak var delegate: (any ExtensionBrokerHostDelegate)?
     private var inFlightCounts: [String: Int] = [:]
+    var activeDialogs: Set<String> = []
     var lastNotificationTime: [String: Date] = [:]
     var sessionApprovedTerminalWrite: Set<String> = []
 
     public init(grantStore: NativeExtensionGrantStore, delegate: any ExtensionBrokerHostDelegate) {
         self.grantStore = grantStore
         self.delegate = delegate
+    }
+
+    /// Clears transient per-session approvals (such as `oncePerSession` terminal write) when an extension is disabled
+    /// or its scopes are revoked.
+    public func revokeSessionApprovals(for bundleID: String) {
+        sessionApprovedTerminalWrite.remove(bundleID)
     }
 
     /// Evaluates and dispatches a single capability-brokered request from an authenticated extension.
