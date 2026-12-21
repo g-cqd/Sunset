@@ -49,7 +49,7 @@ let package = Package(
         .package(url: "https://github.com/g-cqd/TerminalKit.git", from: "0.1.5"),
         .package(
             url: "https://github.com/g-cqd/AemiMarkdown.git",
-            from: "0.2.0"
+            from: "0.2.1"
         ),
         .package(url: "https://github.com/g-cqd/AemiJSON.git", from: "0.2.9"),
         .package(
