@@ -55,14 +55,37 @@ extension DocumentContent {
     package func open(link url: URL, in place: LinkPlace) {
         guard url.isFileURL else {
             let scheme = url.scheme?.lowercased()
-            return onOpen(scheme == "http" || scheme == "https" ? .web(url) : .system(url), place)
+            if scheme == "http" || scheme == "https" {
+                return onOpen(.web(url), place)
+            }
+            // Only forward safe external link schemes to Launch Services; reject arbitrary
+            // URL handlers (`ssh:`, `smb:`, `javascript:`, custom app schemes) from documents (CWE-284).
+            if let scheme, Self.safeSystemSchemes.contains(scheme) {
+                return onOpen(.system(url), place)
+            }
+            return
         }
         var isFolder: ObjCBool = false
         guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isFolder), !isFolder.boolValue else {
-            // A folder is the Finder's; a file that is not there opens as a document that says so.
-            return isFolder.boolValue ? onOpen(.system(url), place) : openDocument(at: url.path, place: place)
+            // A macOS `.app` bundle (or other package bundle) is a directory on disk — never launch it
+            // via `NSWorkspace.shared.open` from a document link (CWE-78). Only plain directories go to Finder.
+            if isFolder.boolValue, !Self.isBundleOrPackage(url) {
+                return onOpen(.system(url), place)
+            }
+            return isFolder.boolValue ? () : openDocument(at: url.path, place: place)
         }
         openDocument(at: url.path, place: place)
+    }
+
+    private static let safeSystemSchemes: Set<String> = ["mailto", "tel"]
+
+    private static func isBundleOrPackage(_ url: URL) -> Bool {
+        let ext = url.pathExtension.lowercased()
+        if ["app", "pkg", "mpkg", "prefpane", "workflow", "action", "plugin", "bundle", "kext", "xpc"].contains(ext) {
+            return true
+        }
+        let values = try? url.resolvingSymlinksInPath().resourceValues(forKeys: [.isPackageKey, .isApplicationKey])
+        return values?.isApplication == true || values?.isPackage == true
     }
 
     private func openDocument(at path: String, place: LinkPlace) {

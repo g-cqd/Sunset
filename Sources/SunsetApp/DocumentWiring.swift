@@ -1,4 +1,5 @@
 import AppKit
+import SunsetAppCore
 import SunsetMarkdown
 import SunsetPane
 import SunsetShell
@@ -34,7 +35,12 @@ import SunsetWeb
                     }
                     if let page = page as? WebContent { WebOpening.wire(page, in: tabs) }
                     put(page, place, beside: content, in: tabs)
-                case .system(let url): NSWorkspace.shared.open(url)
+                case .system(let url):
+                    if url.isFileURL, FileLinkTarget.isProgram(url) {
+                        NSWorkspace.shared.activateFileViewerSelecting([url])
+                    } else {
+                        NSWorkspace.shared.open(url)
+                    }
             }
         }
     }

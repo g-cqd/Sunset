@@ -96,6 +96,13 @@ struct DeltaArchiveTests {
         let badHttp = try #require(URL(string: "http://github.com/g-cqd/sunset/releases/download/v1/a.zip"))
         let badHost = try #require(URL(string: "https://evil.example/a.zip"))
         let badRepo = try #require(URL(string: "https://github.com/other/repo/releases/download/v1/a.zip"))
+        let badTraversal = try #require(
+            URL(string: "https://github.com/g-cqd/sunset/../../other/repo/releases/download/v1/a.zip")
+        )
+        let badEncodedTraversal = try #require(
+            URL(string: "https://github.com/g-cqd/sunset/%2e%2e/%2e%2e/other/repo/a.zip")
+        )
+        let badUserinfo = try #require(URL(string: "https://user@github.com/g-cqd/sunset/releases/a.zip"))
         #expect(UpdateURLPolicy.isAllowed(ok1))
         #expect(UpdateURLPolicy.isAllowed(ok2))
         #expect(UpdateURLPolicy.isAllowed(ok3))
@@ -103,5 +110,8 @@ struct DeltaArchiveTests {
         #expect(!UpdateURLPolicy.isAllowed(badHttp))
         #expect(!UpdateURLPolicy.isAllowed(badHost))
         #expect(!UpdateURLPolicy.isAllowed(badRepo))
+        #expect(!UpdateURLPolicy.isAllowed(badTraversal))
+        #expect(!UpdateURLPolicy.isAllowed(badEncodedTraversal))
+        #expect(!UpdateURLPolicy.isAllowed(badUserinfo))
     }
 }

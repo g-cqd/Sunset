@@ -117,7 +117,12 @@ package import WebKit
             return .allow
         }
         if let here = webView.url, url.fragment != nil, Self.sameDocument(url, here) { return .allow }
-        onLink(url)
+        // Only forward links that the user explicitly clicked; script-initiated navigations
+        // (`window.location = ...`, `<meta http-equiv="refresh">`) must never trigger external
+        // app/scheme opens (CWE-78 / CWE-284).
+        if action.navigationType == .linkActivated {
+            onLink(url)
+        }
         return .cancel
     }
 

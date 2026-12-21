@@ -73,6 +73,15 @@ extension DocumentContentTests {
         if case .system(let url) = opened[2] { #expect(url == mail) } else { Issue.record("the system") }
         if case .system = opened[3] {} else { Issue.record("a folder is the Finder's") }
         #expect(pane.base == URL(fileURLWithPath: root, isDirectory: true))
+
+        // Hostile non-safe schemes and `.app` bundles must never dispatch to `.system` (CWE-78 / CWE-284).
+        let before = opened.count
+        let appBundle = URL(fileURLWithPath: root + "/Fake.app")
+        try FileManager.default.createDirectory(at: appBundle, withIntermediateDirectories: true)
+        pane.open(link: appBundle, modifiers: [])
+        pane.open(link: try #require(URL(string: "ssh://attacker.example")), modifiers: [])
+        pane.open(link: try #require(URL(string: "smb://attacker.example/share")), modifiers: [])
+        #expect(opened.count == before, "bundles and unsafe URL schemes are refused")
         pane.stop()
     }
 
