@@ -1,3 +1,4 @@
+import AemiJSON
 import Foundation
 import SunsetExtensionKit
 import Testing
@@ -112,7 +113,7 @@ struct SunsetExtensionKitTests {
     @Test("Wire codec rejects duplicate JSON keys via AemiJSON")
     func wireCodecRejectsDuplicateKeys() {
         let smuggled = Data(#"{"id":"a","id":"b","displayName":"X","summary":"","version":"1"}"#.utf8) as NSData
-        #expect(throws: (any Error).self) {
+        #expect(throws: JSONError.self) {
             _ = try SunsetExtensionCodec.decode(SunsetExtensionManifest.self, from: smuggled)
         }
     }

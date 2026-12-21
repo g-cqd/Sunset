@@ -122,7 +122,7 @@ let package = Package(
                 .product(name: "AemiJSON", package: "AemiJSON")
             ]
         ),
-        tests("SunsetExtensionKitTests", ["SunsetExtensionKit"]),
+        tests("SunsetExtensionKitTests", ["SunsetExtensionKit", .product(name: "AemiJSON", package: "AemiJSON")]),
         module(
             "SunsetNativeExtensions",
             [
