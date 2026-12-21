@@ -1,5 +1,6 @@
 import Observation
 import SunsetConfig
+import SunsetNativeExtensions
 import SunsetPane
 import SunsetShell
 import SwiftUI
@@ -38,7 +39,11 @@ final class SettingsContent: PaneContent, PaneViewMaking {
 
     /// The page a saved descriptor says; a topic that is no longer one is the first.
     init(_ descriptor: PaneDescriptor) {
-        topic = SettingsSection.shown(for: descriptor.state["topic"]) ?? SettingsSection.all[0].topics[0].id
+        if let saved = descriptor.state["topic"], saved.hasPrefix(NativeExtensionsSettings.topicPrefix) {
+            topic = saved
+        } else {
+            topic = SettingsSection.shown(for: descriptor.state["topic"]) ?? SettingsSection.all[0].topics[0].id
+        }
         showsMore = descriptor.state["more"] == "true"
     }
 
@@ -48,6 +53,11 @@ final class SettingsContent: PaneContent, PaneViewMaking {
 
     /// A row of a list of sections and topics was chosen: its page is shown, and the search ends.
     func show(_ selection: String) {
+        if selection.hasPrefix(NativeExtensionsSettings.topicPrefix) {
+            query = ""
+            topic = selection
+            return
+        }
         guard let shown = SettingsSection.shown(for: selection, profileOnly: scope != nil) else { return }
         query = ""
         topic = shown
@@ -59,7 +69,14 @@ final class SettingsContent: PaneContent, PaneViewMaking {
         "Settings"
     }
     var detail: String? {
-        isSearching ? "Search" : SettingsSection.heading(of: topic)
+        if isSearching { return "Search" }
+        if topic.hasPrefix(NativeExtensionsSettings.topicPrefix) {
+            let bundleID = String(topic.dropFirst(NativeExtensionsSettings.topicPrefix.count))
+            let name =
+                AppNativeExtensions.shared.registry.extensionEntry(forBundleID: bundleID)?.displayName ?? bundleID
+            return "Extensions \u{203A} \(name)"
+        }
+        return SettingsSection.heading(of: topic)
     }
     var glyph: PaneGlyph {
         .symbol(PaneDescriptor.settingsSymbol)

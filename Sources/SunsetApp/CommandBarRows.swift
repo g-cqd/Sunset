@@ -37,6 +37,7 @@ import SunsetWeb
         if documents, chip == nil { rows += documentRows(bar, typed: typed, tabs: tabs) }
         // A terminal or a document made as a page is: last, so that Return still does what it did.
         rows += newKindRows(bar, typed: chip == nil ? typed : nil, tabs: tabs)
+        rows += NativeExtensionCommandRows.matchingRows(bar, typed: chip == nil ? typed : nil, tabs: tabs)
         CommandRows.place(into: &rows, typed: chip == nil ? typed : nil, tabs: tabs)
         guard web else { return rows }
         if chip == nil {
@@ -67,7 +68,9 @@ import SunsetWeb
     private static func purposeRows(_ bar: CommandBar, tabs: TabsModel) -> [ChoiceRow] {
         if case .moveToSpace(let item) = bar.purpose { return SpaceRows.moveTargets(item, bar: bar, tabs: tabs) }
         guard bar.purpose == .newTab else { return tabs.barResults(bar).map { tab($0, bar: bar, tabs: tabs) } }
-        return NewKindChoices.newTab(typed: bar.query, scopes: tabs.scopes).map { newKind($0, bar: bar, tabs: tabs) }
+        let builtin = NewKindChoices.newTab(typed: bar.query, scopes: tabs.scopes)
+            .map { newKind($0, bar: bar, tabs: tabs) }
+        return builtin + NativeExtensionCommandRows.paneRows(query: bar.query, bar: bar, tabs: tabs)
     }
 
     /// The documents of the store and the files opened lately whose title matches; not a file twice when its path is

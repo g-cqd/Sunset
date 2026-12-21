@@ -54,6 +54,9 @@ import SunsetWeb
                 help.onChange = changed
                 return help
             default:
+                if let extPane = AppNativeExtensions.shared.makePane(for: descriptor, onChange: changed) {
+                    return extPane
+                }
                 return UnknownContent(descriptor)
         }
     }

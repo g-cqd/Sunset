@@ -1,5 +1,6 @@
 import SunsetConfig
 import SunsetMetrics
+import SunsetNativeExtensions
 import SunsetPane
 import SunsetShell
 import SwiftUI
@@ -48,6 +49,14 @@ struct SettingsTopicList: View {
                     ForEach(section.topics.filter { content?.scope == nil || $0.hasProfileSettings }) { topic in
                         row(topic.title, symbol: nil, selected: topic.id == shown?.topic.id, tag: topic.id)
                     }
+                }
+            }
+            let extSettings = AppNativeExtensions.shared.registry.extensionsWithSettings
+            if content?.scope == nil, !extSettings.isEmpty {
+                Divider().padding(.vertical, Design.Space.xs)
+                ForEach(extSettings) { ext in
+                    let tag = NativeExtensionsSettings.topicPrefix + ext.id
+                    row(ext.displayName, symbol: ext.symbol, selected: content?.topic == tag, tag: tag)
                 }
             }
             if let help {

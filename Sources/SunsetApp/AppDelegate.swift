@@ -23,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         KeySequenceMonitor.start()
         // Each profile's extensions, from its folder, before any page is made.
         ExtensionHosts.shared.root = URL(filePath: StoragePlaces.current.extensions)
+        AppNativeExtensions.shared.start()
         AppExtensionWindows.start()
         AppExtensionTabs.start()
         ExtensionHosts.shared.installFromStore = { link, profile in

@@ -1,5 +1,6 @@
 import SunsetAppCore
 import SunsetConfig
+import SunsetNativeExtensions
 import SunsetPane
 import SunsetShell
 import SunsetShellBridge
@@ -89,7 +90,21 @@ struct SettingsPage: View {
         }
     }
 
+    @ViewBuilder
     private var page: some View {
+        if !content.isSearching,
+            content.topic.hasPrefix(NativeExtensionsSettings.topicPrefix),
+            let ext = AppNativeExtensions.shared.registry.extensionEntry(
+                forBundleID: String(content.topic.dropFirst(NativeExtensionsSettings.topicPrefix.count))
+            )
+        {
+            ExtensionSettingsSceneView(extensionEntry: ext)
+        } else {
+            standardFormPage
+        }
+    }
+
+    private var standardFormPage: some View {
         Form {
             ScopeRow(content: content)
             if showsSchemes {

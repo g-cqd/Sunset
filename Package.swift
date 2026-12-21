@@ -34,7 +34,7 @@ let package = Package(
     products: [
         "SunsetCore", "SunsetHost", "SunsetPane", "SunsetShell", "SunsetTerminal", "SunsetWeb", "SunsetConfig",
         "SunsetStorage", "SunsetDocuments", "SunsetQuickLookKit", "SunsetPrivate", "SunsetRender", "SunsetRenderMac",
-        "SunsetRenderMetal", "SunsetCredentials", "SunsetControl"
+        "SunsetRenderMetal", "SunsetCredentials", "SunsetControl", "SunsetExtensionKit"
     ]
     .map { Product.library(name: $0, targets: [$0]) } + [
         .executable(name: "sunset-run", targets: ["SunsetRun"]),
@@ -110,15 +110,19 @@ let package = Package(
         ),
         .executableTarget(
             name: "SunsetAppMain",
-            dependencies: ["SunsetApp"],
+            dependencies: ["SunsetApp", "SunsetExtensionKit"],
             path: "Sources/SunsetAppMain",
             swiftSettings: strictSettings
         ),
+        module("SunsetExtensionKit", []),
+        tests("SunsetExtensionKitTests", ["SunsetExtensionKit"]),
+        module("SunsetNativeExtensions", ["SunsetExtensionKit"]),
+        tests("SunsetNativeExtensionsTests", ["SunsetNativeExtensions", "SunsetExtensionKit"]),
         module(
             "SunsetApp",
             [
                 "SunsetRuntime", "SunsetAppCore", "SunsetHelp", "SunsetConfig", "SunsetCore", "SunsetHost",
-                "SunsetPane",
+                "SunsetPane", "SunsetExtensionKit", "SunsetNativeExtensions",
                 "SunsetPrivate", "SunsetRender", "SunsetStorage", "SunsetDocuments", "SunsetRenderMac",
                 "SunsetRenderMetal", "SunsetShell", "SunsetShellBridge", "SunsetTerminal", "SunsetWeb",
                 "SunsetMarkdown", "SunsetMetrics", "SunsetImport", "SunsetCredentials", "SunsetSiteData",

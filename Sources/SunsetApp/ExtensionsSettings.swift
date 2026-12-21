@@ -12,6 +12,11 @@ struct ExtensionsSettings: View {
     @State private var removing: (host: ExtensionHost, entry: ExtensionStore.Installed)?
 
     var body: some View {
+        NativeExtensionsSettings { tag in
+            if let tabs = TabRegistry.shared.tabs(for: TabRegistry.shared.actingWindow) {
+                AppSettings.show(tag, in: tabs)
+            }
+        }
         ForEach(spaces.profiles.profiles, id: \.profile.id) { profile in
             if let host = ExtensionHosts.shared.host(for: profile.profile.isFirst ? nil : profile.profile.id) {
                 Section {
