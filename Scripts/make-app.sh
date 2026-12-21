@@ -67,6 +67,32 @@ printf '%s\n' "$otool_out" | grep -q "DYLD_FRAMEWORK_PATH=@executable_path/../Fr
 mkdir -p "$output"
 rm -rf "$output/Sunset.app"
 ditto "$built" "$output/Sunset.app"
+
+# Optional native ExtensionKit .appex embedding (colon-separated paths in SUNSET_EMBED_EXTENSIONS):
+# copies each .appex into Sunset.app/Contents/Extensions and re-signs the outer bundle with the same identity.
+if [ -n "${SUNSET_EMBED_EXTENSIONS:-}" ]; then
+    sign_identity="$(codesign -dvv "$output/Sunset.app" 2>&1 | sed -n 's/^Authority=//p' | sed -n 1p || true)"
+    mkdir -p "$output/Sunset.app/Contents/Extensions"
+    IFS=':' read -r -a ext_paths <<< "$SUNSET_EMBED_EXTENSIONS"
+    for ext_path in "${ext_paths[@]}"; do
+        [ -z "$ext_path" ] && continue
+        [ -d "$ext_path" ] || { echo "make-app: extension bundle not found: $ext_path" >&2; exit 1; }
+        ext_name="$(basename "$ext_path")"
+        rm -rf "$output/Sunset.app/Contents/Extensions/$ext_name"
+        ditto "$ext_path" "$output/Sunset.app/Contents/Extensions/$ext_name"
+        if [ -n "$sign_identity" ]; then
+            codesign --force --sign "$sign_identity" --options runtime --timestamp "$output/Sunset.app/Contents/Extensions/$ext_name"
+        else
+            codesign --force --sign - --timestamp=none "$output/Sunset.app/Contents/Extensions/$ext_name"
+        fi
+    done
+    if [ -n "$sign_identity" ]; then
+        codesign --force --sign "$sign_identity" --options runtime --entitlements App/Sunset.entitlements --timestamp "$output/Sunset.app"
+    else
+        codesign --force --sign - --entitlements App/Sunset.entitlements --timestamp=none "$output/Sunset.app"
+    fi
+    codesign --verify --deep --strict "$output/Sunset.app" || { echo "make-app: embedded extension re-sign failed" >&2; exit 1; }
+fi
 # A build is not the Mac's browser: macOS sent a link from another app to a copy in .build once (2026-11-20, a test copy
 # then ran with the person's settings). Only the installed app stays known to Launch Services.
 lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
