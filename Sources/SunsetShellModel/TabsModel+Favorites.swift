@@ -219,31 +219,25 @@ extension TabsModel {
     }
 }
 
-/// Dragging across the line between the Favorites and the tabs: a tab dropped above it is kept, an entry dropped below it leaves the Favorites.
+/// Dragging across the line between Favorites and tabs.
 extension TabsModel {
-    /// Whether what is dragged can be dropped on the row of the kept entry `target` (a tab is kept beside it, an entry moves beside it).
     package func canDrop(onEntry target: Favorites.NodeID) -> Bool {
         if case .entry(target)? = dragged { return false }
         guard let place = favorites.favorites.location(of: target) else { return false }
         return canDropDragged(in: .favorites(in: place.parent, at: place.index))
     }
 
-    /// Drops what is dragged before or after the row of the kept entry `target`, in the folder that holds it.
     @discardableResult
     package func dropDragged(onEntry target: Favorites.NodeID, after: Bool) -> Bool {
         if draggedSelection != nil { return dropSelection(nextTo: target, after: after) }
         guard canDrop(onEntry: target), let place = favorites.favorites.location(of: target) else { return false }
-        // Whatever it is (a tab, a split, a favourite, a tile, a document), it goes there.
         return dropDragged(in: .favorites(in: place.parent, at: place.index + (after ? 1 : 0)))
     }
 
-    /// Whether what is dragged can be dropped on the line under the Favorites: a tab or a document, kept at their end.
     package var canDropOnFavoritesLine: Bool {
-        if draggedSelection != nil { return true }
-        return canDropDragged(in: .favorites(in: nil, at: nil))
+        draggedSelection != nil || canDropDragged(in: .favorites(in: nil, at: nil))
     }
 
-    /// Drops a dragged tab on the line under the Favorites: it is kept at their end.
     @discardableResult
     package func dropDraggedOnFavoritesLine() -> Bool {
         if draggedSelection != nil { return dropSelection(into: nil) }

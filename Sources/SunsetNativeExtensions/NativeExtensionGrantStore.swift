@@ -1,92 +1,13 @@
 public import Foundation
 public import SunsetExtensionKit
 
-/// User consent policy for the high-privilege `terminal.write` scope.
-public enum TerminalWritePolicy: String, Codable, CaseIterable, Equatable, Sendable {
-    case alwaysAsk = "always-ask"
-    case oncePerSession = "once-per-session"
-    case allow = "allow"
-
-    public var label: String {
-        switch self {
-            case .alwaysAsk: "Ask every time"
-            case .oncePerSession: "Ask once per session"
-            case .allow: "Always allow"
-        }
-    }
-}
-
-/// Persisted trust & capability grant record pinned to an extension's cryptographic signing identity.
-public struct NativeExtensionGrant: Codable, Equatable, Sendable {
-    public var bundleIdentifier: String
-    public var pinnedTeamID: String?
-    public var pinnedCDHash: String
-    public var wasSandboxed: Bool
-    public var enabled: Bool
-    public var grantedScopes: Set<SunsetExtensionScope>
-    public var inPrivateWindows: Bool
-    public var terminalWritePolicy: TerminalWritePolicy
-    public var needsReapproval: Bool
-    public var reapprovalReason: String?
-
-    public init(
-        bundleIdentifier: String,
-        pinnedTeamID: String?,
-        pinnedCDHash: String,
-        wasSandboxed: Bool,
-        enabled: Bool,
-        grantedScopes: Set<SunsetExtensionScope>,
-        inPrivateWindows: Bool = false,
-        terminalWritePolicy: TerminalWritePolicy = .oncePerSession,
-        needsReapproval: Bool = false,
-        reapprovalReason: String? = nil
-    ) {
-        self.bundleIdentifier = bundleIdentifier
-        self.pinnedTeamID = pinnedTeamID
-        self.pinnedCDHash = pinnedCDHash
-        self.wasSandboxed = wasSandboxed
-        self.enabled = enabled
-        self.grantedScopes = grantedScopes.union(SunsetExtensionScope.baselineSet)
-        self.inPrivateWindows = inPrivateWindows
-        self.terminalWritePolicy = terminalWritePolicy
-        self.needsReapproval = needsReapproval
-        self.reapprovalReason = reapprovalReason
-    }
-
-    public var effectiveScopes: Set<SunsetExtensionScope> {
-        guard enabled else { return [] }
-        if needsReapproval { return SunsetExtensionScope.baselineSet }
-        var scopes = grantedScopes.union(SunsetExtensionScope.baselineSet)
-        if !inPrivateWindows { scopes.remove(.privateWindows) }
-        return scopes
-    }
-}
-
-/// Shared 0700/0600 atomic JSON persistence helper for native extension state files.
-enum PrivateJSONStore {
-    static func load<T: Decodable>(_ type: T.Type, from fileURL: URL?) -> T? {
-        guard let fileURL, let data = try? Data(contentsOf: fileURL) else { return nil }
-        return try? JSONDecoder().decode(type, from: data)
-    }
-
-    static func save<T: Encodable>(_ value: T, to fileURL: URL?) {
-        guard let fileURL else { return }
-        let fm = FileManager.default
-        let dir = fileURL.deletingLastPathComponent()
-        try? fm.createDirectory(at: dir, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        guard let data = try? encoder.encode(value) else { return }
-        try? data.write(to: fileURL, options: .atomic)
-        try? fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: fileURL.path)
-    }
-}
-
 /// Persists native extension grants and enforces Team ID / CDHash / sandbox-downgrade pinning.
 @MainActor
 public final class NativeExtensionGrantStore {
     private let fileURL: URL?
     private(set) public var grants: [String: NativeExtensionGrant] = [:]
+    /// Most recently observed peer identity per bundle ID, preserved so user re-approval re-pins accurately.
+    private var latestObservedPeers: [String: VerifiedPeerIdentity] = [:]
 
     public init(directory: URL? = nil) {
         self.fileURL = directory?.appendingPathComponent("grants.json")
@@ -103,6 +24,7 @@ public final class NativeExtensionGrantStore {
         peer: VerifiedPeerIdentity,
         isFirstPartyBundled: Bool
     ) -> NativeExtensionGrant? {
+        latestObservedPeers[peer.bundleIdentifier] = peer
         guard var record = grants[peer.bundleIdentifier] else { return nil }
         if !peer.isValid {
             revoke(&record, reason: "Code signature invalid")
@@ -129,15 +51,17 @@ public final class NativeExtensionGrantStore {
         enabled: Bool = true,
         inPrivateWindows: Bool = false
     ) -> NativeExtensionGrant {
+        let effectivePeer = peer ?? latestObservedPeers[bundleIdentifier]
+        let existing = grants[bundleIdentifier]
         let record = NativeExtensionGrant(
             bundleIdentifier: bundleIdentifier,
-            pinnedTeamID: peer?.teamIdentifier,
-            pinnedCDHash: peer?.cdHash ?? "",
-            wasSandboxed: peer?.isSandboxed ?? false,
+            pinnedTeamID: effectivePeer?.teamIdentifier ?? existing?.pinnedTeamID,
+            pinnedCDHash: effectivePeer?.cdHash ?? existing?.pinnedCDHash ?? "",
+            wasSandboxed: effectivePeer?.isSandboxed ?? existing?.wasSandboxed ?? false,
             enabled: enabled,
             grantedScopes: scopes.union(SunsetExtensionScope.baselineSet),
             inPrivateWindows: inPrivateWindows,
-            terminalWritePolicy: grants[bundleIdentifier]?.terminalWritePolicy ?? .oncePerSession,
+            terminalWritePolicy: existing?.terminalWritePolicy ?? .oncePerSession,
             needsReapproval: false,
             reapprovalReason: nil
         )
@@ -168,6 +92,7 @@ public final class NativeExtensionGrantStore {
 
     public func remove(for bundleID: String) {
         grants[bundleID] = nil
+        latestObservedPeers[bundleID] = nil
         PrivateJSONStore.save(grants, to: fileURL)
     }
 

@@ -41,6 +41,7 @@ final class ExtensionPaneContent: PaneContent, PaneViewMaking {
     @ObservationIgnored var onFocusRequest: () -> Void = {}
     @ObservationIgnored private var activeConnection: NSXPCConnection?
     @ObservationIgnored private var persistTask: Task<Void, Never>?
+    @ObservationIgnored private var currentTopInset: Double = 0
 
     init(
         extensionEntry: DiscoveredNativeExtension,
@@ -72,6 +73,20 @@ final class ExtensionPaneContent: PaneContent, PaneViewMaking {
         self.focused = focused
         self.visible = visible
         if changed { sendContextUpdate() }
+    }
+
+    func updateTopInset(_ inset: Double) {
+        guard abs(currentTopInset - inset) > 0.5 else { return }
+        currentTopInset = inset
+        sendContextUpdate()
+    }
+
+    func refreshTheme() {
+        sendContextUpdate()
+    }
+
+    func pushGrantedScopes(_ scopes: [SunsetExtensionScope]) {
+        sendHostMessage(.updateGrantedScopes(scopes))
     }
 
     func stop() {
@@ -164,13 +179,13 @@ final class ExtensionPaneContent: PaneContent, PaneViewMaking {
         }
     }
 
-    private func sendContextUpdate(topInset: Double = 0) {
+    private func sendContextUpdate() {
         let theme = SunsetThemeContext(
             isDark: !AppConfiguration.shared.isLight,
-            topInset: topInset,
+            topInset: currentTopInset,
             focused: focused,
             visible: visible,
-            isPrivateWindow: false
+            isPrivateWindow: AppNativeExtensions.shared.isPrivateWindow(for: self)
         )
         sendHostMessage(.updateContext(sessionID: sessionID, context: theme))
     }

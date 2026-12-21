@@ -1,3 +1,4 @@
+internal import AemiKernel
 internal import ExtensionFoundation
 internal import Foundation
 public import SunsetExtensionKit
@@ -122,25 +123,32 @@ extension NativeExtensionRegistry {
 
         let payload = try SunsetExtensionCodec.encode(SunsetHostToExtensionMessage.describeManifest)
         let reply: SunsetExtensionReply = try await withCheckedThrowingContinuation { continuation in
+            let gate = Locked<CheckedContinuation<SunsetExtensionReply, any Error>?>(continuation)
+            let finish: @Sendable (Result<SunsetExtensionReply, any Error>) -> Void = { result in
+                let pending: CheckedContinuation<SunsetExtensionReply, any Error>? = gate.withLock { slot in
+                    let taken = slot
+                    slot = nil
+                    return taken
+                }
+                pending?.resume(with: result)
+            }
             let proxy =
                 connection.remoteObjectProxyWithErrorHandler { error in
-                    continuation.resume(throwing: error)
+                    finish(.failure(error))
                 } as? any SunsetExtensionXPCChannel
             guard let proxy else {
-                continuation.resume(throwing: Self.handshakeError(10, "Invalid extension XPC proxy"))
+                finish(.failure(Self.handshakeError(10, "Invalid extension XPC proxy")))
                 return
             }
             proxy.deliverHostFrame(payload, attachment: nil) { data, _ in
                 guard let data else {
-                    continuation.resume(throwing: Self.handshakeError(11, "Empty manifest reply"))
+                    finish(.failure(Self.handshakeError(11, "Empty manifest reply")))
                     return
                 }
                 do {
-                    continuation.resume(
-                        returning: try SunsetExtensionCodec.decode(SunsetExtensionReply.self, from: data)
-                    )
+                    finish(.success(try SunsetExtensionCodec.decode(SunsetExtensionReply.self, from: data)))
                 } catch {
-                    continuation.resume(throwing: error)
+                    finish(.failure(error))
                 }
             }
         }

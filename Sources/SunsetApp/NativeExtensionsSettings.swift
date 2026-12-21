@@ -1,6 +1,3 @@
-import AppKit
-import ExtensionFoundation
-import ExtensionKit
 import SunsetConfig
 import SunsetExtensionKit
 import SunsetNativeExtensions
@@ -8,11 +5,6 @@ import SunsetShell
 import SwiftUI
 
 /// Settings ▸ Extensions: manages native macOS ExtensionKit extensions alongside Web Extensions.
-///
-/// Displays every discovered native extension, lets the user approve system extensions via
-/// `EXAppExtensionBrowserViewController`, toggle enable/private-window access, review and toggle every requested
-/// capability scope individually (grouped with risk badges), configure `terminal.write` confirmation policy, and
-/// open the extension's live `"settings"` scene directly inside Sunset Settings.
 struct NativeExtensionsSettings: View {
     private let registry = AppNativeExtensions.shared.registry
     @State private var showingSystemBrowser = false
@@ -53,7 +45,7 @@ struct NativeExtensionsSettings: View {
                 }
                 .padding(Design.Space.m)
                 Divider()
-                SystemExtensionBrowserRepresentable()
+                SystemExtensionBrowserView()
                     .frame(minWidth: 520, minHeight: 360)
             }
         }
@@ -80,13 +72,28 @@ struct NativeExtensionsSettings: View {
                 }
                 Toggle(
                     "In private windows",
-                    isOn: Binding(get: { inPrivate }, set: { registry.setInPrivate($0, for: ext.id) })
+                    isOn: Binding(
+                        get: { inPrivate },
+                        set: {
+                            registry.setInPrivate($0, for: ext.id)
+                            AppNativeExtensions.shared.broadcastGrantedScopes(for: ext.id)
+                        }
+                    )
                 )
                 .choiceBox()
                 .disabled(!enabled)
-                Toggle("On", isOn: Binding(get: { enabled }, set: { registry.setEnabled($0, for: ext.id) }))
-                    .labelsHidden()
-                    .settingSwitch()
+                Toggle(
+                    "On",
+                    isOn: Binding(
+                        get: { enabled },
+                        set: {
+                            registry.setEnabled($0, for: ext.id)
+                            AppNativeExtensions.shared.broadcastGrantedScopes(for: ext.id)
+                        }
+                    )
+                )
+                .labelsHidden()
+                .settingSwitch()
             }
         } label: {
             HStack(spacing: Design.Space.s) {
@@ -122,6 +129,7 @@ struct NativeExtensionsSettings: View {
                 Button("Re-approve") {
                     let scopes = Set(requested).filter { $0.tier != .elevated }
                     registry.grantStore.approve(bundleIdentifier: ext.id, peer: nil, scopes: scopes, enabled: true)
+                    AppNativeExtensions.shared.broadcastGrantedScopes(for: ext.id)
                 }
             }
         }
@@ -174,7 +182,9 @@ struct NativeExtensionsSettings: View {
             .font(Design.Text.detail)
         }
     }
+}
 
+extension NativeExtensionsSettings {
     private func scopeToggleRow(
         scope: SunsetExtensionScope,
         bundleID: String,
@@ -183,7 +193,10 @@ struct NativeExtensionsSettings: View {
         Toggle(
             isOn: Binding(
                 get: { grant?.grantedScopes.contains(scope) == true },
-                set: { registry.setScope(scope, granted: $0, for: bundleID) }
+                set: {
+                    registry.setScope(scope, granted: $0, for: bundleID)
+                    AppNativeExtensions.shared.broadcastGrantedScopes(for: bundleID)
+                }
             )
         ) {
             VStack(alignment: .leading, spacing: 2) {
@@ -209,60 +222,4 @@ struct NativeExtensionsSettings: View {
             }
         }
     }
-}
-
-/// Hosts an extension's live `"settings"` scene directly inside Sunset Settings when selected in the Settings list.
-struct ExtensionSettingsSceneView: View {
-    let extensionEntry: DiscoveredNativeExtension
-    @State private var reloadGeneration = 0
-    @State private var errorMessage: String?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: Design.Space.s) {
-                Image(systemName: extensionEntry.symbol)
-                Text("Extensions \u{203A} \(extensionEntry.displayName)")
-                    .font(.headline)
-                Spacer()
-                if let ver = extensionEntry.manifest?.version, !ver.isEmpty {
-                    Text("v\(ver)").font(Design.Text.detail).foregroundStyle(.secondary)
-                }
-            }
-            .padding(.horizontal, Design.Space.l)
-            .padding(.vertical, Design.Space.m)
-            Divider()
-
-            if let errorMessage {
-                VStack(spacing: Design.Space.m) {
-                    Text("Settings view unavailable").font(.headline)
-                    Text(errorMessage).font(Design.Text.detail).foregroundStyle(.secondary)
-                    Button("Retry") {
-                        self.errorMessage = nil
-                        reloadGeneration &+= 1
-                    }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                ExtensionSceneHostView(
-                    identity: extensionEntry.identity,
-                    sceneID: SunsetExtensionPointID.settingsSceneID,
-                    reloadGeneration: reloadGeneration,
-                    bundleID: extensionEntry.id,
-                    manifestProvider: { extensionEntry.manifest },
-                    onActivate: { _ in errorMessage = nil },
-                    onDeactivate: { err in if let err { errorMessage = err.localizedDescription } }
-                )
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-}
-
-private struct SystemExtensionBrowserRepresentable: NSViewControllerRepresentable {
-    func makeNSViewController(context: Context) -> EXAppExtensionBrowserViewController {
-        EXAppExtensionBrowserViewController()
-    }
-
-    func updateNSViewController(_ nsViewController: EXAppExtensionBrowserViewController, context: Context) {}
 }

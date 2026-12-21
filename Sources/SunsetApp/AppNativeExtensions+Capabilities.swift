@@ -129,8 +129,20 @@ extension AppNativeExtensions {
     func readClipboard() -> String? { NSPasteboard.general.string(forType: .string) }
 
     func sendToAsk(prompt: String, contextTitle: String?, workingDirectory: String?) -> Bool {
+        // Persist the context payload to a private 0600 file rather than clobbering the user's clipboard.
+        let dir = URL(filePath: NSTemporaryDirectory(), directoryHint: .isDirectory)
+            .appendingPathComponent("sunset-ask-handoff", isDirectory: true)
+        try? FileManager.default.createDirectory(
+            at: dir,
+            withIntermediateDirectories: true,
+            attributes: [.posixPermissions: 0o700]
+        )
         let header = contextTitle.map { "[\($0)]\n" } ?? ""
-        writeClipboard(text: header + prompt)
+        let file = dir.appendingPathComponent("\(UUID().uuidString).md")
+        guard (try? (header + prompt).write(to: file, atomically: true, encoding: .utf8)) != nil else {
+            return false
+        }
+        try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
         return spawnTerminal(directory: workingDirectory, command: nil) != nil
     }
 

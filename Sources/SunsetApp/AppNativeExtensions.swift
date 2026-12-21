@@ -50,6 +50,24 @@ final class AppNativeExtensions {
         livePanes[sessionID] = nil
     }
 
+    func broadcastGrantedScopes(for bundleID: String) {
+        let scopes = Array(registry.grantStore.grant(for: bundleID)?.effectiveScopes ?? [])
+        for pane in livePanes.values.compactMap(\.value) where pane.bundleID == bundleID {
+            pane.pushGrantedScopes(scopes)
+        }
+    }
+
+    func isPrivateWindow(for pane: ExtensionPaneContent) -> Bool {
+        for entry in TabRegistry.shared.allWindows() where entry.tabs.isPrivateWindow {
+            for item in entry.tabs.workspace.items {
+                for paneID in item.panes where entry.tabs.content(paneID) === pane {
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
     func makePane(for descriptor: PaneDescriptor, onChange: @escaping () -> Void) -> ExtensionPaneContent? {
         guard !ManagedPolicy.current.forbidsExtensions else { return nil }
         guard let match = registry.extensionEntry(forDescriptorKind: descriptor.kind) else { return nil }

@@ -4,64 +4,10 @@ import ExtensionKit
 import Foundation
 import SunsetExtensionKit
 import SunsetNativeExtensions
-import SunsetShell
 import SwiftUI
 
-/// SwiftUI shell hosting an `EXHostViewController` plus inline crash recovery and 3-strikes circuit-breaker UX.
-struct ExtensionPaneView: View {
-    @Bindable var content: ExtensionPaneContent
-    let context: PaneViewContext
-
-    var body: some View {
-        ZStack {
-            if content.isCircuitTripped || content.crashMessage != nil {
-                recoveryView
-            } else {
-                ExtensionSceneHostView(
-                    identity: content.identity,
-                    sceneID: SunsetExtensionPointID.paneSceneID,
-                    reloadGeneration: content.reloadGeneration,
-                    bundleID: content.bundleID,
-                    manifestProvider: { content.manifest },
-                    onActivate: { connection in content.attach(connection: connection) },
-                    onDeactivate: { error in content.handleDeactivation(error: error) }
-                )
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .simultaneousGesture(TapGesture().onEnded { content.onFocusRequest() })
-    }
-
-    private var recoveryView: some View {
-        VStack(spacing: Design.Space.m) {
-            Image(systemName: content.isCircuitTripped ? "exclamationmark.shield" : "arrow.clockwise.circle")
-                .font(.system(size: 36))
-                .foregroundStyle(.secondary)
-            Text(
-                content.isCircuitTripped
-                    ? "“\(content.title)” paused after repeated crashes"
-                    : "“\(content.title)” stopped unexpectedly"
-            )
-            .font(.headline)
-            if let message = content.crashMessage, !message.isEmpty {
-                Text(message)
-                    .font(Design.Text.detail)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: 420)
-            }
-            Button(content.isCircuitTripped ? "Reset & Reload" : "Reload Extension") {
-                content.reload()
-            }
-            .buttonStyle(.borderedProminent)
-        }
-        .padding(Design.Space.l)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-}
-
 /// Reusable `NSViewControllerRepresentable` hosting any ExtensionKit scene (`"pane"`, `"settings"`, `"sidebar"`)
-/// with hardened `NSSecureCoding` XPC wiring and broker dispatch.
+/// with hardened `NSSecureCoding` XPC wiring and fail-closed `audit_token_t` peer verification before broker dispatch.
 struct ExtensionSceneHostView: NSViewControllerRepresentable {
     let identity: AppExtensionIdentity
     let sceneID: String
@@ -125,6 +71,7 @@ struct ExtensionSceneHostView: NSViewControllerRepresentable {
                 connection.exportedInterface = SunsetXPCInterfaces.hostChannel()
                 connection.exportedObject = BrokerReceiver(
                     bundleID: bundleID,
+                    connection: connection,
                     manifestProvider: manifestProvider
                 )
                 connection.resume()
@@ -139,12 +86,21 @@ struct ExtensionSceneHostView: NSViewControllerRepresentable {
         }
     }
 
+    /// Exports `SunsetHostXPCChannel` on the host side of each extension scene connection.
+    /// Verifies the peer's Mach `audit_token_t` synchronously before dispatching any broker request (preventing
+    /// race windows where a tampered extension calls broker RPCs before pin verification completes).
     private final class BrokerReceiver: NSObject, SunsetHostXPCChannel, @unchecked Sendable {
         let bundleID: String
+        weak var connection: NSXPCConnection?
         let manifestProvider: @MainActor () -> SunsetExtensionManifest?
 
-        init(bundleID: String, manifestProvider: @escaping @MainActor () -> SunsetExtensionManifest?) {
+        init(
+            bundleID: String,
+            connection: NSXPCConnection,
+            manifestProvider: @escaping @MainActor () -> SunsetExtensionManifest?
+        ) {
             self.bundleID = bundleID
+            self.connection = connection
             self.manifestProvider = manifestProvider
         }
 
@@ -155,14 +111,28 @@ struct ExtensionSceneHostView: NSViewControllerRepresentable {
         ) {
             _ = attachment
             let decodedRequest = try? SunsetExtensionCodec.decode(SunsetBrokerRequest.self, from: payload)
+            // Verify Mach audit_token_t directly on the incoming XPC thread before hopping to MainActor.
+            let peer = connection.flatMap { PeerIdentityVerifier.verify(connection: $0) }
             Task { @MainActor [bundleID, manifestProvider] in
                 guard let request = decodedRequest else {
                     reply(try? SunsetExtensionCodec.encode(SunsetBrokerResponse.error("Malformed broker request")), nil)
                     return
                 }
+                guard let peer, peer.isValid, peer.bundleIdentifier == bundleID else {
+                    let denied = SunsetBrokerResponse.denied(
+                        scope: request.requiredScope,
+                        reason: "Peer code-signing identity verification failed"
+                    )
+                    reply(try? SunsetExtensionCodec.encode(denied), nil)
+                    return
+                }
+                let registry = AppNativeExtensions.shared.registry
+                let isBundled = registry.extensionEntry(forBundleID: bundleID)?.isBundledFirstParty ?? false
+                registry.grantStore.verifyAndUpdatePin(peer: peer, isFirstPartyBundled: isBundled)
+
                 let manifest =
                     manifestProvider()
-                    ?? AppNativeExtensions.shared.registry.extensionEntry(forBundleID: bundleID)?.manifest
+                    ?? registry.extensionEntry(forBundleID: bundleID)?.manifest
                     ?? SunsetExtensionManifest(
                         id: bundleID,
                         displayName: bundleID,
