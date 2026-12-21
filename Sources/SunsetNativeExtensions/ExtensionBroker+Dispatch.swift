@@ -1,3 +1,4 @@
+internal import AemiJSON
 internal import Foundation
 internal import SunsetExtensionKit
 
@@ -118,7 +119,8 @@ extension ExtensionBroker {
     ) -> SunsetBrokerResponse {
         let extKind = SunsetExtensionPointID.extensionPaneKind(from: kind)
         let validSlug = extKind.map(SunsetExtensionManifest.isValidSlug) ?? false
-        let stateBytes = (try? JSONEncoder().encode(state).count) ?? (SunsetExtensionLimits.maxPaneStateBytes + 1)
+        let stateBytes =
+            (try? AemiJSON.JSONEncoder().encode(state).count) ?? (SunsetExtensionLimits.maxPaneStateBytes + 1)
         let admitted = ExtensionAuthorizationPolicy.admitsOpenPaneKind(
             isExtensionKind: extKind != nil ? 1 : 0,
             isValidSlug: validSlug ? 1 : 0,
@@ -176,6 +178,7 @@ extension ExtensionBroker {
         }
         defer { activeDialogs.remove(ctx.bundleID) }
         let picked = await ctx.delegate.openFilePanel(
+            bundleID: ctx.bundleID,
             extensionName: ctx.manifest.displayName,
             title: String(title.prefix(SunsetExtensionManifest.maxTitleLength)),
             canChooseFiles: files,

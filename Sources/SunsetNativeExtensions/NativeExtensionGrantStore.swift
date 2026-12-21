@@ -29,13 +29,20 @@ public final class NativeExtensionGrantStore {
         if !peer.isValid {
             revoke(&record, reason: "Code signature invalid")
         } else if !isFirstPartyBundled {
-            if let pinnedTeam = record.pinnedTeamID, peer.teamIdentifier != pinnedTeam {
-                revoke(&record, reason: "Signing team changed")
-            } else if record.pinnedTeamID == nil, !record.pinnedCDHash.isEmpty, peer.cdHash != record.pinnedCDHash {
-                revoke(&record, reason: "Unsigned or ad-hoc binary changed on disk")
-            }
-            if record.wasSandboxed && !peer.isSandboxed {
-                revoke(&record, reason: "Extension dropped App Sandbox")
+            if record.pinnedTeamID == nil && record.pinnedCDHash.isEmpty {
+                // First verified connection for an offline-approved grant: pin its live signing identity (TOFU).
+                record.pinnedTeamID = peer.teamIdentifier
+                record.pinnedCDHash = peer.cdHash
+                record.wasSandboxed = peer.isSandboxed
+            } else {
+                if let pinnedTeam = record.pinnedTeamID, peer.teamIdentifier != pinnedTeam {
+                    revoke(&record, reason: "Signing team changed")
+                } else if record.pinnedTeamID == nil, !record.pinnedCDHash.isEmpty, peer.cdHash != record.pinnedCDHash {
+                    revoke(&record, reason: "Unsigned or ad-hoc binary changed on disk")
+                }
+                if record.wasSandboxed && !peer.isSandboxed {
+                    revoke(&record, reason: "Extension dropped App Sandbox")
+                }
             }
         }
         grants[peer.bundleIdentifier] = record

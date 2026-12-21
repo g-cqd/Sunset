@@ -89,6 +89,7 @@ struct ExtensionSceneHostView: NSViewControllerRepresentable {
     /// Exports `SunsetHostXPCChannel` on the host side of each extension scene connection.
     /// Verifies the peer's Mach `audit_token_t` synchronously before dispatching any broker request (preventing
     /// race windows where a tampered extension calls broker RPCs before pin verification completes).
+    // @dl:disable near-clone -- XPC host channel receiver conforms to SunsetHostXPCChannel protocol
     private final class BrokerReceiver: NSObject, SunsetHostXPCChannel, @unchecked Sendable {
         let bundleID: String
         weak var connection: NSXPCConnection?
@@ -103,6 +104,7 @@ struct ExtensionSceneHostView: NSViewControllerRepresentable {
             self.connection = connection
             self.manifestProvider = manifestProvider
         }
+        // @dl:enable near-clone
 
         func deliverExtensionFrame(
             _ payload: NSData,

@@ -90,6 +90,7 @@ extension AppNativeExtensions: ExtensionBrokerHostDelegate {
     }
 
     func openFilePanel(
+        bundleID: String,
         extensionName: String,
         title: String,
         canChooseFiles: Bool,
@@ -109,7 +110,7 @@ extension AppNativeExtensions: ExtensionBrokerHostDelegate {
         }
         guard response == .OK else { return [] }
         let paths = panel.urls.map { $0.standardizedFileURL.resolvingSymlinksInPath().path }
-        userPickedPaths.formUnion(paths)
+        userPickedPathsByBundle[bundleID, default: []].formUnion(paths)
         return paths
     }
 
@@ -148,26 +149,33 @@ extension AppNativeExtensions: ExtensionBrokerHostDelegate {
     }
 
     func focusPane(paneID: String, includePrivate: Bool) -> Bool {
-        guard let id = PaneID(uuidString: paneID) else { return false }
-        for entry in TabRegistry.shared.allWindows() where includePrivate || !entry.tabs.isPrivateWindow {
-            for item in entry.tabs.workspace.items where item.panes.contains(id) {
-                entry.tabs.select(item: item.id)
-                entry.tabs.focus(id)
-                entry.window.makeKeyAndOrderFront(nil)
-                return true
-            }
+        guard let match = resolveVisiblePane(paneID: paneID, includePrivate: includePrivate) else { return false }
+        for item in match.tabs.workspace.items where item.panes.contains(match.id) {
+            match.tabs.select(item: item.id)
+            match.tabs.focus(match.id)
+            match.window.makeKeyAndOrderFront(nil)
+            return true
         }
         return false
     }
 
     func closePane(paneID: String, includePrivate: Bool) -> Bool {
-        guard let id = PaneID(uuidString: paneID) else { return false }
-        for entry in TabRegistry.shared.allWindows()
-        where (includePrivate || !entry.tabs.isPrivateWindow) && entry.tabs.content(id) != nil {
-            entry.tabs.close(pane: id)
-            return true
+        guard let match = resolveVisiblePane(paneID: paneID, includePrivate: includePrivate) else { return false }
+        match.tabs.close(pane: match.id)
+        return true
+    }
+
+    private func resolveVisiblePane(
+        paneID: String,
+        includePrivate: Bool
+    ) -> (tabs: TabsModel, window: NSWindow, id: PaneID)? {
+        guard let id = PaneID(uuidString: paneID) else { return nil }
+        for entry in TabRegistry.shared.allWindows() where includePrivate || !entry.tabs.isPrivateWindow {
+            guard let content = entry.tabs.content(id) else { continue }
+            if !includePrivate, (content as? WebContent)?.isPrivate == true { return nil }
+            return (entry.tabs, entry.window, id)
         }
-        return false
+        return nil
     }
 
     var activeTabs: TabsModel? {

@@ -25,6 +25,7 @@ public protocol ExtensionBrokerHostDelegate: AnyObject {
     ) async -> Int
 
     func openFilePanel(
+        bundleID: String,
         extensionName: String,
         title: String,
         canChooseFiles: Bool,
@@ -50,7 +51,7 @@ public protocol ExtensionBrokerHostDelegate: AnyObject {
     func writeTerminal(paneID: String?, text: String, includePrivate: Bool) -> Bool
     func spawnTerminal(directory: String?, command: String?) -> String?
     func navigateWeb(paneID: String?, url: URL, newTab: Bool, includePrivate: Bool) -> Bool
-    func createWorkspaceBookmark(canonicalPath: String, readWrite: Bool) -> Data?
+    func createWorkspaceBookmark(bundleID: String, canonicalPath: String, readWrite: Bool) -> Data?
     func readClipboard() -> String?
     func sendToAsk(prompt: String, contextTitle: String?, workingDirectory: String?) -> Bool
 }

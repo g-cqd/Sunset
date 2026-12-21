@@ -116,15 +116,15 @@ extension AppNativeExtensions {
         return true
     }
 
-    func createWorkspaceBookmark(canonicalPath: String, readWrite: Bool) -> Data? {
+    func createWorkspaceBookmark(bundleID: String, canonicalPath: String, readWrite: Bool) -> Data? {
         // Hard block: never mint bookmarks inside Sunset's own private storage/vault directory.
         let sunsetRoot = URL(filePath: StoragePlaces.current.directory).standardizedFileURL.resolvingSymlinksInPath()
             .path
         if canonicalPath == sunsetRoot || canonicalPath.hasPrefix(sunsetRoot + "/") {
             return nil
         }
-        // Only authorize paths contained within an open non-private Sunset workspace folder or a user-picked path.
-        let authorizedRoots = authorizedWorkspaceRoots()
+        // Only authorize paths contained within an open non-private Sunset workspace folder or a path picked for THIS extension.
+        let authorizedRoots = authorizedWorkspaceRoots(for: bundleID)
         guard authorizedRoots.contains(where: { canonicalPath == $0 || canonicalPath.hasPrefix($0 + "/") }) else {
             return nil
         }
@@ -138,8 +138,8 @@ extension AppNativeExtensions {
             )
     }
 
-    private func authorizedWorkspaceRoots() -> Set<String> {
-        var roots = userPickedPaths
+    private func authorizedWorkspaceRoots(for bundleID: String) -> Set<String> {
+        var roots = userPickedPathsByBundle[bundleID] ?? []
         for entry in TabRegistry.shared.allWindows() where !entry.tabs.isPrivateWindow {
             for paneID in entry.tabs.workspace.items.flatMap(\.panes) {
                 guard let content = entry.tabs.content(paneID) else { continue }

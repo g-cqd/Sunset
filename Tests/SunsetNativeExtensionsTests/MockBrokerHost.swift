@@ -39,6 +39,11 @@ final class MockBrokerHost: ExtensionBrokerHostDelegate {
     func requestPaneClose(bundleID: String, sessionID: UUID) {}
     func handleBubbledKeyEvent(bundleID: String, sessionID: UUID, chord: SunsetKeyChord) {}
 
+    var lastBookmarkBundleID: String?
+    var pickedPathsByBundle: [String: Set<String>] = [:]
+    var alertContinuation: CheckedContinuation<Int, Never>?
+    var suspendAlerts = false
+
     func presentAttributedAlert(
         extensionName: String,
         title: String,
@@ -48,16 +53,26 @@ final class MockBrokerHost: ExtensionBrokerHostDelegate {
     ) async -> Int {
         lastAlertExtension = extensionName
         lastAlertButtons = buttons
+        if suspendAlerts {
+            return await withCheckedContinuation { cont in
+                self.alertContinuation = cont
+            }
+        }
         return alertAnswer
     }
 
     func openFilePanel(
+        bundleID: String,
         extensionName: String,
         title: String,
         canChooseFiles: Bool,
         canChooseDirectories: Bool,
         allowsMultiple: Bool
-    ) async -> [String] { [] }
+    ) async -> [String] {
+        let picked = ["/tmp/picked-\(bundleID)"]
+        pickedPathsByBundle[bundleID, default: []].formUnion(picked)
+        return picked
+    }
 
     func listPanes(includePrivate: Bool) -> [SunsetPaneSummary] {
         includePrivate ? samplePanes : samplePanes.filter { !$0.isPrivate }
@@ -102,7 +117,14 @@ final class MockBrokerHost: ExtensionBrokerHostDelegate {
         navigatedURLs.append(url)
         return true
     }
-    func createWorkspaceBookmark(canonicalPath: String, readWrite: Bool) -> Data? { bookmarkResult }
+    func createWorkspaceBookmark(bundleID: String, canonicalPath: String, readWrite: Bool) -> Data? {
+        lastBookmarkBundleID = bundleID
+        if !pickedPathsByBundle.isEmpty {
+            let allowed = pickedPathsByBundle[bundleID] ?? []
+            return allowed.contains(canonicalPath) ? Data("bm-\(bundleID)".utf8) : nil
+        }
+        return bookmarkResult
+    }
     func readClipboard() -> String? { "clip" }
     func sendToAsk(prompt: String, contextTitle: String?, workingDirectory: String?) -> Bool { true }
 }

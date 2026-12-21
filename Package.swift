@@ -115,13 +115,20 @@ let package = Package(
             path: "Sources/SunsetAppMain",
             swiftSettings: strictSettings
         ),
-        module("SunsetExtensionKit", [.product(name: "AemiKernel", package: "aemi")]),
+        module(
+            "SunsetExtensionKit",
+            [
+                .product(name: "AemiKernel", package: "aemi"),
+                .product(name: "AemiJSON", package: "AemiJSON")
+            ]
+        ),
         tests("SunsetExtensionKitTests", ["SunsetExtensionKit"]),
         module(
             "SunsetNativeExtensions",
             [
                 "SunsetExtensionKit",
                 .product(name: "AemiKernel", package: "aemi"),
+                .product(name: "AemiJSON", package: "AemiJSON"),
                 .product(name: "Contracts", package: "Contracts")
             ]
         ),

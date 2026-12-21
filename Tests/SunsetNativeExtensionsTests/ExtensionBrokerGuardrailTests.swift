@@ -129,4 +129,62 @@ struct ExtensionBrokerGuardrailTests {
         )
         if case .denied(.terminalWrite, _) = rePrompted {} else { Issue.record("expected re-prompt after revocation") }
     }
+
+    @Test("Broker isolates per-extension picked file bookmarks and blocks concurrent terminal-write dialogs")
+    func perBundleBookmarksAndConcurrentTerminalWriteDialogGuard() async {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("sunset-ext-iso-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = NativeExtensionGrantStore()
+        let host = MockBrokerHost(root: root)
+        let broker = ExtensionBroker(grantStore: store, delegate: host)
+
+        let extA = "com.example.ext-a"
+        let extB = "com.example.ext-b"
+        store.approve(bundleIdentifier: extA, peer: nil, scopes: [.filesWorkspace], enabled: true)
+        store.approve(bundleIdentifier: extB, peer: nil, scopes: [.filesWorkspace], enabled: true)
+        _ = await broker.handle(
+            .openFilePanel(title: "Pick", canChooseFiles: true, canChooseDirectories: true, allowsMultiple: false),
+            from: extA,
+            manifest: manifest
+        )
+        let pickedPath = "/private/tmp/picked-\(extA)"
+        host.pickedPathsByBundle[extA] = [pickedPath]
+        if case .bookmark = await broker.handle(
+            .requestWorkspaceBookmark(path: pickedPath, readWrite: false),
+            from: extA,
+            manifest: manifest
+        ) {
+        } else {
+            Issue.record("expected Extension A to receive bookmark for its own picked path")
+        }
+        if case .denied(.filesWorkspace, _) = await broker.handle(
+            .requestWorkspaceBookmark(path: pickedPath, readWrite: false),
+            from: extB,
+            manifest: manifest
+        ) {
+        } else {
+            Issue.record("expected Extension B denied bookmark for path picked only by Extension A")
+        }
+
+        store.approve(bundleIdentifier: extA, peer: nil, scopes: [.terminalWrite], enabled: true)
+        store.setTerminalWritePolicy(.alwaysAsk, for: extA)
+        host.suspendAlerts = true
+        let firstTask = Task {
+            await broker.handle(.writeTerminal(paneID: nil, text: "echo 1\n"), from: extA, manifest: manifest)
+        }
+        await Task.yield()
+        let secondReply = await broker.handle(
+            .writeTerminal(paneID: nil, text: "echo 2\n"),
+            from: extA,
+            manifest: manifest
+        )
+        if case .denied(.terminalWrite, _) = secondReply {
+        } else {
+            Issue.record("expected concurrent terminal.write denied while dialog is active")
+        }
+        host.alertContinuation?.resume(returning: 1)
+        host.suspendAlerts = false
+        #expect(await firstTask.value == .ok)
+    }
 }

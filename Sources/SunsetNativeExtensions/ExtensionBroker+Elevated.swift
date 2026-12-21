@@ -33,7 +33,12 @@ extension ExtensionBroker {
                 ) ? .ok : .error("Could not navigate web tab")
             case .requestWorkspaceBookmark(let path, let readWrite):
                 guard let canonical = Self.canonicalAbsolutePath(path) else { return .error("Invalid workspace path") }
-                return ctx.delegate.createWorkspaceBookmark(canonicalPath: canonical, readWrite: readWrite)
+                return ctx.delegate
+                    .createWorkspaceBookmark(
+                        bundleID: ctx.bundleID,
+                        canonicalPath: canonical,
+                        readWrite: readWrite
+                    )
                     .map { .bookmark($0) }
                     ?? .denied(
                         scope: .filesWorkspace,
@@ -86,6 +91,8 @@ extension ExtensionBroker {
                 case .alwaysAsk: true
             }
         guard needsPrompt else { return true }
+        guard activeDialogs.insert(ctx.bundleID).inserted else { return false }
+        defer { activeDialogs.remove(ctx.bundleID) }
         let safePreview = String(preview.prefix(120)).replacingOccurrences(of: "\n", with: "↵")
         let answer = await ctx.delegate.presentAttributedAlert(
             extensionName: ctx.manifest.displayName,

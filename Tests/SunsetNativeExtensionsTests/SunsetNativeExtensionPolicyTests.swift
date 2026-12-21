@@ -66,6 +66,34 @@ struct SunsetNativeExtensionPolicyTests {
         #expect(afterMut?.needsReapproval == true)
     }
 
+    @Test("Offline-approved grants TOFU-pin on first valid connection and revoke on subsequent tamper")
+    func offlineGrantTOFUPinning() {
+        let store = NativeExtensionGrantStore()
+        let offlineID = "com.offline.ext"
+        store.approve(bundleIdentifier: offlineID, peer: nil, scopes: [.workspaceRead], enabled: true)
+        let firstSeen = VerifiedPeerIdentity(
+            bundleIdentifier: offlineID,
+            teamIdentifier: nil,
+            cdHash: "deadbeef",
+            isSandboxed: true,
+            isValid: true
+        )
+        let pinned = store.verifyAndUpdatePin(peer: firstSeen, isFirstPartyBundled: false)
+        #expect(pinned?.pinnedCDHash == "deadbeef")
+        #expect(pinned?.wasSandboxed == true)
+        #expect(pinned?.needsReapproval == false)
+
+        let tamperedAfterTOFU = VerifiedPeerIdentity(
+            bundleIdentifier: offlineID,
+            teamIdentifier: nil,
+            cdHash: "cafebabe",
+            isSandboxed: true,
+            isValid: true
+        )
+        let revokedAfterTOFU = store.verifyAndUpdatePin(peer: tamperedAfterTOFU, isFirstPartyBundled: false)
+        #expect(revokedAfterTOFU?.needsReapproval == true)
+    }
+
     @Test("3-strikes circuit breaker trips after 3 crashes within 30s and resets cleanly")
     func circuitBreaker() {
         var breaker = ExtensionCircuitBreaker(maxCrashes: 3, windowSeconds: 30)

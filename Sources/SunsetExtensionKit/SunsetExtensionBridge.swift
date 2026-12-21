@@ -28,10 +28,10 @@ public final class SunsetExtensionBridge {
     /// Accepts an incoming `NSXPCConnection` from Sunset (safe from any XPC listener queue or MainActor).
     nonisolated public func accept(connection: NSXPCConnection) -> Bool {
         let connectionID = ObjectIdentifier(connection)
+        let box = ConnectionBox(connection: connection)
         connection.exportedInterface = SunsetXPCInterfaces.extensionChannel()
         connection.remoteObjectInterface = SunsetXPCInterfaces.hostChannel()
-        connection.exportedObject = Receiver(bridge: self, connectionID: connectionID)
-        let box = ConnectionBox(connection: connection)
+        connection.exportedObject = Receiver(bridge: self, connectionID: connectionID, connectionBox: box)
         connection.invalidationHandler = { [weak self] in
             Task { @MainActor in
                 self?.removeConnection(id: connectionID)
@@ -39,10 +39,18 @@ public final class SunsetExtensionBridge {
         }
         connection.resume()
         Task { @MainActor in
-            self.connectionsByID[connectionID] = box.connection
-            self.primaryConnectionID = connectionID
+            self.registerConnection(box.connection, id: connectionID)
         }
         return true
+    }
+
+    private func registerConnection(_ connection: NSXPCConnection, id: ObjectIdentifier) {
+        if connectionsByID[id] == nil {
+            connectionsByID[id] = connection
+        }
+        if primaryConnectionID == nil {
+            primaryConnectionID = id
+        }
     }
 
     private func removeConnection(id: ObjectIdentifier) {
@@ -171,10 +179,12 @@ public final class SunsetExtensionBridge {
     private final class Receiver: NSObject, SunsetExtensionXPCChannel, @unchecked Sendable {
         weak var bridge: SunsetExtensionBridge?
         let connectionID: ObjectIdentifier
+        let connectionBox: ConnectionBox
 
-        init(bridge: SunsetExtensionBridge, connectionID: ObjectIdentifier) {
+        init(bridge: SunsetExtensionBridge, connectionID: ObjectIdentifier, connectionBox: ConnectionBox) {
             self.bridge = bridge
             self.connectionID = connectionID
+            self.connectionBox = connectionBox
         }
 
         func deliverHostFrame(
@@ -185,13 +195,15 @@ public final class SunsetExtensionBridge {
             _ = attachment
             let decoded = try? SunsetExtensionCodec.decode(SunsetHostToExtensionMessage.self, from: payload)
             let connID = connectionID
+            let box = connectionBox
             Task { @MainActor [weak bridge] in
-                let response: SunsetExtensionReply =
-                    if let decoded, let bridge {
-                        bridge.handleHostMessage(decoded, from: connID)
-                    } else {
-                        .error(decoded == nil ? "Invalid host frame" : "Extension bridge released")
-                    }
+                let response: SunsetExtensionReply
+                if let decoded, let bridge {
+                    bridge.registerConnection(box.connection, id: connID)
+                    response = bridge.handleHostMessage(decoded, from: connID)
+                } else {
+                    response = .error(decoded == nil ? "Invalid host frame" : "Extension bridge released")
+                }
                 reply(try? SunsetExtensionCodec.encode(response), nil)
             }
         }
