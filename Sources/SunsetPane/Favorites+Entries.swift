@@ -32,12 +32,27 @@ extension Favorites {
     }
 
     /// Opens an entry from its home and returns its live tab; the one it has when it is open already. The caller makes the content of its panes.
+    ///
+    /// If any `PaneID` in `entry.home` is already used by another entry or in `avoiding`, `entry.home` is
+    /// remapped to fresh unique `PaneID`s before opening so two kept entries can never share a `PaneID` or
+    /// entangle their live `PaneContent` state.
     @discardableResult
-    public mutating func open(_ id: NodeID) -> Workspace.Item? {
+    public mutating func open(_ id: NodeID, avoiding: Set<PaneID> = []) -> Workspace.Item? {
         guard let entry = entry(id) else { return nil }
         if let open = entry.open { return open }
-        let item = Workspace.Item(layout: entry.home.layout, focused: entry.home.focused)
-        updateEntry(id) { $0.open = item }
+        var used = avoiding
+        for other in entries where other.id != id {
+            if let open = other.open { used.formUnion(open.panes) }
+            used.formUnion(other.home.layout.panes)
+        }
+        var home = entry.home
+        let renamed = !used.isDisjoint(with: home.layout.panes)
+        if renamed { home = home.renamingPanes() }
+        let item = Workspace.Item(layout: home.layout, focused: home.focused)
+        updateEntry(id) {
+            if renamed { $0.home = home }
+            $0.open = item
+        }
         return item
     }
 
@@ -70,13 +85,14 @@ extension Favorites {
             )
             return (item, nil)
         }
+        let home = entry.home.renamingPanes()
         let item = Workspace.Item(
-            layout: entry.home.layout,
-            focused: entry.home.focused,
+            layout: home.layout,
+            focused: home.focused,
             customTitle: entry.title,
             customIcon: entry.icon
         )
-        return (item, entry.home.contents)
+        return (item, home.contents)
     }
 }
 

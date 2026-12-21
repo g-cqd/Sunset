@@ -70,7 +70,12 @@ extension TabsModel {
         openers[target.pane] = nil
         close(item: target.item.id)
         guard workspace.items.contains(where: { $0.id == target.item.id }) == false else { return false }
-        select(item: target.opener.id)
+        switch target.opener {
+            case .tab(let itemID):
+                select(item: itemID)
+            case .entry(let entryID):
+                select(entry: entryID)
+        }
         focus(target.from)
         return true
     }
@@ -80,20 +85,31 @@ extension TabsModel {
         paneUnder(peek: content) != nil || backOutTarget(of: content) != nil
     }
 
-    /// What backing out of a tab acts on: its pane, the pane it was opened from, and the tab of each.
+    /// Where backing out returns: an ordinary tab, or a kept (pinned / favorite) entry.
+    private enum BackOutOpener {
+        case tab(Workspace.ItemID)
+        case entry(Favorites.NodeID)
+    }
+
+    /// What backing out of a tab acts on: its pane, the pane it was opened from, and the tab or kept entry of each.
     private struct BackOut {
         let pane: PaneID
         let from: PaneID
         let item: Workspace.Item
-        let opener: Workspace.Item
+        let opener: BackOutOpener
     }
 
     private func backOutTarget(of content: any PaneContent) -> BackOut? {
         guard let pane = pane(of: content), let from = openers[pane],
-            let item = workspace.item(containing: pane), item.panes == [pane],
-            let opener = workspace.item(containing: from), opener.id != item.id
+            let item = workspace.item(containing: pane), item.panes == [pane]
         else { return nil }
-        return BackOut(pane: pane, from: from, item: item, opener: opener)
+        if let opener = workspace.item(containing: from), opener.id != item.id {
+            return BackOut(pane: pane, from: from, item: item, opener: .tab(opener.id))
+        }
+        if let entry = keeper(ofPane: from)?.favorites.entry(containing: from), entry.isOpen {
+            return BackOut(pane: pane, from: from, item: item, opener: .entry(entry.id))
+        }
+        return nil
     }
 
     /// `content` in a new pane on `edge` of the pane of `opener` (a kept entry's pane too), with the keyboard.

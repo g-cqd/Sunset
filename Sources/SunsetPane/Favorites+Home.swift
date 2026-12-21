@@ -25,4 +25,19 @@ extension Favorites.Home: Codable {
         try container.encode(focused, forKey: .focused)
         try container.encode(paneContents: contents, of: layout.panes, forKey: .contents)
     }
+
+    /// A copy of this home with fresh, unique `PaneID`s for every leaf, so opening or cloning an
+    /// entry can never collide with an existing live pane and entangle two kept tabs.
+    public func renamingPanes() -> Self {
+        let names = Dictionary(uniqueKeysWithValues: layout.panes.map { ($0, PaneID()) })
+        let freshLayout = layout.renaming(names)
+        let freshFocused = names[focused] ?? freshLayout.panes[0]
+        var freshContents: [PaneID: PaneDescriptor] = [:]
+        for (old, descriptor) in contents {
+            if let fresh = names[old] {
+                freshContents[fresh] = descriptor
+            }
+        }
+        return Favorites.Home(layout: freshLayout, focused: freshFocused, contents: freshContents)
+    }
 }

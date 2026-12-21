@@ -146,4 +146,37 @@ struct TabsPinnedFavoritesTests {
         tabs.reset(entry: entry)
         #expect(made.all[0].stopped && made.all.count == 2 && pinned.favorites.entry(entry)?.isOpen == true)
     }
+
+    @Test func `splitting, separating, re-pinning, and reopening pinned entries never entangles their live panes`()
+        throws
+    {
+        let (pinned, made) = (FavoritesModel(), MadeContents())
+        let tabs = window(pinned, made: made)
+        // 1. Pin tab A (pane P1).
+        tabs.newTab(.terminal(directory: "/first"))
+        let tabA = try #require(tabs.workspace.selectedID)
+        let entryA = try #require(tabs.pin(item: tabA))
+        let originalPane = try #require(pinned.favorites.entry(entryA)?.open?.focused)
+
+        // 2. Split entryA with a second pane P2, then separate P1 into its own Today tab and pin it as entryB.
+        tabs.split(.right, with: FakeContent(.terminal(directory: "/second")), beside: made.all[0])
+        tabs.separate(pane: originalPane)
+        let separatedTab = try #require(tabs.workspace.item(containing: originalPane)?.id)
+        let entryB = try #require(tabs.pin(item: separatedTab))
+
+        // 3. Unload and reopen entryA — its home still referenced originalPane, which entryB now owns.
+        tabs.unload(entry: entryA)
+        tabs.select(entry: entryA)
+
+        let panesA = Set(pinned.favorites.entry(entryA)?.open?.panes ?? [])
+        let panesB = Set(pinned.favorites.entry(entryB)?.open?.panes ?? [])
+        #expect(!panesA.isEmpty && !panesB.isEmpty)
+        #expect(panesA.isDisjoint(with: panesB), "pinned entries must never share a PaneID")
+
+        let paneA = try #require(panesA.first)
+        let paneB = try #require(panesB.first)
+        let contentA = try #require(pinned.contents[paneA])
+        let contentB = try #require(pinned.contents[paneB])
+        #expect(contentA !== contentB, "pinned entries must never share the same live PaneContent")
+    }
 }

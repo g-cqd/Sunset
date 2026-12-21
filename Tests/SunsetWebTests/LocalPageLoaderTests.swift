@@ -1,6 +1,8 @@
 import AemiTestKit
+import AppKit
 import Foundation
 import SunsetTestSupport
+import SwiftUI
 import Testing
 import WebKit
 
@@ -60,5 +62,53 @@ struct LocalPageLoaderTests {
         #expect(followed.first?.lastPathComponent == "other.html" && view.title == "Edited", "Sunset opens it")
         LocalPageLinks.remove(from: configuration.userContentController)
         loader.stop()
+    }
+
+    @Test
+    func `LocalPageSession keeps the live WKWebView parked across view detach and reattach without reloading`()
+        async throws
+    {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(
+            "sunset-local-session-\(UUID().uuidString)",
+            isDirectory: true
+        )
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appendingPathComponent("index.html")
+        let html = Self.html("Persistent", tall: false)
+        try html.write(to: file, atomically: true, encoding: .utf8)
+
+        let session = LocalPageSession(onLink: { _ in })
+        let hostA = WebViewHostView(webView: session.webView)
+        hostA.frame = NSRect(x: 0, y: 0, width: 400, height: 300)
+        session.show(
+            text: html,
+            file: file,
+            allowsNetwork: false,
+            folderChanges: 0,
+            colorScheme: .light,
+            onLink: { _ in }
+        )
+        hostA.place()
+        try await waitUntil(timeout: .seconds(30), label: "initial load") {
+            !session.webView.isLoading && session.webView.title == "Persistent"
+        }
+        // Mutate DOM state inside the page, then park (tab/Space switch) and re-host in a new host view.
+        _ = try await session.webView.evaluateJavaScript("window.__sunsetMarker = 'kept'; ''")
+        WebViewParking.park(session.webView, from: hostA)
+        let hostB = WebViewHostView(webView: session.webView)
+        hostB.frame = NSRect(x: 0, y: 0, width: 400, height: 300)
+        session.show(
+            text: html,
+            file: file,
+            allowsNetwork: false,
+            folderChanges: 0,
+            colorScheme: .light,
+            onLink: { _ in }
+        )
+        hostB.place()
+        #expect(session.webView.superview === hostB)
+        #expect(try await value(session.webView, "window.__sunsetMarker") == "kept", "must not reload on switch")
+        session.stop()
     }
 }

@@ -71,4 +71,22 @@ import Testing
         #expect(!harness.tabs.canBackOut(of: opened))
         #expect(!harness.tabs.backOut(of: opened))
     }
+
+    @Test func `backing out of a tab opened from a pinned or favorite entry closes it and returns to that entry`()
+        throws
+    {
+        let pinned = FavoritesModel()
+        let harness = TabsHarness()
+        harness.tabs.pinned = pinned
+        harness.tabs.newTab()
+        let first = try #require(harness.tabs.workspace.selectedID)
+        let pinnedEntry = try #require(harness.tabs.pin(item: first))
+        let opener = try #require(harness.made.first)
+        let opened = FakeContent()
+        harness.tabs.insertTab(opened, after: opener, show: true)
+        #expect(harness.tabs.canBackOut(of: opened), "tab opened from a pinned entry can back out")
+        #expect(harness.tabs.backOut(of: opened))
+        #expect(harness.tabs.shownEntry?.id == pinnedEntry, "returns to the pinned entry")
+        #expect(!harness.tabs.canBackOut(of: opened))
+    }
 }

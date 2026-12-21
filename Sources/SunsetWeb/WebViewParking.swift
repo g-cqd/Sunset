@@ -27,6 +27,12 @@ enum WebViewParking {
         }
     }
 
+    /// Removes any parked spot for `webView` when its owning content permanently stops.
+    static func release(_ webView: WKWebView) {
+        spots.removeObject(forKey: webView)
+        webView.removeFromSuperview()
+    }
+
     /// Whether `view` is a page's spot.
     static func isSpot(_ view: NSView?) -> Bool {
         guard let view, let page = view.subviews.compactMap({ $0 as? WKWebView }).first else { return false }

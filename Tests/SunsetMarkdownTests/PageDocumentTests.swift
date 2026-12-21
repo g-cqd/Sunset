@@ -64,6 +64,15 @@ struct PageDocumentTests {
             )
         )
         #expect(asked.mode == .rendered, "a tab that comes back keeps its view")
+        #expect(
+            asked.file?.standardizedFileURL.resolvingSymlinksInPath().path
+                == URL(fileURLWithPath: path).standardizedFileURL.resolvingSymlinksInPath().path,
+            "local document exposes its canonical file path for the address bar"
+        )
+        var stoppedHost = false
+        asked.retainedPageHost = NSObject()
+        asked.onStop = { stoppedHost = true }
         asked.stop()
+        #expect(stoppedHost && asked.retainedPageHost == nil, "stopping a document tab tears down its retained host")
     }
 }

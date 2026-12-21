@@ -158,11 +158,22 @@ package final class FavoritesModel {
     }
 
     /// Opens an entry, making the content of its panes that have none with `make`; returns its live tab.
-    func open(_ id: Favorites.NodeID, make: (PaneDescriptor?) -> any PaneContent) -> Workspace.Item? {
+    /// Passes all live `PaneID`s (plus any caller-supplied `avoiding` set) so opening an entry can never attach
+    /// to another live tab's `PaneContent` and entangle their state.
+    func open(
+        _ id: Favorites.NodeID,
+        avoiding: Set<PaneID> = [],
+        make: (PaneDescriptor?) -> any PaneContent
+    ) -> Workspace.Item? {
+        var occupied = avoiding
+        occupied.formUnion(contents.keys)
+        if let already = favorites.entry(id)?.open {
+            occupied.subtract(already.panes)
+        }
         var item: Workspace.Item?
-        let home = favorites.entry(id)?.home
-        edit { item = $0.open(id) }
+        edit { item = $0.open(id, avoiding: occupied) }
         guard let item else { return nil }
+        let home = favorites.entry(id)?.home
         let starting = item.panes.filter { contents[$0] == nil }
         for pane in starting {
             let content = make(pending.removeValue(forKey: pane) ?? home?.contents[pane])

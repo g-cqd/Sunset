@@ -36,9 +36,10 @@ extension TerminalScene {
         return AnyView(PageNavigation(content: page, atTop: tabBarAtTop, flat: true))
     }
 
-    /// The selected file only looked at (a PDF, a picture, a film): its path goes where a page's address does.
-    var focusedFile: FileViewContent? {
-        tabs.selectedContent as? FileViewContent
+    /// The selected local file (HTML, SVG, Markdown, text document, PDF, picture, audio or video): its path goes
+    /// where a page's address does across sidebar, tab-bar, and floating window address bars.
+    var focusedFile: LocalFileAddress? {
+        LocalFileAddress.from(tabs.selectedContent)
     }
 
     var tabBarAddress: AnyView? {
@@ -50,7 +51,7 @@ extension TerminalScene {
                         .environment(\.controlRadius, Design.TabCapsules.radius)
                         .environment(\.controlHeight, Design.TabCapsules.height)
                         .environment(\.controlPadding, Design.BarGroup.fieldPadding)
-                        .id(ObjectIdentifier(file))
+                        .id(file.identity)
                 )
             }
         }
@@ -71,7 +72,7 @@ extension TerminalScene {
         guard addressPlace == .sidebar else { return AnyView(SidebarCommandField(tabs: tabs)) }
         guard let page = focusedPage else {
             guard let file = focusedFile else { return AnyView(SidebarCommandField(tabs: tabs)) }
-            return AnyView(FileAddressField(file: file, tabs: tabs).id(ObjectIdentifier(file)))
+            return AnyView(FileAddressField(file: file, tabs: tabs).id(file.identity))
         }
         return AnyView(
             AddressField(content: page, reload: true, menu: AnyView(ShownTabMenu(tabs: tabs)))
@@ -96,6 +97,16 @@ extension TerminalScene {
                         hostsFind: hostsFind
                     ) { out in barOut = out }
                     .id(ObjectIdentifier(page))
+                    .environment(\.barBlur, barInMargin ? .none : configuredBarBlur)
+                } else if addressPlace == .window, !addressInTabBar, let file = focusedFile {
+                    WindowFileAddressBar(
+                        file: file,
+                        tabs: tabs,
+                        atTop: configuration.web.windowBar == .top,
+                        card: barInMargin ? nil : card,
+                        inset: barInMargin ? splitGap : Design.Space.m
+                    ) { out in barOut = out }
+                    .id(file.identity)
                     .environment(\.barBlur, barInMargin ? .none : configuredBarBlur)
                 }
                 AddressSuggestionList(typing: addressTyping, places: [.top, .bottom])

@@ -41,6 +41,17 @@ final class SunsetWebView: WKWebView {
     /// The person clicked or typed in it: for what a page may only ask right after (`WebContent.hasRecentUserInput`).
     var onUserInput: (() -> Void)?
 
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        // When a parked tab (especially a pinned or favorite tab) is re-attached from `WebViewParking`
+        // into a new `WebViewHostView`, WebKit's `ViewGestureController` can lose its window-attached
+        // two-finger back/forward swipe tracking until `allowsBackForwardNavigationGestures` is re-armed.
+        if window != nil, allowsBackForwardNavigationGestures {
+            allowsBackForwardNavigationGestures = false
+            allowsBackForwardNavigationGestures = true
+        }
+    }
+
     override func scrollWheel(with event: NSEvent) {
         if startsBackOut(event) { return trackBackOut(event) }
         super.scrollWheel(with: event)

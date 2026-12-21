@@ -48,6 +48,10 @@ package final class DocumentContent: PaneContent, PaneViewMaking {
     @ObservationIgnored package var onFocusRequest: () -> Void = {}
     /// Something the session keeps has changed (which view).
     @ObservationIgnored package var onChange: () -> Void = {}
+    /// Invoked once when this pane is permanently closed (`stop()`), allowing WebKit page hosts to tear down.
+    @ObservationIgnored package var onStop: () -> Void = {}
+    /// Persistent renderer host retained across tab/Space switches (e.g., `LocalPageSession` for HTML/SVG).
+    @ObservationIgnored package var retainedPageHost: AnyObject?
     /// What it opens, and where (Show Beside: beside; a link: where the keys held and the setting say).
     @ObservationIgnored package var onOpen: (DocumentOpening, LinkPlace) -> Void = { _, _ in }
     @ObservationIgnored let documents: OpenDocuments
@@ -122,6 +126,9 @@ package final class DocumentContent: PaneContent, PaneViewMaking {
     package func stop() {
         guard !stopped else { return }
         stopped = true
+        onStop()
+        onStop = {}
+        retainedPageHost = nil
         document.page.setInterest(nil, of: self)
         documents.close(document)
     }

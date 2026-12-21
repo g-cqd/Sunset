@@ -97,7 +97,10 @@ extension TabsModel {
         if model === pinned, spaces?.ownership.pinnedByApp == true {
             unloadIfForeignProfile(id, in: model)
         }
-        guard model.open(id, make: makeContent) != nil else { return }
+        var occupied = Set(workspace.items.flatMap(\.panes))
+        occupied.formUnion(favorites.contents.keys)
+        if let pinned { occupied.formUnion(pinned.contents.keys) }
+        guard model.open(id, avoiding: occupied, make: makeContent) != nil else { return }
         if model.openedProfile[id] == nil { model.openedProfile[id] = space.space.profile }
         showEntry(id)
     }

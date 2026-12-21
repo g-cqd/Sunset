@@ -1,4 +1,5 @@
 import AppKit
+import WebKit
 
 /// A swipe back in a tab a link opened, before it went anywhere: WebKit's own swipe has nothing to go back to and does
 /// nothing, so the view tracks it, and when it goes through the tab is closed and its opener's page shown again (the
@@ -10,7 +11,9 @@ extension SunsetWebView {
         guard event.phase == .began, NSEvent.isSwipeTrackingFromScrollEventsEnabled,
             Self.isBackSwipe(deltaX: event.scrollingDeltaX, deltaY: event.scrollingDeltaY)
         else { return false }
-        return !pageNavState().canGoBack && canBackOut()
+        // Check `self.canGoBack` directly alongside `pageNavState().canGoBack` so a restored/pinned tab
+        // with live WebKit history never gets its back-swipe intercepted by back-out.
+        return !canGoBack && !pageNavState().canGoBack && canBackOut()
     }
 
     /// Sideways, and towards back (left to right on the trackpad). Of the two numbers only: off the main actor too.

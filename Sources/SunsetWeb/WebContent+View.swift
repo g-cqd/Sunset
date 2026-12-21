@@ -120,10 +120,10 @@ extension WebContent {
                     }
                 }
             },
-            view.observe(\.canGoBack, options: [.new]) { [weak self] view, _ in
+            view.observe(\.canGoBack, options: [.initial, .new]) { [weak self] view, _ in
                 MainActor.assumeIsolated { self?.canGoBack = view.canGoBack }
             },
-            view.observe(\.canGoForward, options: [.new]) { [weak self] view, _ in
+            view.observe(\.canGoForward, options: [.initial, .new]) { [weak self] view, _ in
                 MainActor.assumeIsolated { self?.canGoForward = view.canGoForward }
             },
             view.observe(\.cameraCaptureState, options: [.new]) { [weak self] view, _ in
