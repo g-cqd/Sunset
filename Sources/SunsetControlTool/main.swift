@@ -7,6 +7,8 @@
 //   sunset wait PANE TEXT [--timeout S] until the terminal shows TEXT (30 s unless given)
 //   sunset run COMMAND                  runs a command of the menus (sunset commands lists them)
 //   sunset commands
+//   sunset extensions                   lists discovered native ExtensionKit extensions
+//   sunset open-extension KIND [DIR]    opens a pane provided by an enabled native extension
 //
 //   sunset mcp                          an MCP server on standard input and output, its tools these requests
 //
@@ -67,7 +69,9 @@ while !arguments.isEmpty {
             print(
                 "usage: sunset list | read [PANE] [--lines N | --since N] | type PANE TEXT | wait PANE TEXT [--timeout S]"
             )
-            print("       sunset run COMMAND | commands   (--json prints the reply)")
+            print(
+                "       sunset run COMMAND | commands | extensions | open-extension KIND [DIR]   (--json prints the reply)"
+            )
             exit(0)
         default: words.append(argument)
     }

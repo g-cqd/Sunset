@@ -17,7 +17,9 @@ public final class SunsetExtensionBridge {
     public var onOpenPane: ((String, [String: String], String?) -> Void)?
 
     private let manifest: SunsetExtensionManifest
-    private var connection: NSXPCConnection?
+    private var connectionsByID: [ObjectIdentifier: NSXPCConnection] = [:]
+    private var connectionBySession: [UUID: ObjectIdentifier] = [:]
+    private var primaryConnectionID: ObjectIdentifier?
 
     public init(manifest: SunsetExtensionManifest) {
         self.manifest = manifest
@@ -25,28 +27,48 @@ public final class SunsetExtensionBridge {
 
     /// Accepts an incoming `NSXPCConnection` from Sunset (safe from any XPC listener queue or MainActor).
     nonisolated public func accept(connection: NSXPCConnection) -> Bool {
+        let connectionID = ObjectIdentifier(connection)
         connection.exportedInterface = SunsetXPCInterfaces.extensionChannel()
         connection.remoteObjectInterface = SunsetXPCInterfaces.hostChannel()
-        connection.exportedObject = Receiver(bridge: self)
+        connection.exportedObject = Receiver(bridge: self, connectionID: connectionID)
         let box = ConnectionBox(connection: connection)
-        let connectionID = ObjectIdentifier(connection)
         connection.invalidationHandler = { [weak self] in
             Task { @MainActor in
-                if let current = self?.connection, ObjectIdentifier(current) == connectionID {
-                    self?.connection = nil
-                }
+                self?.removeConnection(id: connectionID)
             }
         }
         connection.resume()
         Task { @MainActor in
-            self.connection = box.connection
+            self.connectionsByID[connectionID] = box.connection
+            self.primaryConnectionID = connectionID
         }
         return true
     }
 
+    private func removeConnection(id: ObjectIdentifier) {
+        connectionsByID[id] = nil
+        connectionBySession = connectionBySession.filter { $0.value != id }
+        if primaryConnectionID == id {
+            primaryConnectionID = connectionsByID.keys.first
+        }
+    }
+
+    private func connection(for session: UUID?) -> NSXPCConnection? {
+        if let session, let id = connectionBySession[session], let conn = connectionsByID[id] {
+            return conn
+        }
+        return primaryConnectionID.flatMap { connectionsByID[$0] }
+    }
+
     /// Sends a capability-brokered request to Sunset and awaits its typed response (guaranteed one-shot resume).
-    public func send(_ request: SunsetBrokerRequest, attachment: FileHandle? = nil) async -> SunsetBrokerResponse {
-        guard let connection else { return .error("Not connected to Sunset host") }
+    public func send(
+        _ request: SunsetBrokerRequest,
+        sessionID targetSession: UUID? = nil,
+        attachment: FileHandle? = nil
+    ) async -> SunsetBrokerResponse {
+        guard let connection = connection(for: targetSession ?? sessionID) else {
+            return .error("Not connected to Sunset host")
+        }
         let encoded: NSData
         do {
             encoded = try SunsetExtensionCodec.encode(request)
@@ -111,11 +133,15 @@ public final class SunsetExtensionBridge {
         }
     }
 
-    fileprivate func handleHostMessage(_ message: SunsetHostToExtensionMessage) -> SunsetExtensionReply {
+    fileprivate func handleHostMessage(
+        _ message: SunsetHostToExtensionMessage,
+        from connectionID: ObjectIdentifier
+    ) -> SunsetExtensionReply {
         switch message {
             case .describeManifest:
                 return .manifest(manifest)
             case .openPane(let id, let kind, let newState, let dir):
+                self.connectionBySession[id] = connectionID
                 self.sessionID = id
                 self.paneKind = kind
                 self.state = newState
@@ -123,12 +149,14 @@ public final class SunsetExtensionBridge {
                 onOpenPane?(kind, newState, dir)
                 return .ok
             case .updateContext(let id, let context):
+                self.connectionBySession[id] = connectionID
                 if id == self.sessionID || self.paneKind.isEmpty { self.theme = context }
                 return .ok
             case .invokeCommand(let commandID, _, let args):
                 onCommand?(commandID, args)
                 return .ok
-            case .closePane:
+            case .closePane(let id):
+                self.connectionBySession[id] = nil
                 return .ok
             case .updateGrantedScopes(let scopes):
                 self.grantedScopes = Set(scopes).union(SunsetExtensionScope.baselineSet)
@@ -142,8 +170,12 @@ public final class SunsetExtensionBridge {
 
     private final class Receiver: NSObject, SunsetExtensionXPCChannel, @unchecked Sendable {
         weak var bridge: SunsetExtensionBridge?
+        let connectionID: ObjectIdentifier
 
-        init(bridge: SunsetExtensionBridge) { self.bridge = bridge }
+        init(bridge: SunsetExtensionBridge, connectionID: ObjectIdentifier) {
+            self.bridge = bridge
+            self.connectionID = connectionID
+        }
 
         func deliverHostFrame(
             _ payload: NSData,
@@ -152,10 +184,11 @@ public final class SunsetExtensionBridge {
         ) {
             _ = attachment
             let decoded = try? SunsetExtensionCodec.decode(SunsetHostToExtensionMessage.self, from: payload)
+            let connID = connectionID
             Task { @MainActor [weak bridge] in
                 let response: SunsetExtensionReply =
                     if let decoded, let bridge {
-                        bridge.handleHostMessage(decoded)
+                        bridge.handleHostMessage(decoded, from: connID)
                     } else {
                         .error(decoded == nil ? "Invalid host frame" : "Extension bridge released")
                     }

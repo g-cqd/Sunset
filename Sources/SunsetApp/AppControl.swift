@@ -43,13 +43,18 @@ import SunsetWeb
         switch request.verb {
             case .list: return ControlReply(panes: panes())
             case .commands:
-                return ControlReply(
-                    commands: AppCommand.table.filter(\.inBar)
-                        .map { command in
-                            let key = CommandKeys.shared.sequence(for: command.id)?.symbols ?? ""
-                            return "\(command.id.rawValue)\t\(command.title)\t\(key)"
-                        }
-                )
+                var rows = AppCommand.table.filter(\.inBar)
+                    .map { command in
+                        let key = CommandKeys.shared.sequence(for: command.id)?.symbols ?? ""
+                        return "\(command.id.rawValue)\t\(command.title)\t\(key)"
+                    }
+                if !ManagedPolicy.current.forbidsExtensions {
+                    rows += AppNativeExtensions.shared.registry.enabledCommands.map { entry in
+                        let key = entry.command.defaultShortcut ?? ""
+                        return "ext:\(entry.extension.id):\(entry.command.id)\t\(entry.command.title)\t\(key)"
+                    }
+                }
+                return ControlReply(commands: rows)
             case .run: return run(request.text ?? "")
             case .read: return read(request)
             case .type: return type(request)
@@ -60,6 +65,9 @@ import SunsetWeb
     }
 
     private static func listExtensions() -> ControlReply {
+        guard !ManagedPolicy.current.forbidsExtensions else {
+            return .failure("extensions are disabled by device policy")
+        }
         let registry = AppNativeExtensions.shared.registry
         let items = registry.extensions.map { ext in
             let grant = registry.grantStore.grant(for: ext.id)
@@ -75,6 +83,9 @@ import SunsetWeb
     }
 
     private static func openExtension(kind: String, directory: String?) -> ControlReply {
+        guard !ManagedPolicy.current.forbidsExtensions else {
+            return .failure("extensions are disabled by device policy")
+        }
         guard !kind.isEmpty else { return .failure("open-extension requires a pane kind (sunset extensions)") }
         let descriptorKind = SunsetExtensionPointID.descriptorKind(for: kind)
         guard let match = AppNativeExtensions.shared.registry.extensionEntry(forDescriptorKind: descriptorKind),
@@ -133,6 +144,9 @@ import SunsetWeb
 
     private static func run(_ name: String) -> ControlReply {
         if name.hasPrefix("ext:") {
+            guard !ManagedPolicy.current.forbidsExtensions else {
+                return .failure("extensions are disabled by device policy")
+            }
             let parts = name.dropFirst(4).split(separator: ":", maxSplits: 1).map(String.init)
             guard parts.count == 2,
                 let match = AppNativeExtensions.shared.registry.enabledCommands.first(where: {

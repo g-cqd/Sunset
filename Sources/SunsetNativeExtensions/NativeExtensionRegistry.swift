@@ -89,12 +89,20 @@ public final class NativeExtensionRegistry {
                 grant.effectiveScopes.contains(.filesHandlers),
                 let manifest = ext.manifest
             else { continue }
-            for handler in manifest.fileHandlers
-            where (isDirectory && handler.handlesDirectories)
-                || (!extLower.isEmpty && handler.extensions.contains(extLower))
-                || handler.filenames.contains(filename)
-            {
-                return (ext, handler.paneKind)
+            for handler in manifest.fileHandlers {
+                if isDirectory && handler.handlesDirectories {
+                    if handler.filenames.isEmpty
+                        || handler.filenames.contains(where: {
+                            FileManager.default.fileExists(atPath: url.appendingPathComponent($0).path)
+                        })
+                    {
+                        return (ext, handler.paneKind)
+                    }
+                } else if (!extLower.isEmpty && handler.extensions.contains(extLower))
+                    || handler.filenames.contains(filename)
+                {
+                    return (ext, handler.paneKind)
+                }
             }
         }
         return nil
