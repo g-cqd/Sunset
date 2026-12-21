@@ -1,5 +1,5 @@
 {
-  "originHash" : "3c1c88528321314607958dc49264d70df205232a6cdbce3b62f46148d689cff7",
+  "originHash" : "7809d1fc853fe4aa173e7f8b1844a0b126ebaafac1baeb0d415680f123a6a805",
   "pins" : [
     {
       "identity" : "abysm",
@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/g-cqd/AemiHMMML.git",
       "state" : {
-        "revision" : "61e99b6b5cb7a7ccca02e557d3d015e7d86d525f",
-        "version" : "0.1.3"
+        "revision" : "3312d8930eb7b71b70e26e66186e00bd1c60a173",
+        "version" : "0.1.6"
       }
     },
     {
@@ -51,8 +51,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/g-cqd/AemiHTML.git",
       "state" : {
-        "revision" : "a11d6db508895a61f390e82591eec3b47a5c7c04",
-        "version" : "0.1.4"
+        "revision" : "e6d9a8a8052d7d6b3246ce4539a457f646ca7877",
+        "version" : "0.1.5"
       }
     },
     {
@@ -78,8 +78,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/g-cqd/AemiMarkdown.git",
       "state" : {
-        "revision" : "5057cfdca5e3ae3e887848190f78f784481652b7",
-        "version" : "0.1.2"
+        "revision" : "b5bd8c820ee8726cf04f569209ba0be6700927d8",
+        "version" : "0.1.3"
       }
     },
     {
