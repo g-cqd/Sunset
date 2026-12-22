@@ -58,11 +58,11 @@ let package = Package(
             from: "0.1.7",
             traits: []
         ),
-        .package(url: "https://github.com/g-cqd/AemiRegex.git", from: "0.1.2"),
-        .package(url: "https://github.com/g-cqd/AemiCSV.git", from: "1.1.5"),
+        .package(url: "https://github.com/g-cqd/AemiRegex.git", from: "0.1.3"),
+        .package(url: "https://github.com/g-cqd/AemiCSV.git", from: "1.1.6"),
         .package(
             url: "https://github.com/g-cqd/AemiFX.git",
-            from: "0.1.5"
+            from: "0.1.6"
         )
     ],
     targets: [
