@@ -10,13 +10,8 @@ import WebKit
 /// Regression tests for MV3 password managers (such as SafeInCloud) whose `host_permissions` only name
 /// `http://localhost/` while their `content_scripts` match `http://*/*` / `https://*/*`, whose background worker
 /// talks to `http://localhost:<port>`, and whose extension pages use `chrome.notifications` / `chrome.offscreen`.
-@MainActor
-@Suite(
-    "MV3 content-script permissions, localhost fetch, and Chrome MV3 shims",
-    .serialized,
-    .timeLimit(.minutes(1 * SanitizerScale.factor))
-)
-struct ExtensionContentScriptPermissionTests {
+/// Placed inside `ExtensionHostTests` so it shares `.serialized` execution over `ExtensionHosts.shared`.
+extension ExtensionHostTests {
     @Test func `content-script-only match patterns inject and service worker can fetch localhost port`() async throws {
         let root = URL(filePath: NSTemporaryDirectory()).appending(path: "exthost-sic-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
@@ -43,7 +38,7 @@ struct ExtensionContentScriptPermissionTests {
             .utf8
         )
         .write(to: folder.appending(path: "w.js"))
-        try Data(ExtensionHostTests.content.utf8).write(to: folder.appending(path: "c.js"))
+        try Data(Self.content.utf8).write(to: folder.appending(path: "c.js"))
 
         // Read must report both host_permissions and content_scripts match patterns.
         let candidate = try await ExtensionHost.read(folder)
@@ -63,10 +58,9 @@ struct ExtensionContentScriptPermissionTests {
         defer { ExtensionHosts.shared.reset() }
         let host = try #require(ExtensionHosts.shared.host(for: profile))
         await host.ready()
-        let helper = ExtensionHostTests()
-        await helper.backgroundLoaded(of: host)
+        await backgroundLoaded(of: host)
 
-        let found = try await helper.dataset(of: "/login", private: false, profile: profile, port: server.port)
+        let found = try await dataset(of: "/login", private: false, profile: profile, port: server.port)
         #expect(found["ext"] as? String == "ran")
         let workerAnswer = try #require(found["worker"] as? String)
         #expect(workerAnswer.contains(#""from":"safe-worker""#), "\(workerAnswer)")
@@ -95,7 +89,7 @@ struct ExtensionContentScriptPermissionTests {
             .utf8
         )
         .write(to: folder.appending(path: "b.js"))
-        try Data(ExtensionHostTests.content.utf8).write(to: folder.appending(path: "c.js"))
+        try Data(Self.content.utf8).write(to: folder.appending(path: "c.js"))
 
         let profile = UUID()
         ExtensionHosts.shared.root = root.appending(path: "Extensions")
@@ -104,8 +98,7 @@ struct ExtensionContentScriptPermissionTests {
         await host.ready()
         try await host.install(ExtensionHost.read(folder))
         let server = try EchoServer()
-        let helper = ExtensionHostTests()
-        let found = try await helper.dataset(of: "/shim", private: false, profile: profile, port: server.port)
+        let found = try await dataset(of: "/shim", private: false, profile: profile, port: server.port)
         let answer = try #require(found["worker"] as? String)
         #expect(answer.contains(#""hasNotif":true"#), "\(answer)")
         #expect(answer.contains(#""hasOffscreen":true"#), "\(answer)")

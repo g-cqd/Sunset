@@ -1,6 +1,7 @@
 internal import AemiKernel
 public import Foundation
 public import Observation
+public import SunsetRuntime
 
 /// Extension-side bridge managing XPC connections back to Sunset with per-pane session isolation,
 /// identity-checked invalidation, and one-shot continuation safety.
@@ -17,6 +18,7 @@ public final class SunsetExtensionBridge {
     public var onOpenPane: ((String, [String: String], String?) -> Void)?
 
     let manifest: SunsetExtensionManifest
+    private let runtime: Runtime
     private var connectionsByID: [ObjectIdentifier: NSXPCConnection] = [:]
     var connectionBySession: [UUID: ObjectIdentifier] = [:]
     private var primaryConnectionID: ObjectIdentifier?
@@ -26,22 +28,29 @@ public final class SunsetExtensionBridge {
     var unclaimedSessions: [SunsetPaneSession] = []
     var awaitingViewSessions: [SunsetPaneSession] = []
 
-    public init(manifest: SunsetExtensionManifest) {
+    public init(manifest: SunsetExtensionManifest, runtime: Runtime = .live) {
         self.manifest = manifest
+        self.runtime = runtime
     }
 
     /// Accepts an incoming `NSXPCConnection` from Sunset (safe from any XPC listener queue or MainActor).
     nonisolated public func accept(connection: NSXPCConnection) -> Bool {
         let connectionID = ObjectIdentifier(connection)
         let box = ConnectionBox(connection: connection)
+        let runtime = self.runtime
         connection.exportedInterface = SunsetXPCInterfaces.extensionChannel()
         connection.remoteObjectInterface = SunsetXPCInterfaces.hostChannel()
-        connection.exportedObject = Receiver(bridge: self, connectionID: connectionID, connectionBox: box)
+        connection.exportedObject = Receiver(
+            bridge: self,
+            connectionID: connectionID,
+            connectionBox: box,
+            runtime: runtime
+        )
         connection.invalidationHandler = { [weak self] in
-            Task { @MainActor in self?.removeConnection(id: connectionID) }
+            runtime.task { @MainActor in self?.removeConnection(id: connectionID) }
         }
         connection.resume()
-        Task { @MainActor in self.registerConnection(box.connection, id: connectionID) }
+        runtime.task { @MainActor in self.registerConnection(box.connection, id: connectionID) }
         return true
     }
 
@@ -104,18 +113,18 @@ public final class SunsetExtensionBridge {
 
     public func updateMetadata(_ metadata: SunsetPaneMetadata, sessionID targetSession: UUID? = nil) {
         let id = targetSession ?? sessionID
-        Task { _ = await send(.updateMetadata(sessionID: id, metadata: metadata), sessionID: id) }
+        runtime.task { _ = await self.send(.updateMetadata(sessionID: id, metadata: metadata), sessionID: id) }
     }
 
     public func persistState(_ newState: [String: String], sessionID targetSession: UUID? = nil) {
         let id = targetSession ?? sessionID
         if targetSession == nil || targetSession == sessionID { state = newState }
-        Task { _ = await send(.persistState(sessionID: id, state: newState), sessionID: id) }
+        runtime.task { _ = await self.send(.persistState(sessionID: id, state: newState), sessionID: id) }
     }
 
     public func requestFocus(sessionID targetSession: UUID? = nil) {
         let id = targetSession ?? sessionID
-        Task { _ = await send(.requestFocus(sessionID: id), sessionID: id) }
+        runtime.task { _ = await self.send(.requestFocus(sessionID: id), sessionID: id) }
     }
 
     public func activeTerminalDirectory(sessionID targetSession: UUID? = nil) async -> String? {
@@ -145,11 +154,18 @@ public final class SunsetExtensionBridge {
         weak var bridge: SunsetExtensionBridge?
         let connectionID: ObjectIdentifier
         let connectionBox: ConnectionBox
+        let runtime: Runtime
 
-        init(bridge: SunsetExtensionBridge, connectionID: ObjectIdentifier, connectionBox: ConnectionBox) {
+        init(
+            bridge: SunsetExtensionBridge,
+            connectionID: ObjectIdentifier,
+            connectionBox: ConnectionBox,
+            runtime: Runtime
+        ) {
             self.bridge = bridge
             self.connectionID = connectionID
             self.connectionBox = connectionBox
+            self.runtime = runtime
         }
 
         func deliverHostFrame(
@@ -161,7 +177,7 @@ public final class SunsetExtensionBridge {
             let decoded = try? SunsetExtensionCodec.decode(SunsetHostToExtensionMessage.self, from: payload)
             let connID = connectionID
             let box = connectionBox
-            Task { @MainActor [weak bridge] in
+            runtime.task { @MainActor [weak bridge] in
                 let response: SunsetExtensionReply
                 if let decoded, let bridge {
                     bridge.registerConnection(box.connection, id: connID)

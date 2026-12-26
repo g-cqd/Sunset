@@ -42,7 +42,7 @@ package import WebKit
 
     package func isSelected(for context: WKWebExtensionContext) -> Bool {
         guard let page else { return false }
-        return ExtensionHosts.shared.windows().contains { $0.shown() === page }
+        return ExtensionHosts.shared.window(of: page)?.shown() === page
     }
 
     package func isLoadingComplete(for context: WKWebExtensionContext) -> Bool {
@@ -81,7 +81,8 @@ package import WebKit
     }
 
     package func shouldGrantPermissionsOnUserGesture(for context: WKWebExtensionContext) -> Bool {
-        true
+        guard let page else { return false }
+        return !page.isPrivate || context.hasAccessToPrivateData
     }
 
     package func activate(for context: WKWebExtensionContext) async throws {

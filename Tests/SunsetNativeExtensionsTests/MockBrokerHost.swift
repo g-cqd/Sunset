@@ -29,7 +29,9 @@ final class MockBrokerHost: ExtensionBrokerHostDelegate {
         SunsetPaneSummary(paneID: "doc-priv", spaceName: "Private", kind: "document", title: "Secret", isPrivate: true)
     ]
 
-    init(root: URL) { self.extensionDataRoot = root }
+    init(root: URL) {
+        self.extensionDataRoot = root
+    }
 
     func updatePaneMetadata(bundleID: String, sessionID: UUID, metadata: SunsetPaneMetadata) {
         lastMetadata = metadata
@@ -78,7 +80,9 @@ final class MockBrokerHost: ExtensionBrokerHostDelegate {
         includePrivate ? samplePanes : samplePanes.filter { !$0.isPrivate }
     }
 
-    func openPane(kind: String, state: [String: String], split: Bool) -> String? { "new-pane" }
+    func openPane(kind: String, state: [String: String], split: Bool) -> String? {
+        "new-pane"
+    }
     func openFile(canonicalPath: String, line: Int?, split: Bool) -> String? {
         openedFiles.append(canonicalPath)
         return "file-pane"
@@ -91,16 +95,24 @@ final class MockBrokerHost: ExtensionBrokerHostDelegate {
         lastClosedIncludePrivate = includePrivate
         return true
     }
-    func activeTerminalDirectory(includePrivate: Bool) -> String? { "/Users/gc/Developer" }
+    func activeTerminalDirectory(includePrivate: Bool) -> String? {
+        "/Users/gc/Developer"
+    }
     func listDocuments(includePrivate: Bool) -> [SunsetPaneSummary] {
         includePrivate ? sampleDocuments : sampleDocuments.filter { !$0.isPrivate }
     }
-    func readDocument(paneID: String, includePrivate: Bool) -> String? { "doc text" }
-    func createDocument(title: String?, content: String) -> String? { "doc-1" }
+    func readDocument(paneID: String, includePrivate: Bool) -> String? {
+        "doc text"
+    }
+    func createDocument(title: String?, content: String) -> String? {
+        "doc-1"
+    }
     func listWebTabs(includePrivate: Bool) -> [SunsetPaneSummary] {
         includePrivate ? samplePanes : samplePanes.filter { !$0.isPrivate }
     }
-    func postNotification(extensionName: String, title: String, body: String) { notificationsPosted += 1 }
+    func postNotification(extensionName: String, title: String, body: String) {
+        notificationsPosted += 1
+    }
     func writeClipboard(text: String) {}
     func updateStatusItem(bundleID: String, text: String?, symbol: String?, tooltip: String?) {}
     func readTerminal(paneID: String?, maxLines: Int, includePrivate: Bool, redactNoEcho: Bool) -> String? {
@@ -112,7 +124,9 @@ final class MockBrokerHost: ExtensionBrokerHostDelegate {
         terminalWritten.append(text)
         return true
     }
-    func spawnTerminal(directory: String?, command: String?) -> String? { "term-2" }
+    func spawnTerminal(directory: String?, command: String?) -> String? {
+        "term-2"
+    }
     func navigateWeb(paneID: String?, url: URL, newTab: Bool, includePrivate: Bool) -> Bool {
         navigatedURLs.append(url)
         return true
@@ -125,6 +139,10 @@ final class MockBrokerHost: ExtensionBrokerHostDelegate {
         }
         return bookmarkResult
     }
-    func readClipboard() -> String? { "clip" }
-    func sendToAsk(prompt: String, contextTitle: String?, workingDirectory: String?) -> Bool { true }
+    func readClipboard() -> String? {
+        "clip"
+    }
+    func sendToAsk(prompt: String, contextTitle: String?, workingDirectory: String?) -> Bool {
+        true
+    }
 }

@@ -16,7 +16,9 @@ import SunsetTerminalModel
 import SunsetWeb
 
 extension AppNativeExtensions: ExtensionBrokerHostDelegate {
-    var forbidsExtensionsByPolicy: Bool { ManagedPolicy.current.forbidsExtensions }
+    var forbidsExtensionsByPolicy: Bool {
+        ManagedPolicy.current.forbidsExtensions
+    }
 
     var extensionDataRoot: URL {
         URL(filePath: StoragePlaces.current.directory).appendingPathComponent("ExtensionData", isDirectory: true)

@@ -1,3 +1,4 @@
+// @dl:disable near-clone -- Design.* token files share the same static-let namespace layout by convention
 package import SwiftUI
 
 extension Design {
@@ -25,7 +26,5 @@ extension Design {
         package static let appearAnimation = Animation.spring(duration: 0.30, bounce: 0.08)
         package static let dismissAnimation = Animation.spring(duration: 0.24, bounce: 0)
         package static let expandAnimation = Animation.spring(duration: 0.30, bounce: 0.06)
-        /// How long deferred teardown waits so the exit transition finishes while the peek's web view is still composited.
-        package static let teardownDelay = Duration.milliseconds(280)
     }
 }

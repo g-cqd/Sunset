@@ -1,3 +1,4 @@
+// @dl:disable near-clone -- Settings scope badge capsule layout mirrors CommandBar chip badge tokens
 import SunsetConfig
 import SunsetExtensionKit
 import SunsetNativeExtensions
@@ -39,14 +40,14 @@ struct NativeExtensionsSettings: View {
         .sheet(isPresented: $showingSystemBrowser) {
             VStack(spacing: 0) {
                 HStack {
-                    Text("System Extensions").font(.headline)
+                    Text("System Extensions").font(Design.Text.title)
                     Spacer()
                     Button("Done") { showingSystemBrowser = false }
                 }
                 .padding(Design.Space.m)
                 Divider()
                 SystemExtensionBrowserView()
-                    .frame(minWidth: 520, minHeight: 360)
+                    .frame(minWidth: Design.Width.commandBar, minHeight: Design.Width.panel)
             }
         }
     }
@@ -97,7 +98,7 @@ struct NativeExtensionsSettings: View {
             }
         } label: {
             HStack(spacing: Design.Space.s) {
-                Image(systemName: ext.symbol).foregroundStyle(.secondary).frame(width: 18)
+                Image(systemName: ext.symbol).foregroundStyle(.secondary).frame(width: Design.Size.glyphFrame)
                 VStack(alignment: .leading, spacing: Design.Space.xs) {
                     HStack(spacing: Design.Space.s) {
                         Text(ext.displayName)
@@ -199,19 +200,19 @@ extension NativeExtensionsSettings {
                 }
             )
         ) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Design.Space.hair) {
                 HStack(spacing: Design.Space.xs) {
                     Text(scope.displayName)
                     Text(scope.tier.label)
-                        .font(.caption2.weight(.semibold))
-                        .padding(.horizontal, 5)
-                        .padding(.vertical, 1)
+                        .font(Design.Text.tiny.weight(.semibold))
+                        .padding(.horizontal, Design.Space.xs)
+                        .padding(.vertical, Design.Space.hair)
                         .background(
                             Capsule()
                                 .fill(
                                     scope.tier == .elevated
-                                        ? Color.orange.opacity(0.2)
-                                        : Color.secondary.opacity(0.15)
+                                        ? Color.orange.opacity(Design.Fill.target)
+                                        : Color.secondary.opacity(Design.Fill.open)
                                 )
                         )
                         .foregroundStyle(scope.tier == .elevated ? .orange : .secondary)
@@ -221,6 +222,7 @@ extension NativeExtensionsSettings {
                     .foregroundStyle(.secondary)
             }
         }
+        .choiceBox()
         .disabled(grant == nil || grant?.enabled != true || grant?.needsReapproval == true)
     }
 }

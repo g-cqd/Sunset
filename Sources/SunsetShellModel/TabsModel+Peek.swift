@@ -1,4 +1,5 @@
 package import SunsetPane
+internal import SunsetRuntime
 
 /// A peek over a kept page (`docs/design/0010-peek-overlay.md`): a page of another site a link of a pinned or favourite page
 /// opened, over that page's pane, until it is closed or made a tab of Today.
@@ -38,8 +39,9 @@ extension TabsModel {
         if stopImmediately {
             peek.stop()
         } else {
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(280))
+            let runtime = self.runtime
+            runtime.task { @MainActor in
+                await runtime.sleep(for: .milliseconds(280))
                 peek.stop()
             }
         }

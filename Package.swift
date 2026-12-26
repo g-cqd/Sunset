@@ -124,6 +124,7 @@ let package = Package(
         module(
             "SunsetExtensionKit",
             [
+                "SunsetRuntime",
                 .product(name: "AemiKernel", package: "aemi"),
                 .product(name: "AemiJSON", package: "AemiJSON")
             ]
@@ -132,13 +133,17 @@ let package = Package(
         module(
             "SunsetNativeExtensions",
             [
+                "SunsetRuntime",
                 "SunsetExtensionKit",
                 .product(name: "AemiKernel", package: "aemi"),
                 .product(name: "AemiJSON", package: "AemiJSON"),
                 .product(name: "Contracts", package: "Contracts")
             ]
         ),
-        tests("SunsetNativeExtensionsTests", ["SunsetNativeExtensions", "SunsetExtensionKit"]),
+        tests(
+            "SunsetNativeExtensionsTests",
+            ["SunsetRuntime", "SunsetNativeExtensions", "SunsetExtensionKit"]
+        ),
         module(
             "SunsetApp",
             [

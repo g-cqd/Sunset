@@ -2,6 +2,7 @@ internal import ExtensionFoundation
 public import Foundation
 public import Observation
 public import SunsetExtensionKit
+public import SunsetRuntime
 
 /// Discovers native Sunset `.appex` extensions via `AppExtensionPoint.Monitor`, caches manifests so startup
 /// spawns zero extension processes, manages per-scope user grants, and tracks crash circuit breakers.
@@ -14,15 +15,17 @@ public final class NativeExtensionRegistry {
     @ObservationIgnored public let grantStore: NativeExtensionGrantStore
     @ObservationIgnored public let manifestCache: ExtensionManifestCache
     @ObservationIgnored public private(set) var circuitBreaker = ExtensionCircuitBreaker()
+    @ObservationIgnored public let runtime: Runtime
 
     @ObservationIgnored var monitorTask: Task<Void, Never>?
     @ObservationIgnored var activeMonitor: AppExtensionPoint.Monitor?
     @ObservationIgnored let bundledExtensionIDs: Set<String>
 
-    public init(storageDirectory: URL? = nil, hostBundle: Bundle = .main) {
+    public init(storageDirectory: URL? = nil, hostBundle: Bundle = .main, runtime: Runtime = .live) {
         self.grantStore = NativeExtensionGrantStore(directory: storageDirectory)
         self.manifestCache = ExtensionManifestCache(directory: storageDirectory)
         self.bundledExtensionIDs = Self.scanBundledExtensions(in: hostBundle)
+        self.runtime = runtime
     }
 
     /// All enabled extensions' declared pane kinds for Command Bar and New Tab menus.
@@ -111,7 +114,7 @@ public final class NativeExtensionRegistry {
 
     @discardableResult
     public func recordCrash(for bundleID: String, error: String?) -> Bool {
-        let tripped = circuitBreaker.recordCrash(for: bundleID)
+        let tripped = circuitBreaker.recordCrash(for: bundleID, at: runtime.now())
         if let idx = extensions.firstIndex(where: { $0.id == bundleID }) {
             extensions[idx].isCircuitTripped = tripped
             extensions[idx].lastError = error

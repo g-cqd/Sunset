@@ -5,6 +5,7 @@ import SunsetConfig
 import SunsetExtensionKit
 import SunsetNativeExtensions
 import SunsetPane
+import SunsetRuntime
 import SunsetShell
 import SunsetShellModel
 import SwiftUI
@@ -66,7 +67,9 @@ final class ExtensionPaneContent: PaneContent, PaneViewMaking {
         PaneDescriptor(kind: SunsetExtensionPointID.descriptorKind(for: paneKind), state: persistedState)
     }
 
-    var isCircuitTripped: Bool { AppNativeExtensions.shared.registry.circuitBreaker.isTripped(for: bundleID) }
+    var isCircuitTripped: Bool {
+        AppNativeExtensions.shared.registry.circuitBreaker.isTripped(for: bundleID)
+    }
 
     func setState(focused: Bool, visible: Bool) {
         let changed = (self.focused != focused) || (self.visible != visible)
@@ -122,9 +125,9 @@ final class ExtensionPaneContent: PaneContent, PaneViewMaking {
     func applyPersistedState(_ state: [String: String]) {
         persistedState = state
         persistTask?.cancel()
-        persistTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .milliseconds(500))
-            guard !Task.isCancelled else { return }
+        let runtime = AppConfiguration.shared.runtime
+        persistTask = runtime.task { @MainActor [weak self] in
+            guard await runtime.sleep(for: .milliseconds(500)) else { return }
             self?.onChange()
         }
     }
@@ -161,7 +164,8 @@ final class ExtensionPaneContent: PaneContent, PaneViewMaking {
         guard manifest == nil else { return }
         sendHostMessage(.describeManifest) { [weak self] reply in
             guard case .manifest(let fetched) = reply else { return }
-            Task { @MainActor [weak self] in
+            let runtime = Runtime.live
+            runtime.task { @MainActor [weak self] in
                 guard let self else { return }
                 self.manifest = fetched
                 registry.registerManifest(fetched, for: self.bundleID, peer: peer)

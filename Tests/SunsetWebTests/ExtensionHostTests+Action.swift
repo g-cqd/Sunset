@@ -84,6 +84,7 @@ extension ExtensionHostTests {
         page.setState(focused: true, visible: true)
         ExtensionHosts.shared.sync()
         defer { page.stop() }
+        try await waitUntil(timeout: .seconds(10), label: "the private page loaded") { !page.isLoading }
         let tab = try #require(page.extensionTab, "the private page is a tab of the controller")
         let action = try #require(host.actions(for: tab).first)
         #expect(action.inPrivate == allowed, "the bar is told, to dim it and offer to allow it")

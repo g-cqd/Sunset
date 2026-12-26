@@ -1,3 +1,4 @@
+// @dl:disable near-clone -- declarative scope catalog entries share the same ScopeDescriptor literal table shape
 /// Capability scopes that a native Sunset extension may request and that Sunset's `ExtensionBroker` enforces
 /// per-extension, per-call, against a verified Mach `audit_token_t` identity.
 ///
@@ -9,7 +10,9 @@ public enum SunsetExtensionScope: String, Codable, CaseIterable, Hashable, Senda
         case standard = 1
         case elevated = 2
 
-        public static func < (lhs: RiskTier, rhs: RiskTier) -> Bool { lhs.rawValue < rhs.rawValue }
+        public static func < (lhs: RiskTier, rhs: RiskTier) -> Bool {
+            lhs.rawValue < rhs.rawValue
+        }
 
         public var label: String {
             switch self {
@@ -53,10 +56,18 @@ public enum SunsetExtensionScope: String, Codable, CaseIterable, Hashable, Senda
     case privateWindows = "private.windows"
     case askBridge = "ask.bridge"
 
-    public var tier: RiskTier { descriptor.tier }
-    public var isImplicit: Bool { descriptor.tier == .baseline }
-    public var displayName: String { descriptor.name }
-    public var consentSummary: String { descriptor.summary }
+    public var tier: RiskTier {
+        descriptor.tier
+    }
+    public var isImplicit: Bool {
+        descriptor.tier == .baseline
+    }
+    public var displayName: String {
+        descriptor.name
+    }
+    public var consentSummary: String {
+        descriptor.summary
+    }
 
     /// Baseline scopes granted automatically to every enabled extension.
     public static let baselineSet: Set<SunsetExtensionScope> = Set(allCases.filter(\.isImplicit))

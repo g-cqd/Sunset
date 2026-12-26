@@ -1,5 +1,6 @@
 public import Foundation
 public import SunsetExtensionKit
+public import SunsetRuntime
 
 /// Central capability-enforcement broker standing between every native Sunset extension and Sunset's subsystems.
 @MainActor
@@ -14,15 +15,21 @@ public final class ExtensionBroker {
     }
 
     private let grantStore: NativeExtensionGrantStore
+    private let runtime: Runtime
     private weak var delegate: (any ExtensionBrokerHostDelegate)?
     private var inFlightCounts: [String: Int] = [:]
     var activeDialogs: Set<String> = []
     var lastNotificationTime: [String: Date] = [:]
     var sessionApprovedTerminalWrite: Set<String> = []
 
-    public init(grantStore: NativeExtensionGrantStore, delegate: any ExtensionBrokerHostDelegate) {
+    public init(
+        grantStore: NativeExtensionGrantStore,
+        delegate: any ExtensionBrokerHostDelegate,
+        runtime: Runtime = .live
+    ) {
         self.grantStore = grantStore
         self.delegate = delegate
+        self.runtime = runtime
     }
 
     /// Clears transient per-session approvals (such as `oncePerSession` terminal write) when an extension is disabled
@@ -36,8 +43,9 @@ public final class ExtensionBroker {
         _ request: SunsetBrokerRequest,
         from bundleID: String,
         manifest: SunsetExtensionManifest,
-        now: Date = Date()
+        now: Date? = nil
     ) async -> SunsetBrokerResponse {
+        let timestamp = now ?? runtime.now()
         guard let delegate else { return .error("Sunset host unavailable") }
         if delegate.forbidsExtensionsByPolicy {
             return .denied(scope: request.requiredScope, reason: "Extensions are disabled by device policy")
@@ -89,7 +97,7 @@ public final class ExtensionBroker {
             grant: grant,
             allowPrivate: effective.contains(.privateWindows),
             delegate: delegate,
-            now: now
+            now: timestamp
         )
         return await dispatch(request, context: context)
     }

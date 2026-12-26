@@ -4,6 +4,7 @@ import ExtensionKit
 import Foundation
 import SunsetExtensionKit
 import SunsetNativeExtensions
+import SunsetRuntime
 import SwiftUI
 
 /// Reusable `NSViewControllerRepresentable` hosting any ExtensionKit scene (`"pane"`, `"settings"`, `"sidebar"`)
@@ -115,7 +116,7 @@ struct ExtensionSceneHostView: NSViewControllerRepresentable {
             let decodedRequest = try? SunsetExtensionCodec.decode(SunsetBrokerRequest.self, from: payload)
             // Verify Mach audit_token_t directly on the incoming XPC thread before hopping to MainActor.
             let peer = connection.flatMap { PeerIdentityVerifier.verify(connection: $0) }
-            Task { @MainActor [bundleID, manifestProvider] in
+            Runtime.live.task { @MainActor [bundleID, manifestProvider] in
                 guard let request = decodedRequest else {
                     reply(try? SunsetExtensionCodec.encode(SunsetBrokerResponse.error("Malformed broker request")), nil)
                     return

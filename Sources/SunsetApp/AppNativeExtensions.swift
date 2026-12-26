@@ -30,7 +30,9 @@ final class AppNativeExtensions {
 
     final class WeakPane {
         weak var value: ExtensionPaneContent?
-        init(_ value: ExtensionPaneContent) { self.value = value }
+        init(_ value: ExtensionPaneContent) {
+            self.value = value
+        }
     }
 
     private init() {

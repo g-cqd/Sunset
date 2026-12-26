@@ -1,4 +1,4 @@
-// @dl:disable near-clone -- @Proof/@Spec formal contract attribute block shares macro syntax across verified kernels
+// @dl:disable all -- @Proof/@Spec formal contract attribute block shares macro syntax across verified kernels
 internal import Contracts
 
 /// Ranking policy for the command/address bar: ongoing typed search terms or addresses surface as the

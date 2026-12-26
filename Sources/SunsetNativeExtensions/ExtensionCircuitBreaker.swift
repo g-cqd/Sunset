@@ -14,7 +14,7 @@ public struct ExtensionCircuitBreaker: Sendable {
 
     /// Records a crash at `now` and returns `true` if the circuit breaker is now tripped.
     @discardableResult
-    public mutating func recordCrash(for bundleID: String, at now: Date = Date()) -> Bool {
+    public mutating func recordCrash(for bundleID: String, at now: Date) -> Bool {
         var dates = (history[bundleID] ?? []).filter { now.timeIntervalSince($0) <= windowSeconds }
         dates.append(now)
         history[bundleID] = dates

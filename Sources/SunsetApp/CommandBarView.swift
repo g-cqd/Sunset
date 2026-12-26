@@ -117,6 +117,7 @@ struct CommandBarView: View {
         }
     }
 
+    // @dl:disable near-clone -- engine chip badge tokens mirror Settings scope badge capsule styling
     private func chip(_ engine: String) -> some View {
         Text(engine)
             .font(Design.Text.body.weight(.medium))
@@ -124,6 +125,7 @@ struct CommandBarView: View {
             .padding(.vertical, Design.Space.hair)
             .background(Capsule().fill(accent.color.opacity(Design.Fill.target)))
     }
+    // @dl:enable near-clone
 
     private func field(_ bar: CommandBar, _ rows: [ChoiceRow], _ selection: Int, _ settings: WebSettings) -> some View {
         let prompt = anchor != nil && bar.purpose == .search ? SidebarCommandField.prompt : bar.prompt

@@ -116,9 +116,8 @@ package import WebKit
         contexts[id]?.hasAccessToPrivateData = inPrivate
     }
 
-    /// The windows and tabs WebKit was told of, and the active tab per window.
+    /// The windows WebKit was told of, and the active tab per window.
     @ObservationIgnored var known: [ObjectIdentifier: ExtensionWindow] = [:]
-    @ObservationIgnored var knownTabs: [ObjectIdentifier: (tab: ExtensionTab, windowID: ObjectIdentifier)] = [:]
     @ObservationIgnored var activeTabs: [ObjectIdentifier: ExtensionTab] = [:]
     @ObservationIgnored weak var front: ExtensionWindow?
 

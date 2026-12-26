@@ -6,6 +6,7 @@ import SunsetDocuments
 import SunsetExtensionKit
 import SunsetMarkdown
 import SunsetPane
+import SunsetShell
 import SunsetShellModel
 import SunsetStorage
 import SunsetTerminalModel
@@ -63,8 +64,7 @@ extension AppNativeExtensions {
     }
 
     func writeClipboard(text: String) {
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
+        Clipboard.copy(text)
     }
 
     func updateStatusItem(bundleID: String, text: String?, symbol: String?, tooltip: String?) {
@@ -157,7 +157,9 @@ extension AppNativeExtensions {
         return roots
     }
 
-    func readClipboard() -> String? { NSPasteboard.general.string(forType: .string) }
+    func readClipboard() -> String? {
+        NSPasteboard.general.string(forType: .string)
+    }
 
     func sendToAsk(prompt: String, contextTitle: String?, workingDirectory: String?) -> Bool {
         // Persist the context payload to a private 0600 file rather than clobbering the user's clipboard.

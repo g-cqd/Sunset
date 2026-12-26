@@ -1,6 +1,7 @@
 import Foundation
 import SunsetExtensionKit
 import SunsetNativeExtensions
+import SunsetRuntime
 import Testing
 
 @MainActor
@@ -170,10 +171,11 @@ struct ExtensionBrokerGuardrailTests {
         store.approve(bundleIdentifier: extA, peer: nil, scopes: [.terminalWrite], enabled: true)
         store.setTerminalWritePolicy(.alwaysAsk, for: extA)
         host.suspendAlerts = true
-        let firstTask = Task {
+        let runtime = Runtime.live
+        let firstTask = runtime.task {
             await broker.handle(.writeTerminal(paneID: nil, text: "echo 1\n"), from: extA, manifest: manifest)
         }
-        await Task.yield()
+        await runtime.yieldTurn()
         let secondReply = await broker.handle(
             .writeTerminal(paneID: nil, text: "echo 2\n"),
             from: extA,

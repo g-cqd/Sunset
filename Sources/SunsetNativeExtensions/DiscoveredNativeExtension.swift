@@ -3,7 +3,9 @@ public import SunsetExtensionKit
 
 /// A discovered native Sunset `.appex` extension paired with its cached manifest, grant state, and crash status.
 public struct DiscoveredNativeExtension: Identifiable, Sendable {
-    public var id: String { identity.bundleIdentifier }
+    public var id: String {
+        identity.bundleIdentifier
+    }
     public let identity: AppExtensionIdentity
     public var manifest: SunsetExtensionManifest?
     public var isBundledFirstParty: Bool
@@ -24,6 +26,10 @@ public struct DiscoveredNativeExtension: Identifiable, Sendable {
         self.lastError = lastError
     }
 
-    public var displayName: String { manifest?.displayName ?? identity.localizedName }
-    public var symbol: String { manifest?.symbol ?? "puzzlepiece.extension" }
+    public var displayName: String {
+        manifest?.displayName ?? identity.localizedName
+    }
+    public var symbol: String {
+        manifest?.symbol ?? "puzzlepiece.extension"
+    }
 }

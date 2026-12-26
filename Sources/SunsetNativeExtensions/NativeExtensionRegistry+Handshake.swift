@@ -2,12 +2,13 @@ internal import AemiKernel
 internal import ExtensionFoundation
 internal import Foundation
 public import SunsetExtensionKit
+internal import SunsetRuntime
 
 extension NativeExtensionRegistry {
-    /// Starts observing `AppExtensionPoint.sunsetPane` via `ExtensionFoundation`.
+    /// Starts observing `AppExtensionPoint.Monitor` via `ExtensionFoundation`.
     public func start() {
         guard monitorTask == nil else { return }
-        monitorTask = Task { [weak self] in
+        monitorTask = runtime.task(role: .observation) { [weak self] in
             do {
                 let monitor = try await AppExtensionPoint.Monitor(appExtensionPoint: AppExtensionPoint.sunsetPane)
                 await MainActor.run {
@@ -92,14 +93,14 @@ extension NativeExtensionRegistry {
         revision &+= 1
 
         for identity in needsHandshake {
-            Task { [weak self] in await self?.probeManifest(for: identity) }
+            runtime.task { [weak self] in await self?.probeManifest(for: identity) }
         }
     }
 
     private func probeManifest(for identity: AppExtensionIdentity) async {
         let bundleID = identity.bundleIdentifier
         do {
-            let result = try await Self.fetchManifestAndPeer(identity: identity)
+            let result = try await Self.fetchManifestAndPeer(identity: identity, runtime: runtime)
             registerManifest(result.manifest, for: bundleID, peer: result.peer)
         } catch {
             if let idx = extensions.firstIndex(where: { $0.id == bundleID }) {
@@ -110,7 +111,8 @@ extension NativeExtensionRegistry {
     }
 
     private nonisolated static func fetchManifestAndPeer(
-        identity: AppExtensionIdentity
+        identity: AppExtensionIdentity,
+        runtime: Runtime
     ) async throws -> (manifest: SunsetExtensionManifest, peer: VerifiedPeerIdentity?) {
         let proc = try await AppExtensionProcess(
             configuration: AppExtensionProcess.Configuration(appExtensionIdentity: identity) {}
@@ -132,8 +134,8 @@ extension NativeExtensionRegistry {
                 }
                 pending?.resume(with: result)
             }
-            let watchdog = Task {
-                try? await Task.sleep(for: .seconds(SunsetExtensionLimits.defaultRPCTimeoutSeconds))
+            let watchdog = runtime.task {
+                _ = await runtime.sleep(for: .seconds(SunsetExtensionLimits.defaultRPCTimeoutSeconds))
                 finish(.failure(Self.handshakeError(14, "Manifest handshake timed out")))
             }
             let proxy =

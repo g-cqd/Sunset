@@ -85,7 +85,12 @@ extension Favorites {
             )
             return (item, nil)
         }
-        let home = entry.home.renamingPanes()
+        var used = Set<PaneID>()
+        for other in entries {
+            if let open = other.open { used.formUnion(open.panes) }
+            used.formUnion(other.home.layout.panes)
+        }
+        let home = used.isDisjoint(with: entry.home.layout.panes) ? entry.home : entry.home.renamingPanes()
         let item = Workspace.Item(
             layout: home.layout,
             focused: home.focused,
