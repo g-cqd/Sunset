@@ -42,6 +42,9 @@ public final class CPURenderer: CellRenderer {
     var lastSelection: Selection?
     var lastSearch = SearchHighlight()
     var lastHoveredLink: UInt16 = 0
+    var lastMarkedText: MarkedText?
+    var lastMarkedRow: Int?
+    var markedGlyphCache: [String: UInt32] = [:]
     var lastSelectionRows: ClosedRange<Int>?
     var lastSize: (columns: Int, rows: Int)?
     var lastRecordedCount = 0
@@ -72,6 +75,8 @@ public final class CPURenderer: CellRenderer {
         lastSelection = nil
         lastSearch = SearchHighlight()
         lastHoveredLink = 0
+        lastMarkedText = nil
+        lastMarkedRow = nil
         lastSelectionRows = nil
         lastSize = nil
         blinkRows = []
@@ -111,8 +116,10 @@ public final class CPURenderer: CellRenderer {
             changedPixelRows = 0 ... surface.height - 1
         }
 
-        let cursor = Self.cursor(of: screen, scrolledBack: scrolledBack, visible: cursorVisible)
-        let cursorMoved = cursor != lastCursor
+        let marked = scrolledBack == 0 ? view.markedText : nil
+        let markedRow = (marked != nil && screen.cursorRow < screen.rows) ? screen.cursorRow : nil
+        // Suppress the normal cursor while marked text is active so a block cursor does not obscure the accent.
+        let cursor = marked != nil ? nil : Self.cursor(of: screen, scrolledBack: scrolledBack, visible: cursorVisible)
         let frame = Frame(
             screen: screen,
             cursor: cursor,
@@ -123,24 +130,19 @@ public final class CPURenderer: CellRenderer {
             view: view,
             scrolledBack: scrolledBack
         )
-        // The rows the selection covers now or covered in the last frame are drawn again when it changed.
         let selectionRows = selectionRows(of: selection, in: frame)
-        let selectionChanged = selection != lastSelection
         prepareImages(screen, firstLine: frame.firstLine)
-        let placed = full ? nil : moveScrolledRows(screen, frame: frame, surface: &surface)
-        for row in 0 ..< screen.rows {
-            let touchesCursor = cursorMoved && (cursor?.row == row || lastCursor?.row == row)
-            let touchesSelection =
-                selectionChanged
-                && ((selectionRows?.contains(row) ?? false) || (lastSelectionRows?.contains(row) ?? false))
-            let blinks = blinkChanged && blinkRows[row]
-            let stale = screen.isDirty(row: row) && placed?[row] != true
-            guard full || blinks || touchesCursor || touchesSelection || stale else { continue }
-            drawRow(row, frame: frame, walk: &walk, surface: &surface)
-        }
+        let context = DirtyContext(
+            full: full,
+            blinkChanged: blinkChanged,
+            markedRow: markedRow,
+            selectionRows: selectionRows
+        )
+        renderDirtyRows(screen: screen, frame: frame, context: context, walk: &walk, surface: &surface)
         remember(
             frame,
             cursor: cursor,
+            markedRow: markedRow,
             reverse: reverse,
             textBlinkVisible: textBlinkVisible,
             selectionRows: selectionRows

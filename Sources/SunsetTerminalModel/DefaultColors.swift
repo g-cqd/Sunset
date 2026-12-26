@@ -27,7 +27,9 @@ package struct DefaultColors: Sendable, Equatable {
         }
         foreground = rgb(colors.foreground)
         background = rgb(colors.background)
-        cursor = rgb(colors.cursor)
+        // When no explicit cursor colour is configured, follow the scheme's foreground so switching between dark
+        // and light modes never leaves an invisible dark-on-dark or light-on-light cursor behind.
+        cursor = rgb(colors.cursor) ?? foreground
         ansi = colors.ansi.compactMap { rgb($0) }
     }
 }

@@ -11,6 +11,7 @@ extension CPURenderer {
             walk.glyphs.startAgain(generation: GlyphGenerations.next())
             runCache.removeAll()
             runCacheCount = 0
+            markedGlyphCache.removeAll()
         }
         walk.styles.startFrame()
         return walk
@@ -72,6 +73,7 @@ extension CPURenderer {
     func remember(
         _ frame: Frame,
         cursor: CursorDrawn?,
+        markedRow: Int?,
         reverse: Bool,
         textBlinkVisible: Bool,
         selectionRows: ClosedRange<Int>?
@@ -84,6 +86,8 @@ extension CPURenderer {
         lastSelection = frame.selection
         lastSearch = frame.search
         lastHoveredLink = frame.hoveredLink
+        lastMarkedText = frame.markedText
+        lastMarkedRow = markedRow
         lastBackgroundAlpha = frame.backgroundAlpha
         lastSelectionRows = selectionRows
         lastSize = (frame.columns, frame.screen.rows)

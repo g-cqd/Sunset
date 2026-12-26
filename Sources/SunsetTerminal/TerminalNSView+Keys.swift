@@ -5,6 +5,10 @@ import SunsetShellModel
 extension TerminalNSView {
     package override func keyDown(with event: NSEvent) {
         stopGliding()
+        if hasMarkedText(), !event.modifierFlags.contains(.command) {
+            interpretKeyEvents([event])
+            return
+        }
         if let press = KeyboardMapping.press(for: event, optionAsMeta: optionAsMeta) {
             if scrollsHistory(press) { return }
             model.send(.key(press))

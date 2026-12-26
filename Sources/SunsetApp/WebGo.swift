@@ -12,7 +12,7 @@ import SunsetWeb
         let descriptor = PaneDescriptor(kind: WebContent.kind, state: ["url": url.absoluteString])
         switch place {
             case .here:
-                guard let page = tabs.selectedContent as? WebContent else {
+                guard let page = tabs.actingContent as? WebContent else {
                     return open(input, in: tabs, place: .newTab)
                 }
                 page.open(input)

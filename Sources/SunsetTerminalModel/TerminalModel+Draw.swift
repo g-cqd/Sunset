@@ -21,7 +21,7 @@ extension TerminalModel {
         let phase = cursorPhase
         let alpha = backgroundAlpha
         let snapshot = await session.takeSnapshot()
-        viewport.follow(historyCount: snapshot.scrollbackCount)
+        viewport.follow(historyCount: snapshot.scrollbackCount, evicted: snapshot.scrollbackEvicted)
         lastScreen = snapshot
         let changed = await renderer.present(
             snapshot,
@@ -32,6 +32,7 @@ extension TerminalModel {
                 selection: selection,
                 search: find.highlight,
                 hoveredLink: hoveredLink,
+                markedText: markedText,
                 backgroundAlpha: alpha,
                 extraPixels: extraPixels(for: snapshot)
             )

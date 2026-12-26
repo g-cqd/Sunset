@@ -18,9 +18,9 @@ struct TerminalCommands: Commands {
     private var document: DocumentContent? {
         focusedDocument ?? AppActions.shared.frontDocument
     }
-    /// The page the History and Find items act on: the focused one, else (Sunset not active) the acting window's.
+    /// The page the History and Find items act on: the focused one (including an open peek), else the acting window's.
     private var page: WebContent? {
-        focusedPage ?? (TabRegistry.shared.tabs(for: TabRegistry.shared.actingWindow)?.selectedContent as? WebContent)
+        focusedPage ?? (TabRegistry.shared.tabs(for: TabRegistry.shared.actingWindow)?.actingContent as? WebContent)
     }
     /// What the table's commands act on: the focused page and terminal.
     private var target: AppCommandRunner.Target {

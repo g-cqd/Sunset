@@ -22,6 +22,8 @@ extension SunsetWebView {
     }
 
     /// Follows the swipe to its end; backs out when it went through.
+    /// Streams AppKit's smooth cancellation frames (`amount` easing back toward 0) rather than snapping to 0 on the
+    /// first `.cancelled` tick, so a cancelled peek swipe glides back smoothly instead of jumping.
     func trackBackOut(_ event: NSEvent) {
         var done = false
         event.trackSwipeEvent(
@@ -29,11 +31,18 @@ extension SunsetWebView {
             dampenAmountThresholdMin: 0,
             max: 1
         ) { [weak self] amount, phase, isComplete, _ in
-            // A peek follows the fingers (`PeekRules.followed`); a tab does nothing until the swipe is let go.
-            if !done { self?.onBackOutProgress(phase == .cancelled ? 0 : Double(amount)) }
-            guard !done, isComplete else { return }
-            done = true
-            if phase == .ended { self?.onBackOut() }
+            guard !done else { return }
+            let clamped = max(0, min(1, Double(amount)))
+            if isComplete {
+                done = true
+                if phase == .ended {
+                    self?.onBackOut()
+                } else {
+                    self?.onBackOutProgress(0)
+                }
+            } else {
+                self?.onBackOutProgress(clamped)
+            }
         }
     }
 }

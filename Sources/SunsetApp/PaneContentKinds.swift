@@ -77,7 +77,7 @@ import SunsetWeb
     /// The settings for what the command bar opens or suggests in `tabs`: private in a private window, or when its shown page is private.
     static func webSettings(for tabs: TabsModel) -> WebSettings {
         let privacy: PagePrivacy? =
-            if let page = tabs.selectedContent as? WebContent, page.isPrivate {
+            if let page = tabs.actingContent as? WebContent, page.isPrivate {
                 page.settings.privacy
             } else {
                 tabs.privateGroup.map { PagePrivacy(group: $0) }

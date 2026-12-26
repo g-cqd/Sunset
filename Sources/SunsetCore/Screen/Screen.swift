@@ -125,6 +125,10 @@ public struct Screen: Sendable {
     public var scrollbackCount: Int {
         scrollback.count
     }
+    /// Total lines evicted from the front of scrollback (rolling at `scrollbackLimit` or cleared).
+    public var scrollbackEvicted: Int {
+        scrollback.evicted
+    }
     public func scrollbackCell(line: Int, column: Int) -> Cell {
         scrollback[line, column]
     }

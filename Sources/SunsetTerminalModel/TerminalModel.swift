@@ -66,6 +66,8 @@ package import SunsetRuntime
     @ObservationIgnored package var selection: Selection?
     @ObservationIgnored package var gesture: SelectionGesture?
     @ObservationIgnored package var lastScreen: Screen?
+    /// Uncommitted dead-key or IME composition text drawn inline at the cursor cell.
+    @ObservationIgnored package var markedText: MarkedText?
     /// The link under the pointer (an id into the last screen's link table), drawn underlined; 0 for none.
     @ObservationIgnored package var scrollbackLimit = 10_000
     /// `terminal.c1Controls`, read when the session starts.

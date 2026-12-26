@@ -11,6 +11,8 @@ public struct FrameView: Sendable, Equatable {
     public var search = SearchHighlight()
     /// A link id from `Screen.linkID` (0 for none), drawn underlined.
     public var hoveredLink: UInt16 = 0
+    /// Uncommitted dead-key or IME composition text drawn inline at the cursor cell with a subtle highlight and underline.
+    public var markedText: MarkedText?
     /// How opaque the default background is (255: opaque, the normal case; less lets what is behind the window show through, with a window that has a material,
     /// glass or nothing behind it). Cells with a colour of their own, the cursor, the selection and the text stay opaque.
     public var backgroundAlpha: UInt8 = 255
@@ -24,6 +26,7 @@ public struct FrameView: Sendable, Equatable {
         selection: Selection? = nil,
         search: SearchHighlight = SearchHighlight(),
         hoveredLink: UInt16 = 0,
+        markedText: MarkedText? = nil,
         backgroundAlpha: UInt8 = 255,
         extraPixels: (width: Int, height: Int) = (0, 0)
     ) {
@@ -34,5 +37,6 @@ public struct FrameView: Sendable, Equatable {
         self.selection = selection
         self.search = search
         self.hoveredLink = hoveredLink
+        self.markedText = markedText?.isEmpty == true ? nil : markedText
     }
 }

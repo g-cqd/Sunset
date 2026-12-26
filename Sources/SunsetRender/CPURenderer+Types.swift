@@ -19,6 +19,8 @@ extension CPURenderer {
         let search: SearchHighlight
         /// The link under the pointer (an id from `Screen.linkID`), drawn underlined; 0 for none.
         let hoveredLink: UInt16
+        /// Uncommitted dead-key or IME composition text drawn at the live cursor cell.
+        let markedText: MarkedText?
         /// How opaque the default background is (see `FrameView.backgroundAlpha`).
         let backgroundAlpha: UInt8
         /// What the walk reads on every cell, taken from the screen once: calling into `screen` copies it, 720 bytes, each time (measured).
@@ -57,6 +59,7 @@ extension CPURenderer {
                 search = SearchHighlight(matches: visible, current: mappedCurrent)
             }
             hoveredLink = view.hoveredLink
+            markedText = scrolledBack == 0 ? view.markedText : nil
             backgroundAlpha = view.backgroundAlpha
             styles = screen.cellStyles
             palette = screen.palette

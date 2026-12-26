@@ -12,6 +12,7 @@ package final class TerminalNSView: NSView {
     package var optionAsMeta = false
     private var displayLink: CADisplayLink?
     package var markedText = NSAttributedString()
+    package var markedSelectedRange = NSRange(location: 0, length: 0)
     package var trackingArea: NSTrackingArea?
     /// The click that is activating the window (its event number, from `acceptsFirstMouse`), and whether its drag and release are being let go by.
     package var activatingClick: Int?

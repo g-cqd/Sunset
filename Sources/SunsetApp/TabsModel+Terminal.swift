@@ -12,10 +12,18 @@ extension TabsModel {
     var selectedTerminal: TerminalModel? {
         shownPane.flatMap(terminal)
     }
-    /// The terminals this window sets up (what a change of its font or of the colours reaches): those of the tabs it draws
-    /// or no window draws, and of the kept entry it shows. What another window draws is that window's.
+    /// The terminals reachable from this window (tabs, splits, pinned/favorite entries) so scheme, font, and color
+    /// changes reach background tabs as well as the active one.
     var allTerminals: [TerminalModel] {
-        (drawnPanes + (shownEntry?.open?.panes ?? [])).compactMap(terminal)
+        var seen = Set<ObjectIdentifier>()
+        var result: [TerminalModel] = []
+        let candidates: [any PaneContent] =
+            drawnPanes.compactMap(content) + everyContent + Array(peeks.values)
+        for item in candidates {
+            guard let model = item as? TerminalModel else { continue }
+            if seen.insert(ObjectIdentifier(model)).inserted { result.append(model) }
+        }
+        return result
     }
     /// The pages of the window, shown or not.
     var allPages: [WebContent] {

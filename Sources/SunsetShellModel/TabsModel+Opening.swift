@@ -60,10 +60,10 @@ extension TabsModel {
     /// opened from shown again (the owner, 2026-12-07: a swipe back in a tab just opened went nowhere). False, and nothing
     /// done, for any other tab, or when its opener has gone.
     @discardableResult
-    package func backOut(of content: any PaneContent) -> Bool {
+    package func backOut(of content: any PaneContent, stopPeekImmediately: Bool = true) -> Bool {
         // A peek backs out to the page it is over.
         if let pane = paneUnder(peek: content) {
-            closePeek(over: pane)
+            closePeek(over: pane, stopImmediately: stopPeekImmediately)
             return true
         }
         guard let target = backOutTarget(of: content) else { return false }

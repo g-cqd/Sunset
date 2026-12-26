@@ -5,6 +5,32 @@ set_option linter.unusedVariables false
 
 namespace SunsetSpec
 
+/-- Precondition of `ShownConfiguration.resolvedSchemeIsLight(schemeTag:systemIsLight:)`. -/
+def resolvedSchemeIsLight_pre (schemeTag : Int64) (systemIsLight : Int64) : Prop :=
+  (schemeTag ≥ 0) ∧ (schemeTag ≤ 2) ∧ (systemIsLight ≥ 0) ∧ (systemIsLight ≤ 1)
+
+/-- Postcondition of `ShownConfiguration.resolvedSchemeIsLight(schemeTag:systemIsLight:)`. -/
+def resolvedSchemeIsLight_post (schemeTag : Int64) (systemIsLight : Int64) (result : Bool) : Prop :=
+  ((schemeTag = 0) → (¬ (result = true))) ∧ ((schemeTag = 1) → (result = true)) ∧ (((schemeTag = 2) ∧ (systemIsLight = 1)) → (result = true)) ∧ (((schemeTag = 2) ∧ (systemIsLight = 0)) → (¬ (result = true)))
+
+/-- Executable Lean 4 model lifted from `ShownConfiguration.resolvedSchemeIsLight(schemeTag:systemIsLight:)`. -/
+def resolvedSchemeIsLight (schemeTag : Int64) (systemIsLight : Int64) : Bool :=
+  if (schemeTag = 0) then false else if (schemeTag = 1) then true else (decide (systemIsLight = 1))
+
+/-- Kernel-checked functional specification theorem for `ShownConfiguration.resolvedSchemeIsLight(schemeTag:systemIsLight:)`. -/
+theorem resolvedSchemeIsLight_spec (schemeTag : Int64) (systemIsLight : Int64) :
+    resolvedSchemeIsLight_pre schemeTag systemIsLight → resolvedSchemeIsLight_post schemeTag systemIsLight (resolvedSchemeIsLight schemeTag systemIsLight) := by
+  unfold resolvedSchemeIsLight_pre resolvedSchemeIsLight_post resolvedSchemeIsLight
+  bv_decide
+
+/-- Precondition of `Viewport.viewportFollowScrolledBack(scrolledBack:historyCount:previousTotal:currentTotal:)`. -/
+def viewportFollowScrolledBack_pre (scrolledBack : Int64) (historyCount : Int64) (previousTotal : Int64) (currentTotal : Int64) : Prop :=
+  (scrolledBack ≥ 0) ∧ (scrolledBack ≤ 10_000_000) ∧ (historyCount ≥ 0) ∧ (historyCount ≤ 10_000_000) ∧ (previousTotal ≥ 0) ∧ (previousTotal ≤ 100_000_000) ∧ (currentTotal ≥ 0) ∧ (currentTotal ≤ 100_000_000)
+
+/-- Postcondition of `Viewport.viewportFollowScrolledBack(scrolledBack:historyCount:previousTotal:currentTotal:)`. -/
+def viewportFollowScrolledBack_post (scrolledBack : Int64) (historyCount : Int64) (previousTotal : Int64) (currentTotal : Int64) (result : Int64) : Prop :=
+  (result ≥ 0) ∧ (result ≤ historyCount) ∧ ((scrolledBack = 0) → (result = 0)) ∧ ((((scrolledBack > 0) ∧ (currentTotal > previousTotal)) ∧ ((scrolledBack + ((currentTotal - previousTotal))) ≤ historyCount)) → (result = (scrolledBack + ((currentTotal - previousTotal))))) ∧ ((((scrolledBack > 0) ∧ (currentTotal ≤ previousTotal)) ∧ (scrolledBack ≤ historyCount)) → (result = scrolledBack))
+
 /-- Precondition of `ExtensionAuthorizationPolicy.authorizeHostAdmission(mdmForbids:enabled:inFlight:maxInFlight:)`. -/
 def authorizeHostAdmission_pre (mdmForbids : Int64) (enabled : Int64) (inFlight : Int64) (maxInFlight : Int64) : Prop :=
   (mdmForbids ≥ 0) ∧ (mdmForbids ≤ 1) ∧ (enabled ≥ 0) ∧ (enabled ≤ 1) ∧ (inFlight ≥ 0) ∧ (maxInFlight ≥ 1) ∧ (maxInFlight ≤ 1024)
@@ -112,5 +138,21 @@ theorem clampedTerminalReadLines_spec (requested : Int64) (maxCap : Int64) :
     clampedTerminalReadLines_pre requested maxCap → clampedTerminalReadLines_post requested maxCap (clampedTerminalReadLines requested maxCap) := by
   unfold clampedTerminalReadLines_pre clampedTerminalReadLines_post clampedTerminalReadLines
   bv_decide
+
+/-- Precondition of `MarkedText.markedTextStartColumn(cursorColumn:preeditWidth:gridColumns:)`. -/
+def markedTextStartColumn_pre (cursorColumn : Int64) (preeditWidth : Int64) (gridColumns : Int64) : Prop :=
+  (cursorColumn ≥ 0) ∧ (preeditWidth ≥ 1) ∧ (gridColumns ≥ 1) ∧ (cursorColumn < gridColumns)
+
+/-- Postcondition of `MarkedText.markedTextStartColumn(cursorColumn:preeditWidth:gridColumns:)`. -/
+def markedTextStartColumn_post (cursorColumn : Int64) (preeditWidth : Int64) (gridColumns : Int64) (result : Int64) : Prop :=
+  (result ≥ 0) ∧ (result < gridColumns) ∧ (result ≤ cursorColumn) ∧ (((preeditWidth ≤ gridColumns) ∧ (cursorColumn ≤ (gridColumns - preeditWidth))) → (result = cursorColumn)) ∧ (((preeditWidth ≤ gridColumns) ∧ (cursorColumn > (gridColumns - preeditWidth))) → (result = (gridColumns - preeditWidth))) ∧ ((preeditWidth > gridColumns) → (result = 0))
+
+/-- Precondition of `CommandBarOrdering.commandBarTypedLeadsTabs(hasNonEmptyQuery:hasTypedAction:hasEngineChip:)`. -/
+def commandBarTypedLeadsTabs_pre (hasNonEmptyQuery : Int64) (hasTypedAction : Int64) (hasEngineChip : Int64) : Prop :=
+  (hasNonEmptyQuery ≥ 0) ∧ (hasNonEmptyQuery ≤ 1) ∧ (hasTypedAction ≥ 0) ∧ (hasTypedAction ≤ 1) ∧ (hasEngineChip ≥ 0) ∧ (hasEngineChip ≤ 1)
+
+/-- Postcondition of `CommandBarOrdering.commandBarTypedLeadsTabs(hasNonEmptyQuery:hasTypedAction:hasEngineChip:)`. -/
+def commandBarTypedLeadsTabs_post (hasNonEmptyQuery : Int64) (hasTypedAction : Int64) (hasEngineChip : Int64) (result : Bool) : Prop :=
+  ((hasTypedAction = 0) → (¬ (result = true))) ∧ (((hasNonEmptyQuery = 1) ∧ (hasTypedAction = 1)) → (result = true)) ∧ (((hasEngineChip = 1) ∧ (hasTypedAction = 1)) → (result = true)) ∧ (((hasNonEmptyQuery = 0) ∧ (hasEngineChip = 0)) → (¬ (result = true)))
 
 end SunsetSpec

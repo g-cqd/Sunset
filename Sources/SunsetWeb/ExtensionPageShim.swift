@@ -179,7 +179,8 @@ enum ExtensionPageShim {
         ),
         requestFilters,
         badgeTextColor,
-        invalidRules
+        invalidRules,
+        chromeNotificationsAndOffscreen
     ]
 
     /// The parts in one script, each under its defect, run for each namespace root.

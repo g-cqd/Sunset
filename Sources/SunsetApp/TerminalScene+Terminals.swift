@@ -25,7 +25,7 @@ extension TerminalScene {
         )
     }
 
-    /// Gives `model` the window's settings; nothing is done when it has them already.
+    /// Gives `model` the window's settings and ensures any stale cached surface is re-rendered with them.
     func configure(_ model: TerminalModel) {
         model.apply(terminalSettings)
     }

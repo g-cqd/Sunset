@@ -11,8 +11,8 @@ extension TabsModel {
         // In the sidebar's field while it shows one and no tab is shown; with a tab, large over the panes, where a long
         // address has room.
         opened.inSidebar = sidebarField != nil && workspace.selectedID == nil && workspace.selectedEntry == nil
-        // The shown tab's target in the field, selected as the field takes the keyboard: a page's address.
-        if let address = shownPane.flatMap(content)?.descriptor.state["url"] { opened.query = address }
+        // The shown tab's (or active peek's) target in the field, selected as the field takes the keyboard: a page's address.
+        if let address = actingContent?.descriptor.state["url"] { opened.query = address }
         bar = opened
     }
 

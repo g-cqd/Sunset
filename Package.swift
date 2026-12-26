@@ -72,6 +72,7 @@ let package = Package(
                 .product(name: "TerminalKitText", package: "TerminalKit"),
                 .product(name: "AemiKernel", package: "Aemi"),
                 .product(name: "AemiRegex", package: "AemiRegex"),
+                .product(name: "Contracts", package: "Contracts"),
                 "CSunsetKernels"
             ],
             path: "Sources/SunsetCore",
@@ -84,7 +85,12 @@ let package = Package(
         ),
         module(
             "SunsetRender",
-            ["SunsetCore", "CSunsetKernels", .product(name: "AemiKernels", package: "Aemi")],
+            [
+                "SunsetCore", "CSunsetKernels",
+                .product(name: "AemiKernels", package: "Aemi"),
+                .product(name: "TerminalKitText", package: "TerminalKit"),
+                .product(name: "Contracts", package: "Contracts")
+            ],
             settings: workSettings
         ),
         tests(
@@ -246,7 +252,8 @@ let package = Package(
             "SunsetShellModel",
             [
                 "SunsetRuntime", "SunsetPane", "SunsetMetrics", "SunsetHelp",
-                .product(name: "AemiColor", package: "Aemi"), .product(name: "AemiText", package: "Aemi")
+                .product(name: "AemiColor", package: "Aemi"), .product(name: "AemiText", package: "Aemi"),
+                .product(name: "Contracts", package: "Contracts")
             ]
         ),
         module(
@@ -336,7 +343,8 @@ let package = Package(
             "SunsetAppCore",
             [
                 "SunsetRuntime", "SunsetConfig", "SunsetPane", "SunsetWeb", "SunsetHost", "SunsetShellModel",
-                "SunsetStorage", "SunsetDocuments", "SunsetWebModel", "SunsetCredentials"
+                "SunsetStorage", "SunsetDocuments", "SunsetWebModel", "SunsetCredentials",
+                .product(name: "Contracts", package: "Contracts")
             ]
         ),
         tests(

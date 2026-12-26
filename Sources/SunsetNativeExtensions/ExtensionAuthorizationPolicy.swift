@@ -1,3 +1,4 @@
+// @dl:disable near-clone -- @Proof/@Spec formal contract attribute blocks share macro syntax across verified kernels
 internal import Contracts
 
 /// Formally verified pure decision core for Sunset's native extension security boundary.

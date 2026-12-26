@@ -141,8 +141,17 @@ struct TerminalScene: View {
             }
             .onChange(of: font) { _, newFont in forEachModel { $0.apply(font: newFont) } }
             .onChange(of: terminalSettings) { _, _ in forEachModel(configure) }
-            // A kept entry shown again takes what changed while it was not on screen (t459: it kept the colours of before).
+            // Re-sync terminal colors and font whenever the shown tab, Space, or kept entry changes so no background
+            // tab ever renders with stale colors from a previous scheme.
             .onChange(of: tabs.shownEntry?.id) { _, _ in
+                forEachModel(configure)
+                forEachModel { $0.apply(font: font) }
+            }
+            .onChange(of: tabs.selectedID) { _, _ in
+                forEachModel(configure)
+                forEachModel { $0.apply(font: font) }
+            }
+            .onChange(of: tabs.space.space.id) { _, _ in
                 forEachModel(configure)
                 forEachModel { $0.apply(font: font) }
             }

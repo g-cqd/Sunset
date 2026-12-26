@@ -11,7 +11,11 @@
       "smt2:authorizeHostAdmission",
       "smt2:authorizeScope",
       "smt2:circuitBreakerTrips",
-      "smt2:clampedTerminalReadLines"
+      "smt2:clampedTerminalReadLines",
+      "smt2:commandBarTypedLeadsTabs",
+      "smt2:markedTextStartColumn",
+      "smt2:resolvedSchemeIsLight",
+      "smt2:viewportFollowScrolledBack"
     ]
   }
 }

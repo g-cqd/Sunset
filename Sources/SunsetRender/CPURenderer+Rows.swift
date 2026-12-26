@@ -1,6 +1,39 @@
 internal import SunsetCore
 
 extension CPURenderer {
+    struct DirtyContext {
+        var full: Bool
+        var blinkChanged: Bool
+        var markedRow: Int?
+        var selectionRows: ClosedRange<Int>?
+    }
+
+    func renderDirtyRows(
+        screen: Screen,
+        frame: Frame,
+        context: DirtyContext,
+        walk: inout Walk,
+        surface: inout Surface
+    ) {
+        let placed = context.full ? nil : moveScrolledRows(screen, frame: frame, surface: &surface)
+        let cursorMoved = frame.cursor != lastCursor
+        let markedChanged = frame.markedText != lastMarkedText || context.markedRow != lastMarkedRow
+        let selectionChanged = frame.selection != lastSelection
+        for row in 0 ..< screen.rows {
+            let touchesCursor = cursorMoved && (frame.cursor?.row == row || lastCursor?.row == row)
+            let touchesMarked = markedChanged && (row == context.markedRow || row == lastMarkedRow)
+            let touchesSelection =
+                selectionChanged
+                && ((context.selectionRows?.contains(row) ?? false) || (lastSelectionRows?.contains(row) ?? false))
+            let blinks = context.blinkChanged && blinkRows[row]
+            let stale = screen.isDirty(row: row) && placed?[row] != true
+            guard context.full || blinks || touchesCursor || touchesMarked || touchesSelection || stale else {
+                continue
+            }
+            drawRow(row, frame: frame, walk: &walk, surface: &surface)
+        }
+    }
+
     func drawRow(_ row: Int, frame: Frame, walk: inout Walk, surface: inout Surface) {
         rowsDrawn += 1
         noteChanged(
@@ -31,6 +64,7 @@ extension CPURenderer {
         }
         drawImages(row: row, layer: .overText, frame: frame, surface: &surface)
         if frame.hoveredLink != 0 { underlineHoveredLink(row: row, frame: frame, surface: &surface) }
+        if frame.markedText != nil { drawMarkedText(row: row, frame: frame, walk: &walk, surface: &surface) }
     }
 
     /// The row's cells, left to right, as `cellPass` says: a run shaped together where ligatures are on, a blank cell in the

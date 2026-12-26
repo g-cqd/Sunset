@@ -30,10 +30,19 @@ extension TabsModel {
     }
 
     /// Closes the peek over `pane`; the kept page is as it was.
-    package func closePeek(over pane: PaneID) {
+    /// Pass `stopImmediately: false` when animating the overlay out so the web view stays composited through the
+    /// exit transition before tearing down.
+    package func closePeek(over pane: PaneID, stopImmediately: Bool = true) {
         guard let peek = peeks.removeValue(forKey: pane) else { return }
         peekSwipes[pane] = nil
-        peek.stop()
+        if stopImmediately {
+            peek.stop()
+        } else {
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(280))
+                peek.stop()
+            }
+        }
     }
 
     /// Makes the peek over `pane` a tab of Today, right after the selected tab of Today, shown, with its history.

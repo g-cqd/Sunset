@@ -130,7 +130,7 @@ struct AppSidebar: View {
             host.installed.contains(where: \.enabled)
         else { return nil }
         return AnyView(
-            ExtensionActionsBar(host: host, page: tabs.selectedContent as? WebContent, width: extensionsWidth) {
+            ExtensionActionsBar(host: host, page: tabs.actingContent as? WebContent, width: extensionsWidth) {
                 AppSettings.show("web.extensions", in: tabs)
             }
         )

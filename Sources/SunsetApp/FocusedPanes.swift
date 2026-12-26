@@ -10,8 +10,8 @@ struct FocusedPanes: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .focusedSceneValue(\.terminalModel, tabs.selectedTerminal)
-            .focusedSceneValue(\.webPage, tabs.selectedContent as? WebContent)
-            .focusedSceneValue(\.documentPane, tabs.selectedContent as? DocumentContent)
+            .focusedSceneValue(\.terminalModel, tabs.actingContent as? TerminalModel)
+            .focusedSceneValue(\.webPage, tabs.actingContent as? WebContent)
+            .focusedSceneValue(\.documentPane, tabs.actingContent as? DocumentContent)
     }
 }

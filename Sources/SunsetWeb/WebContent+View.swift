@@ -112,6 +112,9 @@ extension WebContent {
             view.observe(\.isLoading, options: [.new]) { [weak self] view, _ in
                 MainActor.assumeIsolated {
                     self?.isLoading = view.isLoading
+                    if let self, let tab = self.extensionTab {
+                        view.configuration.webExtensionController?.didChangeTabProperties(.loading, for: tab)
+                    }
                     if !view.isLoading {
                         self?.progress = nil
                         self?.refreshFavicon()
@@ -140,6 +143,9 @@ extension WebContent {
         if let address = webView?.url?.absoluteString { history?.retitle(address, title: title) }
         guard title != pageTitle else { return }
         pageTitle = title
+        if let tab = extensionTab {
+            webView?.configuration.webExtensionController?.didChangeTabProperties(.title, for: tab)
+        }
         onChange()
         if playsSound || nowPlaying.page(mediaID) != nil { reportMedia() }
         // Pictured once: pictured again as it changes without loading (a chat's count), once a second at most.
@@ -165,6 +171,9 @@ extension WebContent {
         guard let new, new != url else { return }
         let otherSite = new.host() != url?.host()
         url = new
+        if let tab = extensionTab {
+            webView?.configuration.webExtensionController?.didChangeTabProperties(.URL, for: tab)
+        }
         if otherSite { siteChanged() }
         onChange()
     }

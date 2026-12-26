@@ -47,9 +47,14 @@ enum AppExtensionWindows {
                     profile: { [weak tabs] in tabs.map(PaneContentKinds.profile(of:)) ?? nil },
                     isPrivate: tabs.isPrivateWindow,
                     window: window,
-                    // Its tabs, open favorites and pinned tabs (seen: extensions did nothing in a favorite or pinned one).
-                    pages: { [weak tabs] in tabs?.everyContent.compactMap { $0 as? WebContent } ?? [] },
-                    shown: { [weak tabs] in tabs?.selectedContent as? WebContent }
+                    // Its tabs, open favorites, pinned tabs, and active peeks so extensions act on peeks too.
+                    pages: { [weak tabs] in
+                        guard let tabs else { return [] }
+                        let regular = tabs.everyContent.compactMap { $0 as? WebContent }
+                        let peeked = tabs.peeks.values.compactMap { $0 as? WebContent }
+                        return regular + peeked
+                    },
+                    shown: { [weak tabs] in tabs?.actingContent as? WebContent }
                 )
             now[id] = found
             return found

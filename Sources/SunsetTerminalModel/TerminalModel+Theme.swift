@@ -3,12 +3,15 @@ import SunsetHost
 import SunsetRuntime
 
 extension TerminalModel {
+    /// Applies updated terminal colors and clears `lastSurface` so background tabs never flash stale scheme pixels.
     package func apply(colors: DefaultColors) {
         guard colors != defaultColors else { return }
         defaultColors = colors
+        lastSurface = nil
         guard let session else { return }
-        runtime.task {
+        runtime.task { [weak self] in
             await colors.apply(to: session)
+            self?.requestFrame()
         }
     }
 
@@ -53,17 +56,20 @@ extension TerminalModel {
 
     /// Takes a window's settings, and sets itself up again only when they differ from its own: a window gives them to its
     /// terminals each time one comes back on screen (t459: a kept entry shown again kept the colours from before a switch
-    /// to light).
+    /// to light). Invalidates `lastSurface` whenever colors or opacity change so a hidden tab never flashes stale
+    /// colors when switched back to.
     /// - Returns: whether it took them.
     @discardableResult
     package func apply(_ new: TerminalSettings) -> Bool {
         guard new != settings else { return false }
+        let colorsChanged = new.colors != defaultColors || new.backgroundAlpha != backgroundAlpha
         defaultColors = new.colors
         paddingPoints = new.padding
         backgroundAlpha = new.backgroundAlpha
         scroll = new.scroll
         rendererChoice = new.renderer
         blinkSchedule = new.blink
+        if colorsChanged { lastSurface = nil }
         applyLayout()
         return true
     }
@@ -76,8 +82,9 @@ extension TerminalModel {
         }
         if let session {
             let colors = defaultColors
-            runtime.task {
+            runtime.task { [weak self] in
                 await colors.apply(to: session)
+                self?.requestFrame()
             }
         }
         requestFrame()

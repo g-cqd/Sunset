@@ -84,7 +84,7 @@ package import WebKit
             version: loaded.displayVersion ?? loaded.version ?? "",
             summary: loaded.displayDescription ?? "",
             permissions: loaded.requestedPermissions.map(\.rawValue).sorted(),
-            sites: loaded.requestedPermissionMatchPatterns.map(\.string).sorted(),
+            sites: loaded.allRequestedMatchPatterns.map(\.string).sorted(),
             icon: loaded.icon(for: CGSize(width: 64, height: 64))
         )
     }
@@ -116,21 +116,11 @@ package import WebKit
         contexts[id]?.hasAccessToPrivateData = inPrivate
     }
 
-    /// The windows WebKit was told of, and the one in front.
-    @ObservationIgnored private var known: [ObjectIdentifier: ExtensionWindow] = [:]
-    @ObservationIgnored private weak var front: ExtensionWindow?
-
-    func sync(_ windows: [ExtensionWindow], focused: ExtensionWindow?) {
-        let now = Dictionary(windows.map { (ObjectIdentifier($0), $0) }, uniquingKeysWith: { first, _ in first })
-        for (id, window) in known where now[id] == nil { controller.didCloseWindow(window) }
-        for (id, window) in now where known[id] == nil { controller.didOpenWindow(window) }
-        known = now
-        let focus = focused.flatMap { now[ObjectIdentifier($0)] }
-        if focus !== front {
-            controller.didFocusWindow(focus)
-            front = focus
-        }
-    }
+    /// The windows and tabs WebKit was told of, and the active tab per window.
+    @ObservationIgnored var known: [ObjectIdentifier: ExtensionWindow] = [:]
+    @ObservationIgnored var knownTabs: [ObjectIdentifier: (tab: ExtensionTab, windowID: ObjectIdentifier)] = [:]
+    @ObservationIgnored var activeTabs: [ObjectIdentifier: ExtensionTab] = [:]
+    @ObservationIgnored weak var front: ExtensionWindow?
 
     /// Moves an extension in the order (Settings' list, a button's menu).
     package func moveEntry(_ id: UUID, by offset: Int) {
@@ -213,13 +203,21 @@ package import WebKit
         return file
     }
 
-    /// What was granted at install, each as the manifest named it: API permissions, and site patterns. Nothing else.
+    /// What was granted at install, each as the manifest named it: API permissions, host patterns, and content-script
+    /// match patterns (`allRequestedMatchPatterns`). Existing installs created before content-script patterns were
+    /// recorded in `granted` also receive their manifest's content-script match patterns (all patterns in
+    /// `allRequestedMatchPatterns` minus `requestedPermissionMatchPatterns`) so MV3 extensions like SafeInCloud can
+    /// inject their content scripts without requiring a reinstall.
     static func grant(_ granted: [String], in context: WKWebExtensionContext, asked loaded: WKWebExtension) {
         for permission in loaded.requestedPermissions where granted.contains(permission.rawValue) {
             context.setPermissionStatus(.grantedExplicitly, for: permission)
         }
-        for pattern in loaded.requestedPermissionMatchPatterns where granted.contains(pattern.string) {
-            context.setPermissionStatus(.grantedExplicitly, for: pattern)
+        let hostOnly = loaded.requestedPermissionMatchPatterns
+        for pattern in loaded.allRequestedMatchPatterns {
+            let isContentScriptOnly = !hostOnly.contains(pattern)
+            if granted.contains(pattern.string) || isContentScriptOnly {
+                context.setPermissionStatus(.grantedExplicitly, for: pattern)
+            }
         }
     }
 }

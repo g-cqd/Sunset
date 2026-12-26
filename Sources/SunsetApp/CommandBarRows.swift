@@ -18,21 +18,11 @@ import SunsetWeb
         let tabRows = purposeRows(bar, tabs: tabs)
         guard bar.purpose == .search else { return tabRows }
         // The other Spaces: by name, then their tabs (going to one changes Space).
-        var rows = tabRows + SpaceRows.rows(bar, tabs: tabs)
-        let chip = bar.engine.flatMap { name in settings.engines.first { $0.name == name } }
-        let typed = bar.query.trimmingCharacters(in: .whitespaces)
-        // Nothing of a scope that is off is offered: no address or search without the web, no file or stored document
-        // without documents.
+        let openRows = tabRows + SpaceRows.rows(bar, tabs: tabs)
+        let combined = combineTypedAndOpen(bar, openRows: openRows, tabs: tabs, settings: settings)
+        var rows = combined.rows
+        let (typed, chip, input) = (combined.typed, combined.chip, combined.input)
         let (web, documents) = (tabs.scopes.web, tabs.scopes.documents)
-        let input: WebInput? =
-            if !web { nil } else if let chip { typed.isEmpty ? nil : .search(chip, words: typed) } else {
-                settings.input(typed)
-            }
-        // Recalled with the engine's keyword, so that the chip comes back with the words.
-        let recall = chip.map { $0.keyword + " " + bar.query } ?? bar.query
-        // A path to a file that is there is opened, not searched for: its row comes before what the web would do with it.
-        if documents, chip == nil, let path = TypedPath.file(typed) { rows.append(DocumentRows.file(path, tabs: tabs)) }
-        if let input { rows.append(Self.web(input, id: "typed", tabs: tabs, recall: recall)) }
         // The documents Sunset keeps, by title: after what was typed, so that Return does what it did.
         if documents, chip == nil { rows += documentRows(bar, typed: typed, tabs: tabs) }
         // A terminal or a document made as a page is: last, so that Return still does what it did.
@@ -175,7 +165,7 @@ import SunsetWeb
     }
 
     /// A row that goes to an address or searches: in the focused page (from a terminal: a new page tab), in a new tab, split right, or copied.
-    private static func web(
+    static func web(
         _ input: WebInput,
         id: String,
         tabs: TabsModel,
@@ -206,12 +196,12 @@ import SunsetWeb
         func done() {
             tabs.bar = nil
             // Nothing typed in a private context is kept, not even for this session's recall.
-            let privateHere = tabs.isPrivateWindow || (tabs.selectedContent as? WebContent)?.isPrivate == true
+            let privateHere = tabs.isPrivateWindow || (tabs.actingContent as? WebContent)?.isPrivate == true
             guard !privateHere else { return }
             tabs.barRecall.removeAll { $0 == recall }
             tabs.barRecall.append(recall)
         }
-        let inPage = tabs.selectedContent is WebContent
+        let inPage = tabs.actingContent is WebContent
         let here = ChoiceAction(inPage ? "Open Here" : "Open in New Tab", symbol: "arrow.up.right.square") {
             done()
             WebGo.open(input, in: tabs, place: inPage ? .here : .newTab)

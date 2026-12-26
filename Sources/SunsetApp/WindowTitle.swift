@@ -9,6 +9,6 @@ struct WindowTitle: View {
     let tabs: TabsModel
 
     var body: some View {
-        WindowTitleKeeper(title: tabs.selectedContent?.title ?? "Sunset")
+        WindowTitleKeeper(title: tabs.actingContent?.title ?? "Sunset")
     }
 }

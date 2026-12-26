@@ -1,6 +1,7 @@
+package import CoreGraphics
 package import SunsetCore
 package import SunsetHost
-import SunsetRender
+package import SunsetRender
 import SunsetRenderMac
 
 extension TerminalModel {
@@ -100,5 +101,33 @@ extension TerminalModel {
         guard !viewport.isLive else { return }
         viewport.toLive()
         requestFrame()
+    }
+
+    /// Updates uncommitted dead-key / IME composition text rendered inline at the cursor cell.
+    package func setMarkedText(_ next: MarkedText?) {
+        let normalized = next?.isEmpty == true ? nil : next
+        if normalized != nil {
+            cursorPhase = true
+            noteActivity()
+            if !viewport.isLive { viewport.toLive() }
+        }
+        guard markedText != normalized else { return }
+        markedText = normalized
+        requestFrame()
+    }
+
+    /// Cursor cell rectangle in view points (top-left origin matching `TerminalNSView.isFlipped`), or nil before layout.
+    package func cursorRectInPoints() -> CGRect? {
+        guard let metrics = renderer?.cellMetrics, let screen = lastScreen, scale > 0 else { return nil }
+        let row = min(max(screen.cursorRow, 0), max(screen.rows - 1, 0))
+        let col = min(max(screen.cursorColumn, 0), max(screen.columns - 1, 0))
+        let x = Double(metrics.paddingX + col * metrics.cellWidth) / scale
+        let y = Double(metrics.originY + row * metrics.cellHeight) / scale
+        return CGRect(
+            x: x,
+            y: y,
+            width: Double(metrics.cellWidth) / scale,
+            height: Double(metrics.cellHeight) / scale
+        )
     }
 }

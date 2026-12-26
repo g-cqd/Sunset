@@ -4,6 +4,7 @@ import SunsetShell
 import SunsetSiteData
 import SunsetWeb
 import SunsetWebModel
+import SwiftUI
 
 /// Where the pages a page opens go: a tab right after it, not shown; a split beside it; a window of its own.
 @MainActor enum WebOpening {
@@ -38,7 +39,13 @@ import SunsetWebModel
             guard let tabs, let page else { return false }
             switch request {
                 case .canBackOut: return tabs.canBackOut(of: page)
-                case .backOut: return tabs.backOut(of: page)
+                case .backOut:
+                    if tabs.paneUnder(peek: page) != nil {
+                        return withAnimation(Design.Peek.dismissAnimation) {
+                            tabs.backOut(of: page, stopPeekImmediately: false)
+                        }
+                    }
+                    return tabs.backOut(of: page)
                 case .backOutProgress(let progress):
                     guard let pane = tabs.paneUnder(peek: page) else { return false }
                     tabs.peekSwipes[pane] = progress
@@ -72,7 +79,9 @@ import SunsetWebModel
         else { return false }
         let peek = WebContent(url: url, settings: page.settings)
         wire(peek, in: tabs)
-        return tabs.openPeek(peek, over: page)
+        let opened = withAnimation(Design.Peek.appearAnimation) { tabs.openPeek(peek, over: page) }
+        if opened { peek.focusPage() }
+        return opened
     }
 
     /// The public suffix list, read once.

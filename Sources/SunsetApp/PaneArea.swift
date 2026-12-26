@@ -188,7 +188,7 @@ struct PaneArea: View {
         if tabs.showsLive, let making = content as? any PaneViewMaking {
             making.makeView(
                 PaneViewContext(
-                    focused: pane == item.focused,
+                    focused: pane == item.focused && tabs.peek(over: pane) == nil,
                     translucent: translucent,
                     optionAsMeta: optionAsMeta,
                     topInset: frame.minY <= bounds.minY + 0.5 ? topInset : 0,
