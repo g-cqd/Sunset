@@ -5,12 +5,14 @@ on:
     branches: [main]
     paths:
       - "Proofs/**"
-      - "Sources/SunsetNativeExtensions/**"
+      - "Sources/**"
+      - ".fcheck.json"
       - ".github/workflows/lean-proofs.yml"
   pull_request:
     paths:
       - "Proofs/**"
-      - "Sources/SunsetNativeExtensions/**"
+      - "Sources/**"
+      - ".fcheck.json"
       - ".github/workflows/lean-proofs.yml"
   workflow_dispatch:
 
@@ -25,11 +27,11 @@ jobs:
   formal:
     uses: g-cqd/swift-ci/.github/workflows/formal-proofs.yml@0d3f90bee4aa720cd04ca7350bfbc79d703e4f81 # v0.3.4
     with:
-      verify-paths: "Sources/SunsetNativeExtensions"
+      verify-paths: "Sources"
       emit-smt2: "Proofs/smt"
       emit-lean-project: "Proofs/SunsetSpec"
       module-name: "SunsetSpec"
-      proof-paths: "Sources/SunsetNativeExtensions"
+      proof-paths: "Sources"
       proof-config: ".fcheck.json"
       lean-projects: '["Proofs/SunsetSpec"]'
       lean-audit-module: "SunsetSpec"

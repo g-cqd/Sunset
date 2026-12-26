@@ -70,6 +70,9 @@ final class AppConfiguration {
     @ObservationIgnored var iconSchedule: Task<Void, Never>?
     @ObservationIgnored var iconObservers: [any NSObjectProtocol] = []
     @ObservationIgnored var watchedTheme: String?
+    /// True once `init()` has finished so `refreshShown()` never re-enters static singletons (`AppSpaces.all`,
+    /// `AppFavorites.pinned`, `TabRegistry.shared`) while `AppConfiguration.shared` is still initializing.
+    @ObservationIgnored var isInitialized = false
 
     private init() {
         path = ConfigurationLocation.path(
@@ -78,6 +81,7 @@ final class AppConfiguration {
             variant: StoragePlaces.current.variant
         )
         reload()
+        isInitialized = true
         let watcher = FileWatcher(path: path)
         self.watcher = watcher
         watcher.start()

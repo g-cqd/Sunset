@@ -79,7 +79,7 @@ extension AppConfiguration {
             shown = next
             AppDocuments.apply(next.documents)
         }
-        applyColorsToAllOpenTerminals(from: next)
+        if isInitialized { applyColorsToAllOpenTerminals(from: next) }
     }
 
     /// Pushes updated terminal colors and settings to EVERY open terminal across all Spaces, pinned tabs, and favorites
