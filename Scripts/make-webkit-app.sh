@@ -29,12 +29,19 @@ here="$PWD"
 built="${1:-.build/app-release/Sunset.app}"
 output="${2:-.build/app-webkit}"
 tree="${SUNSET_WEBKIT:-$HOME/Developer/webkit/WebKit}"
-products="$tree/WebKitBuild/Release"
+products="${SUNSET_WEBKIT_PRODUCTS:-$tree/WebKitBuild/Release}"
 [ -x "$built/Contents/MacOS/Sunset" ] || { echo "make-webkit-app: no Sunset at $built" >&2; exit 1; }
 [ -d "$products/WebKit.framework" ] || { echo "make-webkit-app: no WebKit build at $products" >&2; exit 1; }
 
 identity="$(sed -n 's/^CODE_SIGN_IDENTITY *= *//p' Signing.local.xcconfig 2>/dev/null | head -1)"
 identity="${identity:--}"
+base="$(cat "$here/Engine/WebKit/base")"
+buddy=/usr/libexec/PlistBuddy
+existingBase="$($buddy -c "Print :SunsetWebKitBase" "$products/WebKit.framework/Versions/A/Resources/Info.plist" 2>/dev/null || true)"
+if [ -n "$existingBase" ] && [ "$existingBase" != "$base" ]; then
+    echo "make-webkit-app: $products WebKit base ($existingBase) does not match Engine/WebKit/base ($base)" >&2
+    exit 1
+fi
 
 # ADR-0125: one Sunset.app (`studio.aemi.sunset`) with two engine variants, switched cleanly via the updater.
 app="$output/Sunset.app"
@@ -63,10 +70,8 @@ Scripts/engine-services.sh add "$app"
 servicePrefix=studio.aemi.sunset.engine
 
 plist="$app/Contents/Info.plist"
-buddy=/usr/libexec/PlistBuddy
 # Keep CFBundleIdentifier (studio.aemi.sunset), CFBundleName and CFBundleDisplayName identical to the native variant
 # so switching engines preserves Keychain, Touch ID, defaults and macOS permissions (ADR-0125).
-base="$(cat "$here/Engine/WebKit/base")"
 $buddy -c "Delete :SunsetWebKitBase" "$plist" 2>/dev/null || true
 $buddy -c "Add :SunsetWebKitBase string $base" "$plist"
 # Where our WebKit looks its processes up (patch 0037).
@@ -74,6 +79,9 @@ $buddy -c "Delete :WebKitXPCServicePrefix" "$plist" 2>/dev/null || true
 $buddy -c "Add :WebKitXPCServicePrefix string $servicePrefix" "$plist"
 # The base's date: the app tells when its engine is likely behind WebKit's security fixes (EngineFreshness).
 baseDate="$(git -C "$tree" show -s --format=%cI "$base" 2>/dev/null || true)"
+if [ -z "$baseDate" ]; then
+    baseDate="$($buddy -c "Print :SunsetWebKitBaseDate" "$products/WebKit.framework/Versions/A/Resources/Info.plist" 2>/dev/null || true)"
+fi
 $buddy -c "Delete :SunsetWebKitBaseDate" "$plist" 2>/dev/null || true
 [ -n "$baseDate" ] && $buddy -c "Add :SunsetWebKitBaseDate string $baseDate" "$plist"
 # The same base in WebKit's own Info.plist, before it is signed: the app refuses a WebKit of another base (an older
@@ -96,7 +104,7 @@ if [ ! -f "$profile" ]; then
     [ -f "$fallback" ] && cp "$fallback" "$profile"
 fi
 if [ -f "$profile" ] && [ "$identity" != "-" ]; then
-    decoded="$(mktemp -t sunset-profile).plist"
+    decoded="$(/usr/bin/mktemp -t sunset-profile).plist"
     security cms -D -i "$profile" > "$decoded"
     team="$($buddy -c "Print :TeamIdentifier:0" "$decoded")"
     identifier="$($buddy -c "Print :Entitlements:com.apple.application-identifier" "$decoded")"
@@ -105,7 +113,7 @@ if [ -f "$profile" ] && [ "$identity" != "-" ]; then
         echo "make-webkit-app: $profile is for $identifier, not studio.aemi.sunset" >&2
         exit 1
     }
-    teamEntitlements="$(mktemp -t sunset-team).plist"
+    teamEntitlements="$(/usr/bin/mktemp -t sunset-team).plist"
     sed -e "s/\$(TeamIdentifierPrefix)/$team./g" \
         -e "s/\$(DEVELOPMENT_TEAM)/$team/g" "$here/App/Sunset.team.entitlements" > "$teamEntitlements"
     appEntitlements="$teamEntitlements"

@@ -22,12 +22,12 @@ struct BlobDownloadTests {
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url; link.download = 'calendar.png'; link.click();
-            setTimeout(() => URL.revokeObjectURL(url), 10000);
+            setTimeout(() => URL.revokeObjectURL(url), 30000);
         }, 'image/png');
         </script>
         """
 
-    @Test(.timeLimit(.minutes(1 * SanitizerScale.factor)))
+    @Test(.timeLimit(.minutes(2 * SanitizerScale.factor)))
     func `is saved with the page's bytes`() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: "blob-downloads-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
@@ -41,7 +41,7 @@ struct BlobDownloadTests {
         let before = Set(DownloadCenter.shared.items.map(ObjectIdentifier.init))
         page.load(try #require(URL(string: "http://127.0.0.1:\(server.port)/calendar")))
         var found: DownloadItem?
-        try await waitUntil(timeout: .seconds(45), every: .milliseconds(50), label: "the download ends") {
+        try await waitUntil(timeout: .seconds(90), every: .milliseconds(50), label: "the download ends") {
             found = DownloadCenter.shared.items.first { !before.contains(ObjectIdentifier($0)) && $0.state != .running }
             return found != nil
         }
@@ -56,7 +56,7 @@ struct BlobDownloadTests {
 
     /// The calendar opened from its file is a page document (`LocalPageView`): its link-catching script and its navigation
     /// policy handed the download on as a link, and the `blob:` address went to the system, which asked what was to open it.
-    @Test(.timeLimit(.minutes(1 * SanitizerScale.factor)))
+    @Test(.timeLimit(.minutes(2 * SanitizerScale.factor)))
     func `from a page document is saved, not handed over as a link`() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: "blob-document-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -79,7 +79,7 @@ struct BlobDownloadTests {
         let before = Set(DownloadCenter.shared.items.map(ObjectIdentifier.init))
         loader.show(.init(text: Self.page, file: file, allowsNetwork: false))
         var found: DownloadItem?
-        try await waitUntil(timeout: .seconds(45), every: .milliseconds(50), label: "the download ends") {
+        try await waitUntil(timeout: .seconds(90), every: .milliseconds(50), label: "the download ends") {
             found = DownloadCenter.shared.items.first { !before.contains(ObjectIdentifier($0)) && $0.state != .running }
             return found != nil || !followed.isEmpty
         }

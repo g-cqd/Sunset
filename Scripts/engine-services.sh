@@ -43,7 +43,7 @@ case "${1:-}" in
     add)
         app="${2:?usage: Scripts/engine-services.sh add APP}"
         minimum="$($buddy -c "Print :LSMinimumSystemVersion" "$app/Contents/Info.plist")"
-        main="$(mktemp -t sunset-service)"
+        main="$(/usr/bin/mktemp -t sunset-service)"
         clang -O2 -arch arm64 -mmacosx-version-min="$minimum" -framework WebKit \
             "-Wl,-dyld_env,DYLD_FRAMEWORK_PATH=@executable_path/../../../../Frameworks" \
             "$here/Engine/WebKit/service-main.c" -o "$main"

@@ -17,7 +17,7 @@ set of asked loads: the network process says so on the response
 (ResourceLoadInfo), so an aborted load leaves nothing behind.
 
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoadParameters.h b/Source/WebKit/NetworkProcess/NetworkResourceLoadParameters.h
-index 1d9f3fb0a..2f73013aa 100644
+index 1d9f3fb0..2f73013a 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoadParameters.h
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoadParameters.h
 @@ -128,6 +128,7 @@ struct NetworkResourceLoadParameters {
@@ -29,7 +29,7 @@ index 1d9f3fb0a..2f73013aa 100644
  
      bool linkPreconnectEarlyHintsEnabled { false };
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoadParameters.serialization.in b/Source/WebKit/NetworkProcess/NetworkResourceLoadParameters.serialization.in
-index 49708b54e..07ca6c4e5 100644
+index 49708b54..07ca6c4e 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoadParameters.serialization.in
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoadParameters.serialization.in
 @@ -104,6 +104,7 @@ enum class WebKit::NavigatingToAppBoundDomain : bool;
@@ -41,7 +41,7 @@ index 49708b54e..07ca6c4e5 100644
  
      bool linkPreconnectEarlyHintsEnabled;
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
-index b0eff0f8b..91d368ad9 100644
+index b0eff0f8..91d368ad 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp
 @@ -764,7 +764,7 @@ ResourceLoadInfo NetworkResourceLoader::resourceLoadInfo()
@@ -114,7 +114,7 @@ index b0eff0f8b..91d368ad9 100644
      }, 0);
      return true;
 diff --git a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
-index 13c925e5f..68ebaf4cf 100644
+index 13c925e5..68ebaf4c 100644
 --- a/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
 +++ b/Source/WebKit/NetworkProcess/NetworkResourceLoader.h
 @@ -404,6 +404,7 @@ private:
@@ -126,7 +126,7 @@ index 13c925e5f..68ebaf4cf 100644
      std::unique_ptr<NetworkCache::Entry> m_cacheEntryWaitingForContinueDidReceiveResponse;
      const Ref<NetworkLoadChecker> m_networkLoadChecker;
 diff --git a/Source/WebKit/Shared/Extensions/WebExtensionContextParameters.h b/Source/WebKit/Shared/Extensions/WebExtensionContextParameters.h
-index cb91a542a..954c74e7b 100644
+index cb91a542..954c74e7 100644
 --- a/Source/WebKit/Shared/Extensions/WebExtensionContextParameters.h
 +++ b/Source/WebKit/Shared/Extensions/WebExtensionContextParameters.h
 @@ -86,6 +86,7 @@ struct WebExtensionContextParameters {
@@ -138,7 +138,7 @@ index cb91a542a..954c74e7b 100644
  
  } // namespace WebKit
 diff --git a/Source/WebKit/Shared/Extensions/WebExtensionContextParameters.serialization.in b/Source/WebKit/Shared/Extensions/WebExtensionContextParameters.serialization.in
-index c8cb45f59..e942132ce 100644
+index c8cb45f5..e942132c 100644
 --- a/Source/WebKit/Shared/Extensions/WebExtensionContextParameters.serialization.in
 +++ b/Source/WebKit/Shared/Extensions/WebExtensionContextParameters.serialization.in
 @@ -51,6 +51,7 @@ struct WebKit::WebExtensionContextParameters {
@@ -150,31 +150,33 @@ index c8cb45f59..e942132ce 100644
  
  using WebKit::WebExtensionError = String;
 diff --git a/Source/WebKit/Shared/ResourceLoadInfo.h b/Source/WebKit/Shared/ResourceLoadInfo.h
-index 697e9973a..8b4e3d309 100644
+index 697e9973..c2a7f87f 100644
 --- a/Source/WebKit/Shared/ResourceLoadInfo.h
 +++ b/Source/WebKit/Shared/ResourceLoadInfo.h
-@@ -63,6 +63,9 @@ struct ResourceLoadInfo {
+@@ -61,6 +61,9 @@ struct ResourceLoadInfo {
+     String originalHTTPMethod;
+     WallTime eventTimestamp;
      bool loadedFromCache { false };
-     Type type { Type::Other };
-     bool parentFrameIsMainFrame { false };
 +    // Blocking webRequest.onHeadersReceived listeners were asked about this load's response already: they are not called
 +    // again for it.
 +    bool blockingListenersWereAskedAboutResponse { false };
+     Type type { Type::Other };
+     bool parentFrameIsMainFrame { false };
  };
- 
- } // namespace WebKit
 diff --git a/Source/WebKit/Shared/ResourceLoadInfo.serialization.in b/Source/WebKit/Shared/ResourceLoadInfo.serialization.in
-index 890f42a66..26efa2282 100644
+index 890f42a6..af5c4b08 100644
 --- a/Source/WebKit/Shared/ResourceLoadInfo.serialization.in
 +++ b/Source/WebKit/Shared/ResourceLoadInfo.serialization.in
-@@ -49,4 +49,5 @@ struct WebKit::ResourceLoadInfo {
+@@ -47,6 +47,7 @@ struct WebKit::ResourceLoadInfo {
+     String originalHTTPMethod;
+     WallTime eventTimestamp;
      bool loadedFromCache;
++    bool blockingListenersWereAskedAboutResponse;
      WebKit::ResourceLoadInfo::Type type;
      bool parentFrameIsMainFrame;
-+    bool blockingListenersWereAskedAboutResponse;
  };
 diff --git a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
-index 1b44fa9d2..4fc7442c8 100644
+index 1b44fa9d..4fc7442c 100644
 --- a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
 +++ b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
 @@ -1944,15 +1944,20 @@ void WebExtensionContext::resourceLoadDidSendRequest(WebPageProxyIdentifier page
@@ -203,7 +205,7 @@ index 1b44fa9d2..4fc7442c8 100644
  
  void WebExtensionContext::webRequestSubstitute(const URL& redirectURL, const URL& pageURL, String& mimeType, Vector<uint8_t>& data)
 diff --git a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionControllerCocoa.mm b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionControllerCocoa.mm
-index f0fd4ad56..5ae68845f 100644
+index f0fd4ad5..5ae68845 100644
 --- a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionControllerCocoa.mm
 +++ b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionControllerCocoa.mm
 @@ -382,7 +382,7 @@ void WebExtensionController::resourceLoadDidReceiveResponseHeaders(WebPageProxyI
@@ -216,7 +218,7 @@ index f0fd4ad56..5ae68845f 100644
      }
      decision->add(false, { }, { }, { });
 diff --git a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.cpp b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.cpp
-index 1e6161295..314a23605 100644
+index 1e616129..314a2360 100644
 --- a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.cpp
 +++ b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.cpp
 @@ -1815,7 +1815,8 @@ WebExtensionContextParameters WebExtensionContext::parameters(IncludePrivilegedI
@@ -230,7 +232,7 @@ index 1e6161295..314a23605 100644
  }
  
 diff --git a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
-index 39f1781d0..c63d020bd 100644
+index 39f1781d..c63d020b 100644
 --- a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
 +++ b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
 @@ -639,6 +639,7 @@ public:
@@ -242,23 +244,23 @@ index 39f1781d0..c63d020bd 100644
      void blockingWebRequestListenersChanged();
      void resourceLoadDidPerformHTTPRedirection(WebPageProxyIdentifier, const ResourceLoadInfo&, const WebCore::ResourceResponse&, const WebCore::ResourceRequest&);
 diff --git a/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm b/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm
-index 249acbee6..4c1e968bb 100644
+index 37b433fe..f065c0f2 100644
 --- a/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm
 +++ b/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm
-@@ -33,9 +33,12 @@
+@@ -33,10 +33,13 @@
  #import "WebExtensionAPIKeys.h"
  #import "WebExtensionAPINamespace.h"
  #import "WebExtensionAPIWebRequest.h"
 +#import "WebExtensionContextMessages.h"
 +#import "WebProcess.h"
  #import <JavaScriptCore/JSStringRefCPP.h>
--#import <WebCore/HTTPHeaderMap.h>
  #import <WebCore/AuthenticationChallenge.h>
-+#import <WebCore/HTTPHeaderMap.h>
-+#import <WebCore/HTTPParsers.h>
  #import <WebCore/HTTPStatusCodes.h>
+ #import <WebCore/HTTPHeaderMap.h>
++#import <WebCore/HTTPParsers.h>
  #import <WebCore/ResourceRequest.h>
  #import <WebCore/ResourceResponse.h>
+ #import <wtf/Borrow.h>
 @@ -369,7 +372,9 @@ private:
              m_redirectURL = WTF::move(candidate);
      }
@@ -305,18 +307,19 @@ index 249acbee6..4c1e968bb 100644
      // Expected until every listener has been called, so an early answer does not reply.
      answers->expect();
  
-@@ -633,8 +643,8 @@ void WebExtensionContextProxy::resourceLoadDidReceiveResponse(WebExtensionTabIde
-     NSArray *responseHeaders;
- 
+@@ -631,8 +641,9 @@ void WebExtensionContextProxy::resourceLoadDidReceiveResponse(WebExtensionTabIde
+ {
+     auto *details = headersReceivedDetails(resourceLoad, tabID, response);
      // Blocking onHeadersReceived listeners asked about this response already (resourceLoadDidReceiveResponseHeaders()) are
 -    // not called again; the ones not asked (a response from the cache, for one) are, without a say.
 -    bool blockingListenersWereAsked = m_responsesAskedOfBlockingListeners.remove(resourceLoad.resourceLoadID);
++    // Blocking onHeadersReceived listeners asked about this response already (resourceLoadDidReceiveResponseHeaders()) are
 +    // not called again; when they were not asked (a synchronous load, for one), they are, without a say.
 +    bool blockingListenersWereAsked = resourceLoad.blockingListenersWereAskedAboutResponse;
+     NSArray *responseHeaders;
  
-     auto handleListeners = [&](WebExtensionAPIWebRequestEvent& listeners, bool skipsBlockingListeners) {
-         listeners.enumerateListeners(tabID, windowID, resourceLoad, [&](auto& listener, auto& extraInfo) {
-@@ -661,8 +671,6 @@ void WebExtensionContextProxy::resourceLoadDidReceiveResponse(WebExtensionTabIde
+     auto handleListeners = [&](WebExtensionAPIWebRequestEvent& listeners) {
+@@ -658,8 +669,6 @@ void WebExtensionContextProxy::resourceLoadDidReceiveResponse(WebExtensionTabIde
  
  void WebExtensionContextProxy::resourceLoadDidCompleteWithError(WebExtensionTabIdentifier tabID, WebExtensionWindowIdentifier windowID, const WebCore::ResourceResponse& response, const WebCore::ResourceError& error, const ResourceLoadInfo& resourceLoad)
  {
@@ -326,7 +329,7 @@ index 249acbee6..4c1e968bb 100644
  
      if (!error.isNull()) {
 diff --git a/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.cpp b/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.cpp
-index 368cdd47d..9bf2510fe 100644
+index 368cdd47..9bf2510f 100644
 --- a/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.cpp
 +++ b/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.cpp
 @@ -89,6 +89,7 @@ Ref<WebExtensionContextProxy> WebExtensionContextProxy::getOrCreate(const WebExt
@@ -338,7 +341,7 @@ index 368cdd47d..9bf2510fe 100644
          Ref manifestJSON = *parameters.manifestJSON;
          context.m_manifest = JSON::Value::parseJSON(String::fromUTF8(manifestJSON->span()));
 diff --git a/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.h b/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.h
-index 3f15df0ed..3c982ee4c 100644
+index 3f15df0e..3c982ee4 100644
 --- a/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.h
 +++ b/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.h
 @@ -93,7 +93,12 @@ class WebExtensionContextProxy final : public RefCounted<WebExtensionContextProx
@@ -366,7 +369,7 @@ index 3f15df0ed..3c982ee4c 100644
  #if USE(APPLE_INTERNAL_SDK) && __has_include(<WebKitAdditions/WebExtensionContextProxyAdditions.h>)
  #include <WebKitAdditions/WebExtensionContextProxyAdditions.h>
 diff --git a/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.messages.in b/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.messages.in
-index bf8d0311c..f1f8d6d36 100644
+index bf8d0311..f1f8d6d3 100644
 --- a/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.messages.in
 +++ b/Source/WebKit/WebProcess/Extensions/WebExtensionContextProxy.messages.in
 @@ -117,7 +117,7 @@ messages -> WebExtensionContextProxy {
@@ -379,7 +382,7 @@ index bf8d0311c..f1f8d6d36 100644
      ResourceLoadDidReceiveResponseHeaders(WebKit::WebExtensionTabIdentifier tabIdentifier, WebKit::WebExtensionWindowIdentifier windowIdentifier, WebCore::ResourceResponse response, struct WebKit::ResourceLoadInfo resourceLoadInfo) -> (bool cancel, std::optional<WebCore::HTTPHeaderMap> responseHeaders)
      ResourceLoadDidSendRequest(WebKit::WebExtensionTabIdentifier tabIdentifier, WebKit::WebExtensionWindowIdentifier windowIdentifier, WebCore::ResourceRequest request, struct WebKit::ResourceLoadInfo resourceLoadInfo, std::optional<IPC::FormDataReference> formData)
 diff --git a/Source/WebKit/WebProcess/Extensions/WebExtensionControllerProxy.cpp b/Source/WebKit/WebProcess/Extensions/WebExtensionControllerProxy.cpp
-index 0962256da..8012aa226 100644
+index 0962256d..8012aa22 100644
 --- a/Source/WebKit/WebProcess/Extensions/WebExtensionControllerProxy.cpp
 +++ b/Source/WebKit/WebProcess/Extensions/WebExtensionControllerProxy.cpp
 @@ -173,6 +173,15 @@ bool WebExtensionControllerProxy::hasBlockingWebRequestListeners() const
@@ -399,7 +402,7 @@ index 0962256da..8012aa226 100644
  {
      RefPtr extension = extensionContext(frame, world);
 diff --git a/Source/WebKit/WebProcess/Extensions/WebExtensionControllerProxy.h b/Source/WebKit/WebProcess/Extensions/WebExtensionControllerProxy.h
-index f9fb2351b..c89af817c 100644
+index f9fb2351..c89af817 100644
 --- a/Source/WebKit/WebProcess/Extensions/WebExtensionControllerProxy.h
 +++ b/Source/WebKit/WebProcess/Extensions/WebExtensionControllerProxy.h
 @@ -84,6 +84,7 @@ public:
@@ -411,7 +414,7 @@ index f9fb2351b..c89af817c 100644
  
  private:
 diff --git a/Source/WebKit/WebProcess/Network/WebLoaderStrategy.cpp b/Source/WebKit/WebProcess/Network/WebLoaderStrategy.cpp
-index 49ca3a608..5c9ecfbfe 100644
+index 49ca3a60..5c9ecfbf 100644
 --- a/Source/WebKit/WebProcess/Network/WebLoaderStrategy.cpp
 +++ b/Source/WebKit/WebProcess/Network/WebLoaderStrategy.cpp
 @@ -418,6 +418,7 @@ static void addParametersShared(const LocalFrame* frame, NetworkResourceLoadPara

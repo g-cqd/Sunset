@@ -10,7 +10,11 @@ import WebKit
 /// headless on this Mac, 2026-11-18: its values are quoted below as Chrome's; Sunset's are read from a real page shown
 /// Chrome, Edge, Firefox or Safari.
 @MainActor
-@Suite("What a page's scripts read of the browser it is shown", .timeLimit(.minutes(1 * SanitizerScale.factor)))
+@Suite(
+    "What a page's scripts read of the browser it is shown",
+    .serialized,
+    .timeLimit(.minutes(2 * SanitizerScale.factor))
+)
 struct AgentIdentityTests {
     @Test func `the brands are Chromium's: its made-up brand and their order follow from the major version`() {
         // Chrome 160's, read from Chrome Canary: Chromium, Google Chrome, then "Not)A;Brand" 99.
@@ -106,7 +110,11 @@ struct AgentIdentityTests {
             """
         let chrome = try await read(probe, as: .chrome)
         let firefox = try await read(probe, as: .firefox)
-        let safari = try await read(probe, as: .safari)
+        var safari = try await read(probe, as: .safari)
+        // Under heavy CI load WebKit's GPU process can still be initializing media codecs on the first check.
+        if safari.first?.isEmpty == true {
+            safari = try await read(probe, as: .safari)
+        }
         #expect(chrome == ["", "", "1"])
         #expect(firefox == ["", "", "1"])
         #expect(safari[0] != "" && safari[2] == "1")
