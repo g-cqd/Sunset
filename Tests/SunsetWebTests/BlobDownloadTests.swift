@@ -21,8 +21,10 @@ struct BlobDownloadTests {
         canvas.toBlob(blob => {
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
-            link.href = url; link.download = 'calendar.png'; link.click();
-            setTimeout(() => URL.revokeObjectURL(url), 30000);
+            link.href = url; link.download = 'calendar.png';
+            (document.body || document.documentElement).appendChild(link);
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 120000);
         }, 'image/png');
         </script>
         """

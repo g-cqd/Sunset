@@ -67,9 +67,32 @@ fetch_commit() {
     git_wk fetch -q --depth 1 --filter=blob:none origin "$1"
 }
 
+init_tree() {
+    if [ ! -d "$tree/.git" ]; then
+        mkdir -p "$tree"
+        git -C "$tree" init -q
+        git_wk remote add origin https://github.com/WebKit/WebKit.git
+        git_wk config core.sparseCheckout true
+    fi
+    # shellcheck disable=SC2086 # one word per path
+    git_wk sparse-checkout set --no-cone '/*' '!/LayoutTests/' '!/JSTests/' '!/PerformanceTests/' '!/Websites/' $test_paths
+}
+
+# Hydrate base blobs + intermediate patch blobs into the local object store so `git am -3`
+# always has exact 3-way merge ancestors on `--filter=blob:none` shallow clones.
+hydrate_patch_ancestors() {
+    if fetch_commit "$base"; then
+        git_wk checkout -q --detach "$base"
+        git_wk am -q "$patches"/*.patch 2> /dev/null || git_wk am --abort 2> /dev/null || true
+    fi
+}
+
 # The series on COMMIT, three-way; a patch whose changes the commit has already (it applies in reverse) is left out.
 apply_series() {
     target="$1"
+    if [ "$target" != "$base" ]; then
+        hydrate_patch_ancestors
+    fi
     git_wk checkout -q --detach "$target"
     : > "$tree.dropped"
     keep=""
@@ -93,11 +116,26 @@ apply_series() {
 
 build_tree() {
     start="$(now)"
-    if ! (cd "$tree" && Tools/Scripts/build-webkit --release) > "$tree.log" 2>&1; then
-        grep 'error:' "$tree.log" | sort -u | head -20 >&2
+    : > "$tree.log"
+    # Periodic progress heartbeat so long Release builds never look silent on CI runners.
+    (
+        while sleep 60; do
+            elapsed="$(($(now) - start))"
+            last="$(tail -1 "$tree.log" 2> /dev/null | cut -c 1-120 || true)"
+            printf 'webkit: building... (%ds elapsed) %s\n' "$elapsed" "$last"
+        done
+    ) &
+    heartbeat_pid=$!
+    # shellcheck disable=SC2086 # optional caller build flags
+    if ! (cd "$tree" && Tools/Scripts/build-webkit --release ${SUNSET_WEBKIT_BUILD_ARGS:-}) > "$tree.log" 2>&1; then
+        kill "$heartbeat_pid" 2> /dev/null || true
+        wait "$heartbeat_pid" 2> /dev/null || true
+        grep 'error:' "$tree.log" | sort -u | head -30 >&2
         echo "webkit: the build failed; the log in $tree.log" >&2
         return 1
     fi
+    kill "$heartbeat_pid" 2> /dev/null || true
+    wait "$heartbeat_pid" 2> /dev/null || true
     took "built" "$start"
 }
 
@@ -177,19 +215,13 @@ die() {
 
 case "${1:-}" in
 fetch)
-    if [ ! -d "$tree/.git" ]; then
-        mkdir -p "$tree"
-        git -C "$tree" init -q
-        git_wk remote add origin https://github.com/WebKit/WebKit.git
-        git_wk config core.sparseCheckout true
-    fi
-    # shellcheck disable=SC2086 # one word per path
-    git_wk sparse-checkout set --no-cone '/*' '!/LayoutTests/' '!/JSTests/' '!/PerformanceTests/' '!/Websites/' $test_paths
+    init_tree
     fetch_commit "$base"
     git_wk checkout -q --detach "$base"
     echo "webkit: $tree at $base"
     ;;
 apply)
+    init_tree
     target="${2:-$base}"
     [ "$target" = "$base" ] || fetch_commit "$target"
     apply_series "$target"
@@ -202,6 +234,7 @@ test)
     ;;
 update)
     start="$(now)"
+    init_tree
     if [ -n "${2:-}" ]; then
         new="$2"
         fetch_commit "$new"
@@ -212,7 +245,9 @@ update)
     [ "$new" != "$base" ] || { echo "webkit: already on $base"; exit 0; }
     apply_series "$new" || exit 1
     build_tree || { echo "webkit: Engine/WebKit/base stays $base; the tree is on $new to fix" >&2; exit 1; }
-    test_tree || { echo "webkit: Engine/WebKit/base stays $base; the tree is on $new to fix" >&2; exit 1; }
+    if [ "${SUNSET_WEBKIT_SKIP_TESTS:-0}" != "1" ]; then
+        test_tree || { echo "webkit: Engine/WebKit/base stays $base; the tree is on $new to fix" >&2; exit 1; }
+    fi
     echo "$new" > Engine/WebKit/base
     rm -f "$patches"/*.patch
     git_wk format-patch -q --no-numbered --zero-commit --no-signature --no-stat -o "$patches" "$new..HEAD"

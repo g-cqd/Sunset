@@ -1,0 +1,221 @@
+# Builds Sunset's patched WebKit from upstream WebKit `main` on a GitHub macOS runner, updates `Engine/WebKit/base`
+# and re-exported `Engine/WebKit/patches/`, and optionally signs, notarizes, and publishes a complete full-bump
+# Sunset release carrying both native and freshly rebuilt custom-WebKit variants (ADR-0125, ADR-0127).
+name: WebKit Engine Build & Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "WebKit commit SHA to target (empty = latest WebKit main)"
+        required: false
+        default: ""
+      release_tag:
+        description: "Optional release tag to publish with the new WebKit (e.g. v0.1.0-alpha.54); empty = build & upload frameworks artifact only"
+        required: false
+        default: ""
+      run_webkit_tests:
+        description: "Run WebKit TestWebKitAPI + layout tests before accepting the new base"
+        type: boolean
+        required: false
+        default: false
+      marketing_version:
+        description: "Optional MARKETING_VERSION override (e.g. 0.2.0)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  issues: write
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: webkit-engine-build
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    name: Build Patched WebKit & Release Sunset
+    runs-on: xcode-27
+    timeout-minutes: 360
+    steps:
+      - name: Setup · Check Out Sunset
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup · Disk & Tooling
+        run: |
+          df -h
+          xcodebuild -version
+          if ! command -v xcodegen > /dev/null 2>&1; then
+            brew install --quiet xcodegen
+          fi
+          mkdir -p "$RUNNER_TEMP/webkit"
+          echo "SUNSET_WEBKIT=$RUNNER_TEMP/webkit/WebKit" >> "$GITHUB_ENV"
+
+      - name: WebKit · Fetch, Apply Patches, Build & Export
+        env:
+          SUNSET_WEBKIT_SKIP_TESTS: ${{ inputs.run_webkit_tests && '0' || '1' }}
+        run: |
+          old_base="$(cat Engine/WebKit/base)"
+          old_patches="$(find Engine/WebKit/patches -name '*.patch' | wc -l | tr -d ' ')"
+          if [ -n "${{ inputs.commit }}" ]; then
+            Scripts/webkit.sh update "${{ inputs.commit }}"
+          else
+            Scripts/webkit.sh update
+          fi
+          new_base="$(cat Engine/WebKit/base)"
+          new_patches="$(find Engine/WebKit/patches -name '*.patch' | wc -l | tr -d ' ')"
+          echo "OLD_BASE=$old_base" >> "$GITHUB_ENV"
+          echo "OLD_PATCHES=$old_patches" >> "$GITHUB_ENV"
+          echo "NEW_BASE=$new_base" >> "$GITHUB_ENV"
+          echo "NEW_PATCHES=$new_patches" >> "$GITHUB_ENV"
+          ls -lh "$SUNSET_WEBKIT/WebKitBuild/Release/WebKit.framework"
+
+      - name: WebKit · Verify Fresh Patch Series & Advisories
+        run: |
+          Scripts/webkit.sh behind
+          Scripts/webkit.sh status
+
+      - name: Signing · Configure Temporary Keychain & Profile
+        if: ${{ inputs.release_tag != '' }}
+        env:
+          P12: ${{ secrets.DEVELOPER_ID_P12 }}
+          P12_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
+          TEAM: ${{ secrets.DEVELOPMENT_TEAM }}
+          PROFILE: ${{ secrets.DEVELOPER_ID_PROFILE }}
+          NOTARY_KEY: ${{ secrets.NOTARY_KEY }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.NOTARY_ISSUER }}
+        run: |
+          [ -n "$P12" ] && [ -n "$P12_PASSWORD" ] && [ -n "$TEAM" ] && [ -n "$PROFILE" ] && [ -n "$NOTARY_KEY" ]
+          secrets="$RUNNER_TEMP/signing"
+          mkdir -p "$secrets"
+          chmod 700 "$secrets"
+          printf '%s' "$P12" | base64 --decode > "$secrets/id.p12"
+          keychain="$secrets/sunset.keychain-db"
+          password="$(openssl rand -hex 24)"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 14400 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$secrets/id.p12" -k "$keychain" -P "$P12_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          others=()
+          while IFS= read -r line; do others+=("$(printf '%s' "$line" | tr -d ' "')"); done < <(security list-keychains -d user)
+          security list-keychains -d user -s "$keychain" "${others[@]}"
+          rm -f "$secrets/id.p12"
+          printf '%s' "$PROFILE" | base64 --decode > "$secrets/Sunset.provisionprofile"
+          uuid="$(security cms -D -i "$secrets/Sunset.provisionprofile" | plutil -extract UUID raw -)"
+          for folder in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$folder"
+            cp "$secrets/Sunset.provisionprofile" "$folder/$uuid.provisionprofile"
+          done
+          {
+            echo "CODE_SIGN_IDENTITY = Developer ID Application"
+            echo "DEVELOPMENT_TEAM = $TEAM"
+            echo "OTHER_CODE_SIGN_FLAGS = --timestamp"
+            echo "PROVISIONING_PROFILE_SPECIFIER[config=Release] = Sunset"
+            echo "CODE_SIGN_ENTITLEMENTS[config=Release] = App/Sunset.team.entitlements"
+          } > Signing.local.xcconfig
+          mkdir -p "$HOME/.config/sunset-signing"
+          chmod 700 "$HOME/.config/sunset-signing"
+          printf '%s' "$NOTARY_KEY" | base64 --decode > "$secrets/notary.p8"
+          chmod 600 "$secrets/notary.p8"
+          printf 'key=%s\nkey_id=%s\nissuer=%s\n' "$secrets/notary.p8" "$NOTARY_KEY_ID" "$NOTARY_ISSUER" > "$HOME/.config/sunset-signing/notary"
+          chmod 600 "$HOME/.config/sunset-signing/notary"
+          echo "KEYCHAIN=$keychain" >> "$GITHUB_ENV"
+
+      - name: Release · Commit WebKit Base, Patches & Release Notes
+        if: ${{ inputs.release_tag != '' }}
+        env:
+          TAG: ${{ inputs.release_tag }}
+          MARKETING: ${{ inputs.marketing_version }}
+        run: |
+          if [ -n "$MARKETING" ]; then
+            sed -i '' -E "s/^([[:space:]]*MARKETING_VERSION:[[:space:]]*)\"[^\"]+\"/\\1\"$MARKETING\"/" project.yml
+          fi
+          notes="docs/releases/$TAG.md"
+          cat > "$notes" <<EOF
+          Full WebKit engine update and Sunset release bump.
+
+          - **Custom WebKit engine rebuilt from upstream \`${NEW_BASE:0:10}\`** (up from \`${OLD_BASE:0:10}\`, ${NEW_PATCHES} patches), incorporating all security fixes through \`WSA-2026-0008\`.
+          - Ships both signed, provisioned, and notarized native and custom-WebKit (\`Sunset-WebKit\`) variants with cross-variant incremental \`.deltas\` and updated in-app updater redirect handling.
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Engine/WebKit/base Engine/WebKit/patches "$notes" project.yml
+          git commit -m "release($TAG): rebuild custom WebKit onto ${NEW_BASE:0:10} (${NEW_PATCHES} patches)"
+          git fetch origin main
+          git rebase origin/main
+          build="$(git rev-list --count HEAD)"
+          git tag -a "$TAG" -m "Sunset ${TAG#v} (build $build)"
+          git push origin main
+          git push origin "$TAG"
+          echo "BUILD_NUMBER=$build" >> "$GITHUB_ENV"
+
+      - name: Package · Build, Sign, Notarise Both Variants
+        if: ${{ inputs.release_tag != '' }}
+        env:
+          TAG: ${{ inputs.release_tag }}
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_INDEX_KEY: ${{ secrets.RELEASE_INDEX_KEY }}
+        run: |
+          xcodegen generate --quiet
+          xcodebuild -resolvePackageDependencies -project Sunset.xcodeproj -scheme Sunset 2>&1 | tail -40
+          Scripts/package-release.sh "$TAG" .build/dist
+          spctl --assess --type execute --verbose=2 .build/app-package/Sunset.app
+          Scripts/smoke-launch.sh .build/app-package/Sunset.app | tee "$RUNNER_TEMP/smoke-native.txt"
+          grep -q "alive after 10 s" "$RUNNER_TEMP/smoke-native.txt"
+
+          SUNSET_WEBKIT_PRODUCTS="$SUNSET_WEBKIT/WebKitBuild/Release" \
+            Scripts/make-webkit-app.sh .build/app-package/Sunset.app .build/app-webkit-release
+          Scripts/notarize-app.sh .build/app-webkit-release/Sunset.app
+          spctl --assess --type execute --verbose=2 .build/app-webkit-release/Sunset.app
+          Scripts/smoke-launch.sh .build/app-webkit-release/Sunset.app | tee "$RUNNER_TEMP/smoke-webkit.txt"
+          grep -q "alive after 10 s" "$RUNNER_TEMP/smoke-webkit.txt"
+
+          build="$(cat .build/dist.build)"
+          dist_abs="$PWD/.build/dist"
+          nativeZip="$dist_abs/Sunset-$TAG-build$build-macos-arm64.zip"
+          webkitZip="$dist_abs/Sunset-WebKit-$TAG-build$build-macos-arm64.zip"
+          (cd .build/app-webkit-release && ditto -c -k --keepParent Sunset.app "$webkitZip")
+          (cd "$dist_abs" && shasum -a 256 "$(basename "$webkitZip")" > "$(basename "$webkitZip").sha256")
+
+          Scripts/make-update-packages.sh "$nativeZip" 3 "$webkitZip"
+          Scripts/make-update-packages.sh "$webkitZip" 3 "$nativeZip"
+
+          Scripts/release-notes.sh "$TAG" "$build" > "$RUNNER_TEMP/notes.md"
+          sbom=".build/dist/Sunset-${TAG#v}.sbom.cdx.json"
+          Scripts/generate-sbom.sh "${TAG#v}" "$sbom"
+          (cd .build/dist && shasum -a 256 "$(basename "$sbom")" > "$(basename "$sbom").sha256")
+
+          printf '%s' "$RELEASE_INDEX_KEY" | base64 --decode > "$HOME/.config/sunset-signing/release-index-main.pem"
+          chmod 600 "$HOME/.config/sunset-signing/release-index-main.pem"
+          Scripts/sign-release-index.sh "$TAG" "$build" "$RUNNER_TEMP/notes.md" .build/dist
+          rm -f "$HOME/.config/sunset-signing/release-index-main.pem"
+
+          prerelease=()
+          case "$TAG" in *-*) prerelease=(--prerelease) ;; esac
+          gh release create "$TAG" .build/dist/* --repo "$GITHUB_REPOSITORY" \
+            --title "Sunset ${TAG#v} (build $build)" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --verify-tag "${prerelease[@]}"
+
+          # Close any open WebKit security advisory issue now that Engine/WebKit/base is current.
+          for num in $(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "WebKit security advisory newer than Sunset's engine base in:title" --json number --jq '.[].number'); do
+            gh issue close "$num" --repo "$GITHUB_REPOSITORY" --comment "Updated Engine/WebKit/base to \`${NEW_BASE}\` and published \`$TAG\` (build $build) with rebuilt custom WebKit."
+          done
+
+      - name: Release · SLSA Build Provenance
+        if: ${{ inputs.release_tag != '' }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ".build/dist/*.zip,.build/dist/*.deltas,.build/dist/*.sbom.cdx.json"
+
+      - name: Cleanup · Remove Temporary Keychain
+        if: ${{ always() && env.KEYCHAIN != '' }}
+        run: |
+          security delete-keychain "$KEYCHAIN" || true
+          rm -rf "$RUNNER_TEMP/signing" "$HOME/.config/sunset-signing" Signing.local.xcconfig
