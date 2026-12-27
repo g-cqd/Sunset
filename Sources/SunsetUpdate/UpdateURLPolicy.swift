@@ -20,12 +20,18 @@ public enum UpdateURLPolicy {
             url.port == nil || url.port == 443,
             let host = url.host()?.lowercased()
         else { return false }
-        let raw = url.absoluteString.lowercased()
-        guard !raw.contains("\\"), !raw.contains("%2e"), !raw.contains("%2f"), !raw.contains("%5c") else {
+        // Reject encoded path-traversal or separator smuggling (`\`, `%2e`, `%2f`, `%5c`, `.`, `..`) in the path only
+        // (CWE-22). GitHub's release-asset SAS redirects legitimately carry `%2F` in query parameters such as
+        // `rsct=application%2Foctet-stream` and base64 `sig=...%2F...`.
+        let rawPath = url.path(percentEncoded: true)
+        let lowerPath = rawPath.lowercased()
+        guard !lowerPath.contains("\\"),
+            !lowerPath.contains("%2e"),
+            !lowerPath.contains("%2f"),
+            !lowerPath.contains("%5c")
+        else {
             return false
         }
-        // Reject any dot-segment traversal (`..` / `.`) before checking path prefixes (CWE-22).
-        let rawPath = url.path(percentEncoded: true)
         for segment in rawPath.split(separator: "/") where segment == ".." || segment == "." {
             return false
         }

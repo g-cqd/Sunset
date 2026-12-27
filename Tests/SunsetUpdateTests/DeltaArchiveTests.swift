@@ -91,6 +91,12 @@ struct DeltaArchiveTests {
     @Test func allowsOnlyGitHubHttpsHostsUnlessOverridden() throws {
         let ok1 = try #require(URL(string: "https://github.com/g-cqd/sunset/releases/download/v1/a.zip"))
         let ok2 = try #require(URL(string: "https://release-assets.githubusercontent.com/blob/123"))
+        let ok2SAS = try #require(
+            URL(
+                string:
+                    "https://release-assets.githubusercontent.com/github-production-release-asset/1455184377/0f939d2c?rsct=application%2Foctet-stream&sig=%2B6K%2F46vND2b%3D&response-content-type=application%2Foctet-stream"
+            )
+        )
         let ok3 = try #require(URL(string: "https://objects.githubusercontent.com/blob/123"))
         let ok4 = try #require(URL(string: "https://api.github.com/repos/g-cqd/sunset/releases"))
         let badHttp = try #require(URL(string: "http://github.com/g-cqd/sunset/releases/download/v1/a.zip"))
@@ -102,9 +108,13 @@ struct DeltaArchiveTests {
         let badEncodedTraversal = try #require(
             URL(string: "https://github.com/g-cqd/sunset/%2e%2e/%2e%2e/other/repo/a.zip")
         )
+        let badEncodedSlashInPath = try #require(
+            URL(string: "https://github.com/g-cqd/sunset/releases%2fdownload/v1/a.zip")
+        )
         let badUserinfo = try #require(URL(string: "https://user@github.com/g-cqd/sunset/releases/a.zip"))
         #expect(UpdateURLPolicy.isAllowed(ok1))
         #expect(UpdateURLPolicy.isAllowed(ok2))
+        #expect(UpdateURLPolicy.isAllowed(ok2SAS))
         #expect(UpdateURLPolicy.isAllowed(ok3))
         #expect(UpdateURLPolicy.isAllowed(ok4))
         #expect(!UpdateURLPolicy.isAllowed(badHttp))
@@ -112,6 +122,7 @@ struct DeltaArchiveTests {
         #expect(!UpdateURLPolicy.isAllowed(badRepo))
         #expect(!UpdateURLPolicy.isAllowed(badTraversal))
         #expect(!UpdateURLPolicy.isAllowed(badEncodedTraversal))
+        #expect(!UpdateURLPolicy.isAllowed(badEncodedSlashInPath))
         #expect(!UpdateURLPolicy.isAllowed(badUserinfo))
     }
 }
