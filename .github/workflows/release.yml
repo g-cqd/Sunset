@@ -118,14 +118,29 @@ jobs:
           [ "$SIGNED" != true ] || spctl --assess --type execute --verbose=2 "$app"
           Scripts/smoke-launch.sh "$app" | tee "$RUNNER_TEMP/smoke.txt"
           grep -q "alive after 10 s" "$RUNNER_TEMP/smoke.txt"
+      - name: Package · Custom WebKit Variant (Sign, Notarise, Smoke, Zip)
+        if: ${{ env.SIGNED == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: Scripts/ci-package-webkit.sh "$TAG" .build/dist
       - name: Package · Update Packages From the Last Builds
         if: ${{ env.SIGNED == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
         # Roadmap 0122 F: what Sunset fetches to update itself from one of the last three builds (the zip otherwise).
-        # ADR-0125: one .deltas archive per variant (the CI builds the native one).
+        # ADR-0125: one .deltas archive per variant, plus cross-variant switching deltas when both variants are present.
         run: |
-          for zip in .build/dist/*.zip; do Scripts/make-update-packages.sh "$zip" 3; done
+          build="$(cat .build/dist.build)"
+          nativeZip=".build/dist/Sunset-$TAG-build$build-macos-arm64.zip"
+          webkitZip=".build/dist/Sunset-WebKit-$TAG-build$build-macos-arm64.zip"
+          if [ -f "$webkitZip" ]; then
+            Scripts/make-update-packages.sh "$nativeZip" 3 "$webkitZip"
+            Scripts/make-update-packages.sh "$webkitZip" 3 "$nativeZip"
+          else
+            Scripts/make-update-packages.sh "$nativeZip" 3
+          fi
       - name: Release · Notes
         if: ${{ env.SIGNED == 'true' }}
         env:
