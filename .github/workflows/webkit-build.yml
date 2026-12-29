@@ -48,6 +48,10 @@ jobs:
       - name: Setup · Disk & Tooling
         run: |
           df -h
+          # Reclaim runner disk before cloning & building WebKit (avoids ENOSPC on xcode-27).
+          xcrun simctl delete all 2>/dev/null || true
+          rm -rf "$HOME/Library/Caches/Homebrew" "$HOME/.cache" /usr/local/share/dotnet /Users/runner/.dotnet 2>/dev/null || true
+          df -h
           xcodebuild -version
           if ! command -v xcodegen > /dev/null 2>&1; then
             brew install --quiet xcodegen
@@ -58,6 +62,8 @@ jobs:
       - name: WebKit · Fetch, Apply Patches, Build & Export
         env:
           SUNSET_WEBKIT_SKIP_TESTS: ${{ inputs.run_webkit_tests && '0' || '1' }}
+          # Omit multi-gigabyte WebKit DWARF/dSYM artifacts during CI release builds to fit runner disk.
+          SUNSET_WEBKIT_BUILD_ARGS: "GCC_GENERATE_DEBUGGING_SYMBOLS=NO DEBUG_INFORMATION_FORMAT=dwarf"
         run: |
           old_base="$(cat Engine/WebKit/base)"
           old_patches="$(find Engine/WebKit/patches -name '*.patch' | wc -l | tr -d ' ')"
