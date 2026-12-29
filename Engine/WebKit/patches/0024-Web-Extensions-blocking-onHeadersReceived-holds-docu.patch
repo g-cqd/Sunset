@@ -150,29 +150,28 @@ index c8cb45f5..e942132c 100644
  
  using WebKit::WebExtensionError = String;
 diff --git a/Source/WebKit/Shared/ResourceLoadInfo.h b/Source/WebKit/Shared/ResourceLoadInfo.h
-index 697e9973..c2a7f87f 100644
+index 697e9973..85920b2b 100644
 --- a/Source/WebKit/Shared/ResourceLoadInfo.h
 +++ b/Source/WebKit/Shared/ResourceLoadInfo.h
-@@ -61,6 +61,9 @@ struct ResourceLoadInfo {
-     String originalHTTPMethod;
+@@ -62,6 +62,9 @@ struct ResourceLoadInfo {
      WallTime eventTimestamp;
      bool loadedFromCache { false };
+     Type type { Type::Other };
 +    // Blocking webRequest.onHeadersReceived listeners were asked about this load's response already: they are not called
 +    // again for it.
 +    bool blockingListenersWereAskedAboutResponse { false };
-     Type type { Type::Other };
      bool parentFrameIsMainFrame { false };
  };
+ 
 diff --git a/Source/WebKit/Shared/ResourceLoadInfo.serialization.in b/Source/WebKit/Shared/ResourceLoadInfo.serialization.in
-index 890f42a6..af5c4b08 100644
+index 890f42a6..e746d660 100644
 --- a/Source/WebKit/Shared/ResourceLoadInfo.serialization.in
 +++ b/Source/WebKit/Shared/ResourceLoadInfo.serialization.in
-@@ -47,6 +47,7 @@ struct WebKit::ResourceLoadInfo {
-     String originalHTTPMethod;
+@@ -48,5 +48,6 @@ struct WebKit::ResourceLoadInfo {
      WallTime eventTimestamp;
      bool loadedFromCache;
-+    bool blockingListenersWereAskedAboutResponse;
      WebKit::ResourceLoadInfo::Type type;
++    bool blockingListenersWereAskedAboutResponse;
      bool parentFrameIsMainFrame;
  };
 diff --git a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
