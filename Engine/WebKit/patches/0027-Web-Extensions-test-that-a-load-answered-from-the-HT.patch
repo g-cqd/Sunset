@@ -9,7 +9,7 @@ onResponseStarted and onCompleted, fromCache true; no onSendHeaders.
 Fails before the change that follows: only onCompleted, fromCache false.
 
 diff --git a/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift b/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
-index f608bf473..6915e420a 100644
+index b9097e6ca..7ed953fde 100644
 --- a/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
 +++ b/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
 @@ -343,6 +343,90 @@ struct WKWebExtensionAPIWebRequestTests {

@@ -19,10 +19,10 @@ Measured (release, 10 runs, against the base): 200 000 reads of browser.runtime 
 188.4 MB against 188.5.
 
 diff --git a/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.cpp b/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.cpp
-index e5c9bbbc9..446503955 100644
+index 82fd4fd52..ecf9075c6 100644
 --- a/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.cpp
 +++ b/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.cpp
-@@ -40,6 +40,7 @@
+@@ -41,6 +41,7 @@
  #include <JavaScriptCore/JSClassRef.h>
  #include <JavaScriptCore/JSLock.h>
  #include <JavaScriptCore/JSObjectRef.h>
@@ -30,7 +30,7 @@ index e5c9bbbc9..446503955 100644
  #include <JavaScriptCore/JSStringRefCPP.h>
  #include <JavaScriptCore/JSWeakObjectMapRefPrivate.h>
  #include <WebCore/JSDOMExceptionHandling.h>
-@@ -548,6 +549,23 @@ static inline JSValueRef getCachedWrapper(JSContextRef context, JSWeakObjectMapR
+@@ -506,6 +507,23 @@ static inline JSValueRef getCachedWrapper(JSContextRef context, JSWeakObjectMapR
      return nullptr;
  }
  
@@ -55,10 +55,10 @@ index e5c9bbbc9..446503955 100644
  {
      ASSERT(context);
 diff --git a/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.h b/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.h
-index e143c348e..557fb388a 100644
+index 488996fca..22dccb805 100644
 --- a/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.h
 +++ b/Source/WebKit/WebProcess/Extensions/Bindings/JSWebExtensionWrapper.h
-@@ -59,10 +59,15 @@ class WebExtensionCallbackHandler;
+@@ -60,10 +60,15 @@ class WebExtensionCallbackHandler;
  class JSWebExtensionWrapper {
  public:
      static JSValueRef wrap(JSContextRef, JSWebExtensionWrappable*);
@@ -75,7 +75,7 @@ index e143c348e..557fb388a 100644
  
  class WebExtensionCallbackHandler : public RefCounted<WebExtensionCallbackHandler> {
 diff --git a/Source/WebKit/WebProcess/Extensions/Bindings/Scripts/CodeGeneratorExtensions.pm b/Source/WebKit/WebProcess/Extensions/Bindings/Scripts/CodeGeneratorExtensions.pm
-index 59e680087..94d709e79 100644
+index 85a9e0ab9..92da996f4 100644
 --- a/Source/WebKit/WebProcess/Extensions/Bindings/Scripts/CodeGeneratorExtensions.pm
 +++ b/Source/WebKit/WebProcess/Extensions/Bindings/Scripts/CodeGeneratorExtensions.pm
 @@ -945,7 +945,7 @@ JSValueRef ${className}::${getterName}(JSContextRef context, JSObjectRef object,

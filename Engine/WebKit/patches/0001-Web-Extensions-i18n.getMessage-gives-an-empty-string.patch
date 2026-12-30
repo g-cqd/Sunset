@@ -10,7 +10,7 @@ exception: its popup never left its loading state. Firefox and Chrome return ''.
 Test: WKWebExtensionAPILocalization.errors now expects '' for an empty name.
 
 diff --git a/Source/WebKit/WebProcess/Extensions/Interfaces/WebExtensionAPILocalization.idl b/Source/WebKit/WebProcess/Extensions/Interfaces/WebExtensionAPILocalization.idl
-index cb3ae0278..aad44843e 100644
+index 65ccb698f..2ef6c3b01 100644
 --- a/Source/WebKit/WebProcess/Extensions/Interfaces/WebExtensionAPILocalization.idl
 +++ b/Source/WebKit/WebProcess/Extensions/Interfaces/WebExtensionAPILocalization.idl
 @@ -34,7 +34,7 @@ dictionary WebExtensionLanguageDetectionResult {
@@ -23,7 +23,7 @@ index cb3ae0278..aad44843e 100644
      // Get the UI language of the browser.
      DOMString getUILanguage();
 diff --git a/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPILocalization.swift b/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPILocalization.swift
-index 422ad356a..14251f1b7 100644
+index 29bc7b5f5..a35b10640 100644
 --- a/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPILocalization.swift
 +++ b/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPILocalization.swift
 @@ -135,7 +135,7 @@ struct WKWebExtensionAPILocalizationTests {

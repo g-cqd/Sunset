@@ -10,7 +10,7 @@ not a valid scheme. Firefox and Chrome accept WebSocket patterns in filters; uBl
 ws and wss join the valid schemes only: the supported ones (what a host permission can grant) are unchanged.
 
 diff --git a/Source/WebKit/UIProcess/Extensions/WebExtensionMatchPattern.cpp b/Source/WebKit/UIProcess/Extensions/WebExtensionMatchPattern.cpp
-index 026178d00..682e0dac2 100644
+index 9625905f1..5ed75a60e 100644
 --- a/Source/WebKit/UIProcess/Extensions/WebExtensionMatchPattern.cpp
 +++ b/Source/WebKit/UIProcess/Extensions/WebExtensionMatchPattern.cpp
 @@ -56,7 +56,7 @@ WebExtensionMatchPattern::URLSchemeSet& WebExtensionMatchPattern::extensionSchem

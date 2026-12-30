@@ -11,7 +11,7 @@ held: the header the listener adds is not there, and the listener was
 called. The cancel test uses frames. Fail before the change that follows.
 
 diff --git a/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift b/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
-index 0b50ec8d6..5eed7b7d6 100644
+index 80fa656ab..23a2f347c 100644
 --- a/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
 +++ b/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
 @@ -343,15 +343,84 @@ struct WKWebExtensionAPIWebRequestTests {

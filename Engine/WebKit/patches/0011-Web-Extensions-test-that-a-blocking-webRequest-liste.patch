@@ -8,7 +8,7 @@ WKWebExtensionAPIWebRequestTests.blockingListenerCancelsRequest: a Manifest V2 p
 listener cancels /blocked.js; a fetch of it fails, a fetch of /allowed.js loads.
 
 diff --git a/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift b/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
-index 3b5f95371..8e5f17a80 100644
+index 693046ae9..ab3ddcdc2 100644
 --- a/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
 +++ b/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
 @@ -111,6 +111,62 @@ struct WKWebExtensionAPIWebRequestTests {

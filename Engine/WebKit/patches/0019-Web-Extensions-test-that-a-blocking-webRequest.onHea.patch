@@ -10,7 +10,7 @@ Content-Security-Policy it adds to a page is enforced; { cancel: true }
 fails the request. All three fail before the change that follows.
 
 diff --git a/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift b/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
-index 57cb5ffa1..c45dce1c5 100644
+index 400689ee5..43d75e7cd 100644
 --- a/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
 +++ b/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
 @@ -343,6 +343,165 @@ struct WKWebExtensionAPIWebRequestTests {

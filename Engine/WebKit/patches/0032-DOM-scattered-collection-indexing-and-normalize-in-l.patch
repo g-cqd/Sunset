@@ -66,10 +66,10 @@ index 95ac6b2cd..240c1c7f0 100644
  }
  
 diff --git a/Source/WebCore/dom/Node.cpp b/Source/WebCore/dom/Node.cpp
-index 5a0a09441..6c617775c 100644
+index 476f95704..371d563bd 100644
 --- a/Source/WebCore/dom/Node.cpp
 +++ b/Source/WebCore/dom/Node.cpp
-@@ -769,32 +769,55 @@ ExceptionOr<void> Node::normalize()
+@@ -771,32 +771,55 @@ ExceptionOr<void> Node::normalize()
              continue;
          }
  

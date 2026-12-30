@@ -9,7 +9,7 @@ accessible noop.js, /jquery.js to a data: script; both load as their stand-ins (
 the previous patch (both fail to load).
 
 diff --git a/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift b/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
-index 65b5fc393..dc5e8b725 100644
+index 09162116c..4fd1101ee 100644
 --- a/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
 +++ b/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
 @@ -220,6 +220,74 @@ struct WKWebExtensionAPIWebRequestTests {

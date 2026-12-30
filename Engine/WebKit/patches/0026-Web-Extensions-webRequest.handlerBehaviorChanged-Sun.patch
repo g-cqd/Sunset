@@ -11,10 +11,10 @@ one). At most 20 calls in 10 minutes; past that a call does nothing.
 Needs the webRequest permission.
 
 diff --git a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
-index 4fc7442c8..9e1795d61 100644
+index 3512a7e20..dbe258a3c 100644
 --- a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
 +++ b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
-@@ -1942,6 +1942,36 @@ void WebExtensionContext::resourceLoadDidSendRequest(WebPageProxyIdentifier page
+@@ -1944,6 +1944,36 @@ void WebExtensionContext::resourceLoadDidSendRequest(WebPageProxyIdentifier page
      });
  }
  
@@ -52,10 +52,10 @@ index 4fc7442c8..9e1795d61 100644
  {
      return m_eventListenerFrames.contains({ WebExtensionEventListenerType::WebRequestOnBeforeRequestBlocking, WebExtensionContentWorldType::Main });
 diff --git a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
-index c63d020bd..e51dc303d 100644
+index e56e8c1ad..7b4f6d0c2 100644
 --- a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
 +++ b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.h
-@@ -1241,6 +1241,10 @@ private:
+@@ -1268,6 +1268,10 @@ private:
      void fireTabsHighlightedEventIfNeeded(Vector<WebExtensionTabIdentifier>, WebExtensionWindowIdentifier);
      void fireTabsRemovedEventIfNeeded(WebExtensionTabIdentifier, WebExtensionWindowIdentifier, WindowIsClosing);
  
@@ -66,7 +66,7 @@ index c63d020bd..e51dc303d 100644
      // WebNavigation APIs
      bool isWebNavigationMessageAllowed(IPC::Decoder&);
      void webNavigationGetFrame(WebExtensionTabIdentifier, WebExtensionFrameIdentifier, CompletionHandler<void(std::expected<std::optional<WebExtensionFrameParameters>, WebExtensionError>&&)>&&);
-@@ -1438,6 +1442,7 @@ private:
+@@ -1469,6 +1473,7 @@ private:
      size_t m_testStartedListenersCount { 0 };
      size_t m_testFinishedListenersCount { 0 };
  
@@ -75,10 +75,10 @@ index c63d020bd..e51dc303d 100644
      Deque<TestMessage> m_testStartedQueue;
      Deque<TestMessage> m_testFinishedQueue;
 diff --git a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.messages.in b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.messages.in
-index 63495b4c6..9d5b0b1df 100644
+index e54539b4f..343f8a437 100644
 --- a/Source/WebKit/UIProcess/Extensions/WebExtensionContext.messages.in
 +++ b/Source/WebKit/UIProcess/Extensions/WebExtensionContext.messages.in
-@@ -212,6 +212,8 @@ messages -> WebExtensionContext {
+@@ -217,6 +217,8 @@ messages -> WebExtensionContext {
  
      // WebNavigation APIs
      [Validator=isWebNavigationMessageAllowed] WebNavigationGetAllFrames(WebKit::WebExtensionTabIdentifier tabIdentifier) -> (std::expected<Vector<WebKit::WebExtensionFrameParameters>, WebKit::WebExtensionError> result)
@@ -88,10 +88,10 @@ index 63495b4c6..9d5b0b1df 100644
  
      // Windows APIs
 diff --git a/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm b/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm
-index 4c1e968bb..8e05f1aa1 100644
+index 7631be166..c7eecda8d 100644
 --- a/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm
 +++ b/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebRequestCocoa.mm
-@@ -72,6 +72,15 @@ SUPPRESS_NODELETE NSDictionary *WebExtensionAPIWebRequest::resourceType()
+@@ -73,6 +73,15 @@ SUPPRESS_NODELETE NSDictionary *WebExtensionAPIWebRequest::resourceType()
      return types;
  }
  

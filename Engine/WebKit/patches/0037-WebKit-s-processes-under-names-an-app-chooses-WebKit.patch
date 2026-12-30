@@ -11,10 +11,10 @@ prefix that takes the place of com.apple.WebKit in the name looked up; the servi
 and its sandbox profile is the one of the name its Info.plist says.
 
 diff --git a/Source/WebKit/Shared/mac/AuxiliaryProcessMac.mm b/Source/WebKit/Shared/mac/AuxiliaryProcessMac.mm
-index 72a031910..969c8e149 100644
+index 1785ae067..e8a342093 100644
 --- a/Source/WebKit/Shared/mac/AuxiliaryProcessMac.mm
 +++ b/Source/WebKit/Shared/mac/AuxiliaryProcessMac.mm
-@@ -506,11 +506,22 @@ static inline const NSBundle *webKit2BundleSingleton()
+@@ -507,11 +507,22 @@ static inline const NSBundle *webKit2BundleSingleton()
      return bundle.get().get();
  }
  
@@ -39,10 +39,10 @@ index 72a031910..969c8e149 100644
          return;
      case SandboxInitializationParameters::ProfileSelectionMode::UseOverrideSandboxProfilePath:
 diff --git a/Source/WebKit/UIProcess/Launcher/cocoa/ProcessLauncherCocoa.mm b/Source/WebKit/UIProcess/Launcher/cocoa/ProcessLauncherCocoa.mm
-index 1ff435f11..1e6c5aafb 100644
+index b59c15edd..ea67295b0 100644
 --- a/Source/WebKit/UIProcess/Launcher/cocoa/ProcessLauncherCocoa.mm
 +++ b/Source/WebKit/UIProcess/Launcher/cocoa/ProcessLauncherCocoa.mm
-@@ -187,6 +187,28 @@ static ASCIILiteral serviceName(const ProcessLauncher::LaunchOptions& launchOpti
+@@ -221,6 +221,28 @@ static ASCIILiteral serviceName(const ProcessLauncher::LaunchOptions& launchOpti
  }
  #endif // !USE(EXTENSIONKIT) || !PLATFORM(IOS)
  
@@ -71,7 +71,7 @@ index 1ff435f11..1e6c5aafb 100644
  #if USE(EXTENSIONKIT)
  Ref<LaunchGrant> LaunchGrant::create(ExtensionProcess& process)
  {
-@@ -240,7 +262,7 @@ void ProcessLauncher::launchProcess()
+@@ -274,7 +296,7 @@ void ProcessLauncher::launchProcess()
                  if (!launcher)
                      return;
                  auto name = serviceName(launcher->m_launchOptions, launcher->m_client);
@@ -80,7 +80,7 @@ index 1ff435f11..1e6c5aafb 100644
                  launcher->finishLaunchingProcess(name);
              });
  #endif
-@@ -277,7 +299,7 @@ void ProcessLauncher::launchProcess()
+@@ -319,7 +341,7 @@ void ProcessLauncher::launchProcess()
      launchWithExtensionKit(*this, m_launchOptions.processType, m_client.get(), WTF::move(handler));
  #else
      auto name = serviceName(m_launchOptions, protect(m_client));
@@ -89,7 +89,7 @@ index 1ff435f11..1e6c5aafb 100644
      finishLaunchingProcess(name);
  #endif
  }
-@@ -295,7 +317,7 @@ void ProcessLauncher::finishLaunchingProcess(ASCIILiteral name, int retriesRemai
+@@ -337,7 +359,7 @@ void ProcessLauncher::finishLaunchingProcess(ASCIILiteral name, int retriesRemai
              LOG_ERROR("Retrying launch of %s (%d retries remaining)", name, retriesRemaining - 1);
              // Each new launch requires a new XPC connection. tryFinishLaunchingProcess destroyed
              // the previous one.

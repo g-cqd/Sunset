@@ -8,7 +8,7 @@ WKWebExtensionAPIWebRequestTests.blockingListenerAnswersWithPromise: the listene
 /blocked.js is cancelled, /allowed.js loads. Fails without the previous patch (blocked.js loads).
 
 diff --git a/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift b/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
-index dc5e8b725..57cb5ffa1 100644
+index 4fd1101ee..400689ee5 100644
 --- a/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
 +++ b/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
 @@ -288,6 +288,61 @@ struct WKWebExtensionAPIWebRequestTests {

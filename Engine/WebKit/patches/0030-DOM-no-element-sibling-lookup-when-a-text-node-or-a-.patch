@@ -20,10 +20,10 @@ comments, text and elements under :first-child, :last-child,
 styles as the system's WebKit and Chrome Canary.
 
 diff --git a/Source/WebCore/dom/ContainerNode.cpp b/Source/WebCore/dom/ContainerNode.cpp
-index da960aef..794150aa 100644
+index 8034d38f5..0dcd9125a 100644
 --- a/Source/WebCore/dom/ContainerNode.cpp
 +++ b/Source/WebCore/dom/ContainerNode.cpp
-@@ -219,6 +219,11 @@ static ContainerNode::ChildChange makeChildChangeForRemoval(Node& childToRemove,
+@@ -207,6 +207,11 @@ static ContainerNode::ChildChange makeChildChangeForRemoval(Node& childToRemove,
          return ContainerNode::ChildChange::Type::NonContentsChildRemoved;
      }();
  
@@ -35,7 +35,7 @@ index da960aef..794150aa 100644
      return {
          changeType,
          nullptr,
-@@ -226,7 +231,7 @@ static ContainerNode::ChildChange makeChildChangeForRemoval(Node& childToRemove,
+@@ -214,7 +219,7 @@ static ContainerNode::ChildChange makeChildChangeForRemoval(Node& childToRemove,
          ElementTraversal::previousSibling(childToRemove),
          ElementTraversal::nextSibling(childToRemove),
          source,
@@ -44,7 +44,7 @@ index da960aef..794150aa 100644
      };
  }
  
-@@ -308,6 +313,12 @@ static ContainerNode::ChildChange makeChildChangeForInsertion(ContainerNode& con
+@@ -296,6 +301,12 @@ static ContainerNode::ChildChange makeChildChangeForInsertion(ContainerNode& con
          return ContainerNode::ChildChange::Type::NonContentsChildInserted;
      }();
  
@@ -57,7 +57,7 @@ index da960aef..794150aa 100644
      auto* beforeChildElement = dynamicDowncast<Element>(beforeChild);
      return {
          changeType,
-@@ -316,7 +327,7 @@ static ContainerNode::ChildChange makeChildChangeForInsertion(ContainerNode& con
+@@ -304,7 +315,7 @@ static ContainerNode::ChildChange makeChildChangeForInsertion(ContainerNode& con
          beforeChild ? ElementTraversal::previousSibling(*beforeChild) : ElementTraversal::lastChild(containerNode),
          !beforeChild || beforeChildElement ? beforeChildElement : ElementTraversal::nextSibling(*beforeChild),
          source,
@@ -66,7 +66,7 @@ index da960aef..794150aa 100644
      };
  }
  
-@@ -390,6 +401,10 @@ NODELETE static ContainerNode::ChildChange makeChildChangeForInsertion(Container
+@@ -378,6 +389,10 @@ NODELETE static ContainerNode::ChildChange makeChildChangeForInsertion(Container
          }
      }
  
@@ -78,10 +78,10 @@ index da960aef..794150aa 100644
      return {
          changeType,
 diff --git a/Source/WebCore/style/ChildChangeInvalidation.cpp b/Source/WebCore/style/ChildChangeInvalidation.cpp
-index 0d823c0a..56a5794e 100644
+index ca8bf9e29..c53814b25 100644
 --- a/Source/WebCore/style/ChildChangeInvalidation.cpp
 +++ b/Source/WebCore/style/ChildChangeInvalidation.cpp
-@@ -281,6 +281,10 @@ NODELETE static bool needsDescendantTraversal(const RuleFeatureSet& features)
+@@ -300,6 +300,10 @@ NODELETE static bool needsDescendantTraversal(const RuleFeatureSet& features)
  template<typename Function>
  void ChildChangeInvalidation::traverseRemovedElements(NOESCAPE const Function& function)
  {

@@ -9,7 +9,7 @@ asked about when the page loads it again. Fails before the change that
 follows: the memory cache answers it (loaded 2).
 
 diff --git a/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift b/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
-index 5eed7b7d6..f608bf473 100644
+index 23a2f347c..b9097e6ca 100644
 --- a/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
 +++ b/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
 @@ -343,6 +343,75 @@ struct WKWebExtensionAPIWebRequestTests {

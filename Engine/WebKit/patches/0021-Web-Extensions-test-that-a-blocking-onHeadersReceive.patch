@@ -10,7 +10,7 @@ page applies though the page comes from the HTTP cache (revalidated by a
 the page without asking.
 
 diff --git a/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift b/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
-index c45dce1c5..0b50ec8d6 100644
+index 43d75e7cd..80fa656ab 100644
 --- a/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
 +++ b/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
 @@ -447,6 +447,84 @@ struct WKWebExtensionAPIWebRequestTests {

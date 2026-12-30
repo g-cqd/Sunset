@@ -10,17 +10,17 @@ positions over 20,000 took 363 ms, normalize() over 20,000 text nodes
 375 ms. A third keeps a Range across an empty and two merged nodes.
 
 diff --git a/Tools/TestWebKitAPI/TestWebKitAPI.xcodeproj/project.pbxproj b/Tools/TestWebKitAPI/TestWebKitAPI.xcodeproj/project.pbxproj
-index ffad05002..0efda22eb 100644
+index f1f86badd..c2f5edbf0 100644
 --- a/Tools/TestWebKitAPI/TestWebKitAPI.xcodeproj/project.pbxproj
 +++ b/Tools/TestWebKitAPI/TestWebKitAPI.xcodeproj/project.pbxproj
-@@ -611,6 +611,7 @@
+@@ -610,6 +610,7 @@
  				WebKit/WebPage/WebViewInspectorAttachmentTests.swift,
  				WebKit/WebPage/WebViewTests.swift,
  				WebKit/WKWebView/Challenge.swift,
 +				WebKit/WKWebView/DOMLinearTime.swift,
  				WebKit/WKWebView/HTMLParserSiblingRuns.swift,
  				WebKit/WKWebView/CodingTests.swift,
- 				WebKit/WKWebView/ContentAutoSizing.swift,
+ 				WebKit/WKWebView/CompressionDictionaryTests.swift,
 diff --git a/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/DOMLinearTime.swift b/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/DOMLinearTime.swift
 new file mode 100644
 index 000000000..c8823fb51

@@ -8,7 +8,7 @@ WKWebExtensionMatchPatternTests.webSocketSchemes and WKWebExtensionAPIWebRequest
 both fail without the previous patch (the scheme "ws" is invalid).
 
 diff --git a/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift b/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
-index 7a1dea195..3b5f95371 100644
+index 7eb4e3f79..693046ae9 100644
 --- a/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
 +++ b/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
 @@ -92,6 +92,25 @@ struct WKWebExtensionAPIWebRequestTests {

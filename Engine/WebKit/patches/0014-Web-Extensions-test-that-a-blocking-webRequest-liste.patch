@@ -8,7 +8,7 @@ WKWebExtensionAPIWebRequestTests.blockingListenerRedirectsRequest: a listener re
 of /old.txt gives the new text.
 
 diff --git a/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift b/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
-index 8e5f17a80..65b5fc393 100644
+index ab3ddcdc2..09162116c 100644
 --- a/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
 +++ b/Tools/TestWebKitAPI/Tests/WebKit/WKWebView/WKWebExtensionAPIWebRequest.swift
 @@ -167,6 +167,59 @@ struct WKWebExtensionAPIWebRequestTests {

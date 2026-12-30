@@ -11,7 +11,7 @@ sandbox extension is not provided"): a page opened from a file, a document drawn
 added.
 
 diff --git a/Source/WebKit/Shared/Cocoa/PathsBlockedForSandboxExtensions.mm b/Source/WebKit/Shared/Cocoa/PathsBlockedForSandboxExtensions.mm
-index 265dc4f6f..06893c721 100644
+index c331c8fe0..32ee37272 100644
 --- a/Source/WebKit/Shared/Cocoa/PathsBlockedForSandboxExtensions.mm
 +++ b/Source/WebKit/Shared/Cocoa/PathsBlockedForSandboxExtensions.mm
 @@ -45,12 +45,22 @@ static Vector<String>& subPathsBlockedForSandboxExtension()
@@ -30,16 +30,16 @@ index 265dc4f6f..06893c721 100644
  void addPathsBlockedForSandboxExtension(Vector<String>&& paths)
  {
      for (auto& path : borrow(paths)) {
-         String normalizedPath = FileSystem::realPath(path);
-         path = FileSystem::lexicallyNormal(normalizedPath);
+         String normalizedPath = FileSystem::realPath(path.impl());
+         path = FileSystem::lexicallyNormal(normalizedPath.impl());
      }
 +    removeEmptyPaths(paths);
      pathsBlockedForSandboxExtension().appendVector(WTF::move(paths));
  }
  
 @@ -60,6 +70,7 @@ void addSubPathsBlockedForSandboxExtension(Vector<String>&& paths)
-         String normalizedPath = FileSystem::realPath(path);
-         path = FileSystem::lexicallyNormal(normalizedPath);
+         String normalizedPath = FileSystem::realPath(path.impl());
+         path = FileSystem::lexicallyNormal(normalizedPath.impl());
      }
 +    removeEmptyPaths(paths);
      subPathsBlockedForSandboxExtension().appendVector(WTF::move(paths));
