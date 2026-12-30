@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Guillaume Coquard <guillaume@gcqd.fr>
+Date: Wed, 30 Dec 2026 01:15:00 +0100
+Subject: [PATCH] Web Extensions: drop stale .get() on [webView _page] raw pointer for upstream WebKit main
+
+Upstream WebKit main changed [WKWebView _page] from returning RefPtr<WebPageProxy>
+to returning a raw WebPageProxy* pointer; drop .get() in fireWebNavigationCreatedNavigationTargetEventIfNeeded.
+---
+ .../UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm      | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
+--- a/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
++++ b/Source/WebKit/UIProcess/Extensions/Cocoa/WebExtensionContextCocoa.mm
+@@ -1499,7 +1499,7 @@ void WebExtensionContext::fireWebNavigationCreatedNavigationTargetEventIfNeeded(
+     if (!webView)
+         return;
+ 
+-    RefPtr page = [webView _page].get();
++    RefPtr page = [webView _page];
+     if (!page)
+         return;
+ 
+-- 
+2.47.0
