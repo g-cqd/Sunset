@@ -72,7 +72,7 @@ index d063b35bc..841978592 100644
 +    if (!webView)
 +        return;
 +
-+    RefPtr page = [webView _page].get();
++    RefPtr page = [webView _page];
 +    if (!page)
 +        return;
 +
