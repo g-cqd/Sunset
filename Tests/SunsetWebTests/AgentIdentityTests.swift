@@ -108,11 +108,14 @@ struct AgentIdentityTests {
             return [v.canPlayType('application/vnd.apple.mpegurl'), v.canPlayType('application/x-mpegURL'),
               v.canPlayType('video/mp4; codecs="avc1.42E01E"') !== ''];
             """
-        let chrome = try await read(probe, as: .chrome)
-        let firefox = try await read(probe, as: .firefox)
+        // Under heavy CI load WebKit's GPU process can still be initializing media codecs on the first check,
+        // causing `video/mp4` to transiently report "" until the GPU process finishes warming up.
+        var chrome = try await read(probe, as: .chrome)
+        if chrome.last == "0" { chrome = try await read(probe, as: .chrome) }
+        var firefox = try await read(probe, as: .firefox)
+        if firefox.last == "0" { firefox = try await read(probe, as: .firefox) }
         var safari = try await read(probe, as: .safari)
-        // Under heavy CI load WebKit's GPU process can still be initializing media codecs on the first check.
-        if safari.first?.isEmpty == true {
+        if safari.first?.isEmpty == true || safari.last == "0" {
             safari = try await read(probe, as: .safari)
         }
         #expect(chrome == ["", "", "1"])

@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Guillaume Coquard <guillaume@gcqd.fr>
+Date: Wed, 30 Dec 2026 02:10:00 +0100
+Subject: [PATCH] Web Extensions: use free createNSString() helper in WebExtensionAPIWebNavigationCocoa
+
+Upstream WebKit main removed WTF::String::createNSString() as a member function
+and replaced it with the free function createNSString(const String&), matching
+the sibling dispatchWebNavigationEvent method in the same file.
+---
+ .../Extensions/API/Cocoa/WebExtensionAPIWebNavigationCocoa.mm   | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebNavigationCocoa.mm b/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebNavigationCocoa.mm
+--- a/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebNavigationCocoa.mm
++++ b/Source/WebKit/WebProcess/Extensions/API/Cocoa/WebExtensionAPIWebNavigationCocoa.mm
+@@ -188,7 +188,7 @@ void WebExtensionContextProxy::dispatchWebNavigationCreatedNavigationTargetEvent
+         sourceTabIdKey: @(toWebAPI(sourceTabID)),
+         sourceFrameIdKey: @(toWebAPI(sourceFrameID)),
+         tabIdKey: @(toWebAPI(tabID)),
+-        urlKey: url.string().createNSString().get(),
++        urlKey: createNSString(url.string()).get(),
+         timeStampKey: @(floor(timestamp.approximate<WallTime>().secondsSinceEpoch().milliseconds()))
+     };
+ 
+-- 
+2.47.0
